@@ -1,0 +1,2912 @@
+<roblox version="4">
+  <Item class="Lighting" referent="0">
+    <Properties>
+      <string name="Name">Lighting</string>
+      <token name="Technology">4</token>
+    </Properties>
+  </Item>
+  <Item class="Players" referent="1">
+    <Properties>
+      <string name="Name">Players</string>
+      <bool name="CharacterAutoLoads">true</bool>
+    </Properties>
+  </Item>
+  <Item class="ReplicatedStorage" referent="2">
+    <Properties>
+      <string name="Name">ReplicatedStorage</string>
+    </Properties>
+    <Item class="Folder" referent="3">
+      <Properties>
+        <string name="Name">Remotes</string>
+      </Properties>
+      <Item class="RemoteEvent" referent="4">
+        <Properties>
+          <string name="Name">Deflect</string>
+        </Properties>
+      </Item>
+      <Item class="RemoteEvent" referent="5">
+        <Properties>
+          <string name="Name">Effect</string>
+        </Properties>
+      </Item>
+      <Item class="RemoteFunction" referent="6">
+        <Properties>
+          <string name="Name">Shop</string>
+        </Properties>
+      </Item>
+      <Item class="RemoteEvent" referent="7">
+        <Properties>
+          <string name="Name">State</string>
+        </Properties>
+      </Item>
+      <Item class="RemoteEvent" referent="8">
+        <Properties>
+          <string name="Name">UseAbility</string>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Folder" referent="9">
+      <Properties>
+        <string name="Name">Shared</string>
+      </Properties>
+      <Item class="ModuleScript" referent="10">
+        <Properties>
+          <string name="Name">Config</string>
+          <string name="Source"><![CDATA[--!strict
+-- TAG BLITZ shared configuration. Tweak numbers and asset ids here.
+
+local Config = {}
+
+Config.GameName = "TAG BLITZ"
+
+-- Round flow
+Config.IntermissionTime = 12
+Config.MinParticipants = 2 -- bots fill empty slots so you can test alone
+Config.BotFillTo = 5 -- total participants (players + bots) when few players are online
+Config.RoundStartFreeze = 3
+Config.CurseTime = 18 -- seconds until the curse explodes on whoever is IT
+Config.CurseTimeMin = 9 -- the fuse gets shorter as players are eliminated
+Config.TagRange = 5.5
+Config.TagBackImmunity = 1.25 -- seconds the previous IT cannot be tagged back
+Config.BaseSpeed = 18
+Config.ItSpeed = 22
+Config.ItSpeedPerPass = 0.6 -- like a speeding ball: every pass makes the curse faster
+Config.ItSpeedMax = 30
+
+-- Deflect (the timing "parry", everyone has it)
+Config.DeflectWindow = 0.45
+Config.DeflectCooldown = 4
+Config.DeflectStun = 1.4
+
+-- Rewards
+Config.CoinsPerSurvive = 10 -- for each elimination you outlive
+Config.CoinsPerWin = 60
+Config.CoinsPerDeflect = 5
+Config.StartCoins = 100
+
+export type Ability = {
+	Id: string,
+	Name: string,
+	Desc: string,
+	Cooldown: number,
+	Price: number,
+	Color: Color3,
+	Glyph: string,
+	Image: string?,
+}
+
+-- ForgeGUI generated images (published to Roblox). Empty string = fall back to glyph.
+Config.Images = {
+	Logo = "rbxassetid://126044898650582",
+	Dash = "rbxassetid://104937804858972",
+	Blink = "rbxassetid://131459204922017",
+}
+
+Config.Abilities = {
+	{
+		Id = "Dash",
+		Name = "Dash",
+		Desc = "Burst forward at high speed.",
+		Cooldown = 5,
+		Price = 0,
+		Color = Color3.fromRGB(60, 220, 255),
+		Glyph = "💨",
+	},
+	{
+		Id = "Blink",
+		Name = "Blink",
+		Desc = "Teleport a short distance ahead.",
+		Cooldown = 9,
+		Price = 150,
+		Color = Color3.fromRGB(180, 90, 255),
+		Glyph = "🌀",
+	},
+	{
+		Id = "Shield",
+		Name = "Aegis",
+		Desc = "2.5s bubble. You cannot be tagged.",
+		Cooldown = 14,
+		Price = 300,
+		Color = Color3.fromRGB(255, 205, 70),
+		Glyph = "🛡️",
+	},
+	{
+		Id = "Freeze",
+		Name = "Frost Nova",
+		Desc = "Slow everyone near you for 3s.",
+		Cooldown = 13,
+		Price = 400,
+		Color = Color3.fromRGB(140, 210, 255),
+		Glyph = "❄️",
+	},
+	{
+		Id = "Phantom",
+		Name = "Phantom",
+		Desc = "Turn invisible and faster for 3s.",
+		Cooldown = 15,
+		Price = 550,
+		Color = Color3.fromRGB(160, 255, 190),
+		Glyph = "👻",
+	},
+	{
+		Id = "Leap",
+		Name = "Sky Leap",
+		Desc = "Launch high into the air.",
+		Cooldown = 8,
+		Price = 250,
+		Color = Color3.fromRGB(255, 130, 90),
+		Glyph = "🚀",
+	},
+} :: { Ability }
+
+function Config.GetAbility(id: string): Ability?
+	for _, a in Config.Abilities do
+		if a.Id == id then
+			return a
+		end
+	end
+	return nil
+end
+
+-- Sounds. These ship with every Roblox install, so they always play.
+-- Replace with your own uploaded asset ids (rbxassetid://123) any time.
+Config.Sounds = {
+	Tag = "rbxasset://sounds/electronicpingshort.wav",
+	Dash = "rbxasset://sounds/swoosh.wav",
+	Deflect = "rbxasset://sounds/swordlunge.wav",
+	DeflectReady = "rbxasset://sounds/unsheath.wav",
+	Explode = "rbxasset://sounds/collide.wav",
+	Click = "rbxasset://sounds/clickfast.wav",
+	Beep = "rbxasset://sounds/button.wav",
+	Win = "rbxasset://sounds/victory.wav",
+	Ability = "rbxasset://sounds/flashbulb.wav",
+	Freeze = "rbxasset://sounds/snap.wav",
+	Buy = "rbxasset://sounds/switch.wav",
+	Error = "rbxasset://sounds/uuhhh.mp3",
+}
+
+-- Background music (rbxassetid://...). Leave empty for no music.
+Config.Music = {
+	Lobby = "",
+	Battle = "",
+}
+
+return Config
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="ServerScriptService" referent="11">
+    <Properties>
+      <string name="Name">ServerScriptService</string>
+    </Properties>
+    <Item class="Folder" referent="12">
+      <Properties>
+        <string name="Name">TagBlitz</string>
+      </Properties>
+      <Item class="Script" referent="13">
+        <Properties>
+          <string name="Name">Main</string>
+          <token name="RunContext">0</token>
+          <string name="Source"><![CDATA[--!nonstrict
+-- TAG BLITZ server: data, shop, rounds, tagging, abilities and bots.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Lighting = game:GetService("Lighting")
+local DataStoreService = game:GetService("DataStoreService")
+local PathfindingService = game:GetService("PathfindingService")
+local CollectionService = game:GetService("CollectionService")
+local Debris = game:GetService("Debris")
+
+local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local MapBuilder = require(script.Parent:WaitForChild("MapBuilder"))
+
+local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+local StateRemote = Remotes:WaitForChild("State") :: RemoteEvent
+local EffectRemote = Remotes:WaitForChild("Effect") :: RemoteEvent
+local AbilityRemote = Remotes:WaitForChild("UseAbility") :: RemoteEvent
+local DeflectRemote = Remotes:WaitForChild("Deflect") :: RemoteEvent
+local ShopRemote = Remotes:WaitForChild("Shop") :: RemoteFunction
+
+local LOBBY_ORIGIN = CFrame.new(0, 20, 0)
+local ARENA_ORIGIN = CFrame.new(0, 20, 2000)
+
+local function now(): number
+	return workspace:GetServerTimeNow()
+end
+
+----------------------------------------------------------------------
+-- World setup
+----------------------------------------------------------------------
+for _, child in workspace:GetChildren() do
+	if child:IsA("SpawnLocation") or child.Name == "Baseplate" then
+		child:Destroy()
+	end
+end
+
+local lobby = MapBuilder.BuildLobby(LOBBY_ORIGIN)
+lobby.Parent = workspace
+local lobbySpawn = lobby:WaitForChild("LobbySpawn") :: SpawnLocation
+
+local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
+atmosphere.Parent = Lighting
+local bloom = Instance.new("BloomEffect")
+bloom.Intensity = 0.6
+bloom.Size = 30
+bloom.Threshold = 1.1
+bloom.Parent = Lighting
+local cc = Instance.new("ColorCorrectionEffect")
+cc.Saturation = 0.15
+cc.Contrast = 0.08
+cc.Parent = Lighting
+Lighting.GlobalShadows = true
+
+local function applyLighting(preset)
+	for k, v in preset.Lighting do
+		(Lighting :: any)[k] = v
+	end
+	for k, v in preset.Atmosphere do
+		(atmosphere :: any)[k] = v
+	end
+end
+applyLighting(MapBuilder.LobbyLighting)
+
+----------------------------------------------------------------------
+-- Player data
+----------------------------------------------------------------------
+local store
+pcall(function()
+	store = DataStoreService:GetDataStore("TagBlitz_v1")
+end)
+
+local profiles = {}
+
+local function newProfile()
+	return { Coins = Config.StartCoins, Wins = 0, Owned = { Dash = true }, Equipped = "Dash" }
+end
+
+local function syncProfile(player: Player)
+	local profile = profiles[player]
+	if not profile then
+		return
+	end
+	player:SetAttribute("Coins", profile.Coins)
+	player:SetAttribute("Wins", profile.Wins)
+	player:SetAttribute("Equipped", profile.Equipped)
+	local stats = player:FindFirstChild("leaderstats")
+	if stats then
+		(stats :: any).Wins.Value = profile.Wins;
+		(stats :: any).Coins.Value = profile.Coins
+	end
+end
+
+local function addCoins(player: Player?, amount: number)
+	if player and profiles[player] then
+		profiles[player].Coins += amount
+		syncProfile(player)
+	end
+end
+
+local function saveProfile(player: Player)
+	local profile = profiles[player]
+	if profile and store then
+		pcall(function()
+			store:SetAsync("u_" .. player.UserId, profile)
+		end)
+	end
+end
+
+local function onCharacter(character: Model)
+	local hum = character:WaitForChild("Humanoid", 10) :: Humanoid?
+	if hum then
+		hum.WalkSpeed = Config.BaseSpeed
+	end
+end
+
+local currentState: any = { Phase = "Intermission", T = Config.IntermissionTime }
+
+local function onPlayerAdded(player: Player)
+	local stats = Instance.new("Folder")
+	stats.Name = "leaderstats"
+	local wins = Instance.new("IntValue")
+	wins.Name = "Wins"
+	wins.Parent = stats
+	local coins = Instance.new("IntValue")
+	coins.Name = "Coins"
+	coins.Parent = stats
+	stats.Parent = player
+
+	local profile = newProfile()
+	if store then
+		local ok, saved = pcall(function()
+			return store:GetAsync("u_" .. player.UserId)
+		end)
+		if ok and type(saved) == "table" then
+			profile.Coins = tonumber(saved.Coins) or profile.Coins
+			profile.Wins = tonumber(saved.Wins) or 0
+			if type(saved.Owned) == "table" then
+				for id, owned in saved.Owned do
+					if owned and Config.GetAbility(id) then
+						profile.Owned[id] = true
+					end
+				end
+			end
+			if type(saved.Equipped) == "string" and profile.Owned[saved.Equipped] then
+				profile.Equipped = saved.Equipped
+			end
+		end
+	end
+	if not player.Parent then
+		return
+	end
+	profiles[player] = profile
+	player:SetAttribute("InRound", false)
+	syncProfile(player)
+
+	player.CharacterAdded:Connect(onCharacter)
+	if player.Character then
+		task.spawn(onCharacter, player.Character)
+	end
+	StateRemote:FireClient(player, currentState)
+end
+
+Players.PlayerAdded:Connect(onPlayerAdded)
+for _, player in Players:GetPlayers() do
+	task.spawn(onPlayerAdded, player)
+end
+Players.PlayerRemoving:Connect(function(player)
+	saveProfile(player)
+	profiles[player] = nil
+end)
+game:BindToClose(function()
+	for _, player in Players:GetPlayers() do
+		saveProfile(player)
+	end
+end)
+
+local function shopState(player: Player)
+	local profile = profiles[player]
+	local owned = {}
+	if profile then
+		for id in profile.Owned do
+			table.insert(owned, id)
+		end
+	end
+	return { Owned = owned, Equipped = profile and profile.Equipped or "Dash", Coins = profile and profile.Coins or 0 }
+end
+
+ShopRemote.OnServerInvoke = function(player: Player, action: any, id: any)
+	local profile = profiles[player]
+	if not profile then
+		return { Ok = false, Message = "Loading..." }
+	end
+	local result = { Ok = true, Message = "" }
+	if action == "Buy" or action == "Equip" then
+		local ability = type(id) == "string" and Config.GetAbility(id) or nil
+		if not ability then
+			result.Ok = false
+			result.Message = "Unknown ability"
+		elseif action == "Buy" then
+			if profile.Owned[ability.Id] then
+				result.Message = "Already owned"
+			elseif profile.Coins < ability.Price then
+				result.Ok = false
+				result.Message = "Not enough coins"
+			else
+				profile.Coins -= ability.Price
+				profile.Owned[ability.Id] = true
+				profile.Equipped = ability.Id
+				result.Message = ability.Name .. " unlocked!"
+			end
+		else
+			if profile.Owned[ability.Id] then
+				profile.Equipped = ability.Id
+				result.Message = ability.Name .. " equipped"
+			else
+				result.Ok = false
+				result.Message = "Not owned"
+			end
+		end
+		syncProfile(player)
+	end
+	result.State = shopState(player)
+	return result
+end
+
+----------------------------------------------------------------------
+-- Round state
+----------------------------------------------------------------------
+local participants = {}
+local it = nil
+local passes = 0
+local frozenStart = false
+local roundActive = false
+local curseEnd = 0
+local curseDur = Config.CurseTime
+local eliminatedCount = 0
+local mapModel: Model? = nil
+local mapDef = nil
+local waypoints: { Vector3 } = {}
+
+local function broadcast(state)
+	currentState = state
+	StateRemote:FireAllClients(state)
+end
+
+local function effect(data)
+	EffectRemote:FireAllClients(data)
+end
+
+local function announce(text: string, color: Color3?)
+	effect({ Kind = "Announce", Text = text, Color = color or Color3.new(1, 1, 1) })
+end
+
+local function aliveList()
+	local list = {}
+	for _, p in participants do
+		if p.Alive then
+			table.insert(list, p)
+		end
+	end
+	return list
+end
+
+local function roundState()
+	local alive = aliveList()
+	return {
+		Phase = "Round",
+		Map = mapDef and mapDef.Name or "",
+		It = it and it.Name or "",
+		ItUserId = it and it.Player and it.Player.UserId or 0,
+		CurseEnd = curseEnd,
+		CurseDur = curseDur,
+		Alive = #alive,
+		Total = #participants,
+	}
+end
+
+local function participantOf(player: Player)
+	for _, p in participants do
+		if p.Player == player then
+			return p
+		end
+	end
+	return nil
+end
+
+local function valid(p): boolean
+	return p.Character.Parent ~= nil and p.Root.Parent ~= nil and p.Hum.Health > 0
+end
+
+local function updateSpeed(p)
+	if not valid(p) then
+		return
+	end
+	local t = now()
+	local speed = Config.BaseSpeed
+	if p == it then
+		speed = math.min(Config.ItSpeedMax, Config.ItSpeed + passes * Config.ItSpeedPerPass)
+	end
+	if p.PhantomUntil > t then
+		speed += 6
+	end
+	if p.SlowUntil > t then
+		speed *= 0.45
+	end
+	if frozenStart or p.StunUntil > t then
+		speed = 0
+	end
+	p.Hum.WalkSpeed = speed
+end
+
+local function clearItFx(p)
+	for _, name in { "ItHighlight", "ItLight", "ItFlames" } do
+		local fx = p.Character:FindFirstChild(name, true)
+		if fx then
+			fx:Destroy()
+		end
+	end
+	if p.Player then
+		p.Player:SetAttribute("IT", false)
+	end
+end
+
+local function setIt(p)
+	if it then
+		clearItFx(it)
+	end
+	it = p
+	if not p then
+		return
+	end
+	local highlight = Instance.new("Highlight")
+	highlight.Name = "ItHighlight"
+	highlight.FillColor = Color3.fromRGB(255, 40, 60)
+	highlight.FillTransparency = 0.55
+	highlight.OutlineColor = Color3.fromRGB(255, 220, 220)
+	highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+	highlight.Parent = p.Character
+	local light = Instance.new("PointLight")
+	light.Name = "ItLight"
+	light.Color = Color3.fromRGB(255, 50, 60)
+	light.Range = 18
+	light.Brightness = 3
+	light.Parent = p.Root
+	local flames = Instance.new("ParticleEmitter")
+	flames.Name = "ItFlames"
+	flames.Color = ColorSequence.new(Color3.fromRGB(255, 90, 60), Color3.fromRGB(160, 30, 200))
+	flames.LightEmission = 1
+	flames.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.6), NumberSequenceKeypoint.new(1, 0) })
+	flames.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) })
+	flames.Lifetime = NumberRange.new(0.4, 0.8)
+	flames.Rate = 40
+	flames.Speed = NumberRange.new(3, 6)
+	flames.SpreadAngle = Vector2.new(30, 30)
+	flames.Acceleration = Vector3.new(0, 8, 0)
+	flames.Parent = p.Root
+	if p.Player then
+		p.Player:SetAttribute("IT", true)
+	end
+end
+
+local function sendMove(p, kind: string, dir: Vector3)
+	if p.IsBot then
+		if valid(p) then
+			if kind == "Dash" then
+				p.Root.AssemblyLinearVelocity = dir * 95 + Vector3.new(0, 12, 0)
+			elseif kind == "Leap" then
+				p.Root.AssemblyLinearVelocity = dir * 35 + Vector3.new(0, 100, 0)
+			elseif kind == "Knock" then
+				p.Root.AssemblyLinearVelocity = dir * 70 + Vector3.new(0, 35, 0)
+			end
+		end
+	elseif p.Player then
+		EffectRemote:FireClient(p.Player, { Kind = "Move", Move = kind, Dir = dir })
+	end
+end
+
+local function toLobby(character: Model)
+	local angle = math.random() * math.pi * 2
+	character:PivotTo(lobbySpawn.CFrame * CFrame.new(math.sin(angle) * 6, 4, math.cos(angle) * 6))
+end
+
+local function setGhost(p, on: boolean)
+	for _, d in p.Character:GetDescendants() do
+		if (d:IsA("BasePart") and d.Name ~= "HumanoidRootPart") or d:IsA("Decal") then
+			if on then
+				if d:GetAttribute("BaseT") == nil then
+					d:SetAttribute("BaseT", d.Transparency)
+				end
+				d.Transparency = math.max(d.Transparency, 0.93)
+			else
+				local base = d:GetAttribute("BaseT")
+				if base ~= nil then
+					d.Transparency = base
+					d:SetAttribute("BaseT", nil)
+				end
+			end
+		end
+	end
+	p.Hum.DisplayDistanceType = if on then Enum.HumanoidDisplayDistanceType.None else Enum.HumanoidDisplayDistanceType.Viewer
+end
+
+----------------------------------------------------------------------
+-- Abilities
+----------------------------------------------------------------------
+local function flatLook(p): Vector3
+	local look = p.Root.CFrame.LookVector
+	local flat = Vector3.new(look.X, 0, look.Z)
+	if flat.Magnitude < 0.01 then
+		return Vector3.new(0, 0, -1)
+	end
+	return flat.Unit
+end
+
+local function useAbility(p, dir: Vector3?)
+	local t = now()
+	if not roundActive or frozenStart or not p.Alive or not valid(p) then
+		return
+	end
+	if p.AbilityReady > t or p.StunUntil > t then
+		return
+	end
+	local ability = Config.GetAbility(p.Ability)
+	if not ability then
+		return
+	end
+	p.AbilityReady = t + ability.Cooldown
+	if p.Player then
+		EffectRemote:FireClient(p.Player, { Kind = "Cooldown", Slot = "Ability", Dur = ability.Cooldown })
+	end
+
+	local look = flatLook(p)
+	if dir and dir.Magnitude > 0.1 then
+		look = Vector3.new(dir.X, 0, dir.Z).Unit
+	end
+	local pos = p.Root.Position
+	effect({ Kind = "Ability", Id = ability.Id, Pos = pos, Color = ability.Color })
+
+	if ability.Id == "Dash" then
+		sendMove(p, "Dash", look)
+	elseif ability.Id == "Leap" then
+		sendMove(p, "Leap", look)
+	elseif ability.Id == "Blink" then
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		local ignore = {}
+		for _, other in participants do
+			table.insert(ignore, other.Character)
+		end
+		params.FilterDescendantsInstances = ignore
+		local distance = 34
+		local hit = workspace:Raycast(pos, look * distance, params)
+		if hit then
+			distance = math.max(0, (hit.Position - pos).Magnitude - 3)
+		end
+		-- Never blink into the void: shorten until there is ground below.
+		while distance > 4 do
+			local ground = workspace:Raycast(pos + look * distance + Vector3.new(0, 2, 0), Vector3.new(0, -40, 0), params)
+			if ground then
+				break
+			end
+			distance -= 6
+		end
+		local target = pos + look * math.max(distance, 0)
+		p.Character:PivotTo(CFrame.new(target, target + look))
+		effect({ Kind = "Ability", Id = "BlinkEnd", Pos = target, Color = ability.Color })
+	elseif ability.Id == "Shield" then
+		p.ShieldUntil = t + 2.5
+		local bubble = Instance.new("Part")
+		bubble.Name = "ShieldBubble"
+		bubble.Shape = Enum.PartType.Ball
+		bubble.Size = Vector3.new(9, 9, 9)
+		bubble.Material = Enum.Material.ForceField
+		bubble.Color = ability.Color
+		bubble.CanCollide = false
+		bubble.CanQuery = false
+		bubble.CanTouch = false
+		bubble.Massless = true
+		bubble.CFrame = p.Root.CFrame
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0 = p.Root
+		weld.Part1 = bubble
+		weld.Parent = bubble
+		bubble.Parent = p.Character
+		Debris:AddItem(bubble, 2.5)
+	elseif ability.Id == "Freeze" then
+		for _, other in participants do
+			if other ~= p and other.Alive and valid(other) and other.ShieldUntil <= t then
+				if (other.Root.Position - pos).Magnitude <= 24 then
+					other.SlowUntil = t + 3
+					effect({ Kind = "Frozen", Char = other.Character })
+				end
+			end
+		end
+	elseif ability.Id == "Phantom" then
+		p.PhantomUntil = t + 3
+		setGhost(p, true)
+		task.delay(3, function()
+			if p.Character.Parent then
+				setGhost(p, false)
+			end
+		end)
+	end
+end
+
+local function useDeflect(p)
+	local t = now()
+	if not roundActive or frozenStart or not p.Alive or not valid(p) then
+		return
+	end
+	if p.DeflectReady > t or p.StunUntil > t or p == it then
+		return
+	end
+	p.DeflectUntil = t + Config.DeflectWindow
+	p.DeflectReady = t + Config.DeflectCooldown
+	if p.Player then
+		EffectRemote:FireClient(p.Player, { Kind = "Cooldown", Slot = "Deflect", Dur = Config.DeflectCooldown })
+	end
+	effect({ Kind = "Stance", Char = p.Character })
+end
+
+AbilityRemote.OnServerEvent:Connect(function(player, dir)
+	local p = participantOf(player)
+	if p then
+		useAbility(p, typeof(dir) == "Vector3" and dir or nil)
+	end
+end)
+
+DeflectRemote.OnServerEvent:Connect(function(player)
+	local p = participantOf(player)
+	if p then
+		useDeflect(p)
+	end
+end)
+
+----------------------------------------------------------------------
+-- Bots
+----------------------------------------------------------------------
+local BOT_NAMES = { "Blitz", "Nova", "Dash", "Pixel", "Zed", "Echo", "Vex", "Juno", "Orbit", "Flux" }
+
+local function fallbackRig(): Model
+	local model = Instance.new("Model")
+	local color = Color3.fromHSV(math.random(), 0.6, 0.95)
+	local function limb(name: string, size: Vector3, c: Color3): Part
+		local part = Instance.new("Part")
+		part.Name = name
+		part.Size = size
+		part.Color = c
+		part.TopSurface = Enum.SurfaceType.Smooth
+		part.BottomSurface = Enum.SurfaceType.Smooth
+		part.CanCollide = false
+		part.Parent = model
+		return part
+	end
+	local function joint(name: string, a: BasePart, b: BasePart, c0: CFrame)
+		local motor = Instance.new("Motor6D")
+		motor.Name = name
+		motor.Part0 = a
+		motor.Part1 = b
+		motor.C0 = c0
+		motor.Parent = a
+	end
+	local root = limb("HumanoidRootPart", Vector3.new(2, 2, 1), color)
+	root.Transparency = 1
+	root.CanCollide = true
+	local torso = limb("Torso", Vector3.new(2, 2, 1), color)
+	torso.CanCollide = true
+	local head = limb("Head", Vector3.new(1.2, 1.2, 1.2), Color3.fromRGB(255, 220, 180))
+	local skin = Color3.fromRGB(255, 220, 180)
+	local dark = Color3.fromRGB(40, 40, 60)
+	joint("RootJoint", root, torso, CFrame.new())
+	joint("Neck", torso, head, CFrame.new(0, 1.6, 0))
+	joint("Left Shoulder", torso, limb("Left Arm", Vector3.new(1, 2, 1), skin), CFrame.new(-1.5, 0, 0))
+	joint("Right Shoulder", torso, limb("Right Arm", Vector3.new(1, 2, 1), skin), CFrame.new(1.5, 0, 0))
+	joint("Left Hip", torso, limb("Left Leg", Vector3.new(1, 2, 1), dark), CFrame.new(-0.5, -2, 0))
+	joint("Right Hip", torso, limb("Right Leg", Vector3.new(1, 2, 1), dark), CFrame.new(0.5, -2, 0))
+	local hum = Instance.new("Humanoid")
+	hum.RigType = Enum.HumanoidRigType.R6
+	hum.Parent = model
+	model.PrimaryPart = root
+	return model
+end
+
+local function createBotRig(): Model
+	local result: Model? = nil
+	local done = false
+	task.spawn(function()
+		local ok, model = pcall(function()
+			local desc = Instance.new("HumanoidDescription")
+			local color = Color3.fromHSV(math.random(), 0.55, 0.95)
+			desc.HeadColor = Color3.fromRGB(255, 220, 180)
+			desc.TorsoColor = color
+			desc.LeftArmColor = color
+			desc.RightArmColor = color
+			desc.LeftLegColor = Color3.fromRGB(40, 40, 60)
+			desc.RightLegColor = Color3.fromRGB(40, 40, 60)
+			return Players:CreateHumanoidModelFromDescription(desc, Enum.HumanoidRigType.R15)
+		end)
+		if ok and model and not done then
+			result = model
+		elseif ok and model then
+			model:Destroy()
+		end
+		done = true
+	end)
+	local waited = 0
+	while not done and waited < 5 do
+		waited += task.wait(0.1)
+	end
+	done = true
+	return result or fallbackRig()
+end
+
+local function nearestTarget(p)
+	local best, bestDist = nil, math.huge
+	local t = now()
+	for _, other in participants do
+		if other ~= p and other.Alive and valid(other) and other.ImmuneUntil <= t then
+			local dist = (other.Root.Position - p.Root.Position).Magnitude
+			if other.PhantomUntil > t then
+				dist += 40 -- bots mostly lose track of phantoms
+			end
+			if dist < bestDist then
+				best, bestDist = other, dist
+			end
+		end
+	end
+	return best, bestDist
+end
+
+local function botThink(p)
+	local t = now()
+	if p.NextThink > t or not valid(p) then
+		return
+	end
+	p.NextThink = t + 0.2
+	local pos = p.Root.Position
+	local goal: Vector3? = nil
+
+	if p == it then
+		local target, dist = nearestTarget(p)
+		if target then
+			goal = target.Root.Position
+			if dist > 10 and dist < 30 and p.AbilityReady <= t and math.random() < 0.3 then
+				useAbility(p, target.Root.Position - pos)
+			end
+		end
+	elseif it and valid(it) then
+		local threat = it.Root.Position
+		local dist = (threat - pos).Magnitude
+		if dist < 9 and p.DeflectReady <= t and math.random() < 0.22 then
+			useDeflect(p)
+		end
+		if dist < 16 and p.AbilityReady <= t and math.random() < 0.35 then
+			useAbility(p, pos - threat)
+		end
+		if dist < 60 or not p.Goal or (p.Goal - pos).Magnitude < 6 then
+			local best, bestScore = nil, -math.huge
+			for _, w in waypoints do
+				local score = (w - threat).Magnitude - 0.6 * (w - pos).Magnitude + math.random() * 8
+				if score > bestScore then
+					best, bestScore = w, score
+				end
+			end
+			goal = best
+		else
+			goal = p.Goal
+		end
+	end
+	if not goal then
+		return
+	end
+	p.Goal = goal
+
+	-- Unstick: hop if we are trying to move but barely moving
+	if p.Root.AssemblyLinearVelocity.Magnitude < 2 and p.Hum.WalkSpeed > 0 then
+		p.StuckTime += 0.2
+		if p.StuckTime > 0.6 then
+			p.Hum.Jump = true
+			p.StuckTime = 0
+		end
+	else
+		p.StuckTime = 0
+	end
+
+	local delta = goal - pos
+	if delta.Magnitude < 16 and math.abs(delta.Y) < 5 then
+		p.Path = nil
+		p.Hum:MoveTo(goal)
+		return
+	end
+
+	if t >= p.NextPath and not p.Pathing then
+		p.NextPath = t + 0.7
+		p.Pathing = true
+		task.spawn(function()
+			local path = PathfindingService:CreatePath({ AgentRadius = 2, AgentHeight = 5, AgentCanJump = true })
+			local ok = pcall(function()
+				path:ComputeAsync(pos, goal)
+			end)
+			if ok and path.Status == Enum.PathStatus.Success then
+				p.Path = path:GetWaypoints()
+				p.PathIndex = 2
+			else
+				p.Path = nil
+			end
+			p.Pathing = false
+		end)
+	end
+
+	if p.Path and p.Path[p.PathIndex] then
+		local wp = p.Path[p.PathIndex]
+		local flat = Vector3.new(wp.Position.X - pos.X, 0, wp.Position.Z - pos.Z)
+		if flat.Magnitude < 4 and p.Path[p.PathIndex + 1] then
+			p.PathIndex += 1
+			wp = p.Path[p.PathIndex]
+		end
+		if wp.Action == Enum.PathWaypointAction.Jump then
+			p.Hum.Jump = true
+		end
+		p.Hum:MoveTo(wp.Position)
+	else
+		p.Hum:MoveTo(goal)
+	end
+end
+
+local function bindJumpPad(pad: BasePart)
+	pad.Touched:Connect(function(hit)
+		local model = hit.Parent
+		if model and model:GetAttribute("Bot") then
+			local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if root then
+				local v = root.AssemblyLinearVelocity
+				root.AssemblyLinearVelocity = Vector3.new(v.X, (pad:GetAttribute("Power") :: number?) or 80, v.Z)
+			end
+		end
+	end)
+end
+CollectionService:GetInstanceAddedSignal("JumpPad"):Connect(bindJumpPad)
+for _, pad in CollectionService:GetTagged("JumpPad") do
+	bindJumpPad(pad)
+end
+
+----------------------------------------------------------------------
+-- Round flow
+----------------------------------------------------------------------
+local function newParticipant(character: Model, player: Player?, name: string)
+	local hum = character:FindFirstChildOfClass("Humanoid")
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if not hum or not root or hum.Health <= 0 then
+		return nil
+	end
+	return {
+		Name = name,
+		Player = player,
+		Character = character,
+		Root = root,
+		Hum = hum,
+		IsBot = player == nil,
+		Alive = true,
+		Ability = "Dash",
+		AbilityReady = 0,
+		DeflectReady = 0,
+		DeflectUntil = 0,
+		ShieldUntil = 0,
+		SlowUntil = 0,
+		StunUntil = 0,
+		PhantomUntil = 0,
+		ImmuneUntil = 0,
+		NextThink = 0,
+		NextPath = 0,
+		PathIndex = 1,
+		StuckTime = 0,
+		Pathing = false,
+	}
+end
+
+local function eliminate(p, reason: string)
+	if not p.Alive then
+		return
+	end
+	p.Alive = false
+	eliminatedCount += 1
+	local wasIt = p == it
+	if wasIt then
+		setIt(nil)
+	end
+	clearItFx(p)
+	if p.Root.Parent then
+		effect({ Kind = "Explode", Pos = p.Root.Position })
+	end
+	if p.IsBot then
+		p.Character:Destroy()
+	elseif p.Player then
+		p.Player:SetAttribute("InRound", false)
+		p.Player:SetAttribute("IT", false)
+		if valid(p) then
+			if p.PhantomUntil > 0 then
+				setGhost(p, false)
+			end
+			p.Hum.WalkSpeed = Config.BaseSpeed
+			toLobby(p.Character)
+		end
+	end
+	announce(p.Name .. " " .. reason, Color3.fromRGB(255, 110, 110))
+	for _, other in participants do
+		if other.Alive then
+			addCoins(other.Player, Config.CoinsPerSurvive)
+		end
+	end
+end
+
+local function pickNewIt()
+	local alive = aliveList()
+	if #alive < 2 then
+		return
+	end
+	local chosen = alive[math.random(#alive)]
+	passes = 0
+	curseDur = math.max(Config.CurseTimeMin, Config.CurseTime - eliminatedCount * 1.5)
+	curseEnd = now() + curseDur + 1.5
+	chosen.StunUntil = now() + 1.5 -- everyone gets a head start
+	setIt(chosen)
+	announce(chosen.Name .. " is IT!", Color3.fromRGB(255, 70, 90))
+	broadcast(roundState())
+end
+
+local function tryTag()
+	local t = now()
+	if not it or frozenStart or it.StunUntil > t or not valid(it) then
+		return
+	end
+	local pos = it.Root.Position
+	local target, best = nil, Config.TagRange
+	for _, other in participants do
+		if other ~= it and other.Alive and valid(other) and other.ImmuneUntil <= t and other.ShieldUntil <= t then
+			local dist = (other.Root.Position - pos).Magnitude
+			if dist <= best then
+				target, best = other, dist
+			end
+		end
+	end
+	if not target then
+		return
+	end
+	local mid = (pos + target.Root.Position) / 2
+	if target.DeflectUntil > t then
+		-- Perfect timing: the tagger gets stunned and thrown back.
+		local away = pos - target.Root.Position
+		away = Vector3.new(away.X, 0, away.Z)
+		away = if away.Magnitude > 0.01 then away.Unit else Vector3.new(0, 0, 1)
+		it.StunUntil = t + Config.DeflectStun
+		target.ImmuneUntil = t + 1
+		target.DeflectUntil = 0
+		target.DeflectReady = t + 1
+		if target.Player then
+			EffectRemote:FireClient(target.Player, { Kind = "Cooldown", Slot = "Deflect", Dur = 1 })
+		end
+		sendMove(it, "Knock", away)
+		addCoins(target.Player, Config.CoinsPerDeflect)
+		effect({ Kind = "Deflect", Pos = mid })
+		announce(target.Name .. " DEFLECTED!", Color3.fromRGB(255, 240, 150))
+		return
+	end
+	local old = it
+	old.ImmuneUntil = t + Config.TagBackImmunity
+	passes += 1
+	target.StunUntil = t + 0.5
+	setIt(target)
+	effect({ Kind = "Tag", Pos = mid })
+	broadcast(roundState())
+end
+
+local function runRound(def)
+	mapDef = def
+	local model = def.Build(ARENA_ORIGIN)
+	model.Parent = workspace
+	mapModel = model
+	applyLighting(def)
+
+	local spawns = model:WaitForChild("Spawns"):GetChildren()
+	waypoints = {}
+	for _, s in spawns do
+		table.insert(waypoints, (s :: BasePart).Position)
+	end
+	for i = #spawns, 2, -1 do
+		local j = math.random(i)
+		spawns[i], spawns[j] = spawns[j], spawns[i]
+	end
+
+	participants = {}
+	for _, player in Players:GetPlayers() do
+		local character = player.Character
+		if character and profiles[player] then
+			local p = newParticipant(character, player, player.DisplayName)
+			if p then
+				p.Ability = profiles[player].Equipped
+				table.insert(participants, p)
+				player:SetAttribute("InRound", true)
+			end
+		end
+	end
+	if #participants == 0 then
+		model:Destroy()
+		mapModel = nil
+		applyLighting(MapBuilder.LobbyLighting)
+		return
+	end
+	local botCount = math.max(Config.MinParticipants, Config.BotFillTo) - #participants
+	for i = 1, botCount do
+		local rig = createBotRig()
+		local name = BOT_NAMES[(i - 1) % #BOT_NAMES + 1]
+		rig.Name = name
+		rig:SetAttribute("Bot", true)
+		local hum = rig:FindFirstChildOfClass("Humanoid") :: Humanoid
+		hum.DisplayName = "[BOT] " .. name
+		rig.Parent = workspace
+		local root = rig:FindFirstChild("HumanoidRootPart") :: BasePart
+		pcall(function()
+			root:SetNetworkOwner(nil)
+		end)
+		local p = newParticipant(rig, nil, name)
+		if p then
+			p.Ability = Config.Abilities[math.random(#Config.Abilities)].Id
+			table.insert(participants, p)
+		else
+			rig:Destroy()
+		end
+	end
+
+	frozenStart = true
+	for i, p in participants do
+		local s = spawns[(i - 1) % #spawns + 1] :: BasePart
+		p.Character:PivotTo(s.CFrame + Vector3.new(0, 2, 0))
+		p.Root.AssemblyLinearVelocity = Vector3.zero
+		updateSpeed(p)
+	end
+
+	for t = Config.RoundStartFreeze, 1, -1 do
+		broadcast({ Phase = "Starting", T = t, Map = def.Name })
+		task.wait(1)
+	end
+	frozenStart = false
+	roundActive = true
+	eliminatedCount = 0
+	it = nil
+	pickNewIt()
+
+	local killY = ARENA_ORIGIN.Y + def.KillY
+	local winner = nil
+	while true do
+		task.wait(0.05)
+		local t = now()
+		local humansAlive = 0
+		for _, p in participants do
+			if p.Alive then
+				if not valid(p) then
+					eliminate(p, "left the fight")
+				elseif p.Root.Position.Y < killY then
+					eliminate(p, "fell into the void")
+				else
+					updateSpeed(p)
+					if p.IsBot then
+						botThink(p)
+					else
+						humansAlive += 1
+					end
+				end
+			end
+		end
+		local alive = aliveList()
+		if #alive <= 1 or humansAlive == 0 then
+			winner = alive[1]
+			if humansAlive == 0 and #alive > 1 then
+				winner = nil
+			end
+			break
+		end
+		if not it or not it.Alive then
+			pickNewIt()
+		elseif t >= curseEnd then
+			eliminate(it, "exploded!")
+			if #aliveList() > 1 then
+				pickNewIt()
+			end
+		else
+			tryTag()
+		end
+	end
+
+	roundActive = false
+	if it then
+		setIt(nil)
+	end
+	local winnerName = winner and winner.Name or "The bots"
+	if winner and winner.Player and profiles[winner.Player] then
+		profiles[winner.Player].Wins += 1
+		addCoins(winner.Player, Config.CoinsPerWin)
+	end
+	broadcast({
+		Phase = "End",
+		Winner = winnerName,
+		WinnerUserId = winner and winner.Player and winner.Player.UserId or 0,
+		T = 5,
+	})
+	task.wait(5)
+
+	for _, p in participants do
+		if p.IsBot then
+			if p.Character.Parent then
+				p.Character:Destroy()
+			end
+		elseif p.Player and p.Player.Parent then
+			p.Player:SetAttribute("InRound", false)
+			p.Player:SetAttribute("IT", false)
+			if p.Alive and valid(p) then
+				p.Hum.WalkSpeed = Config.BaseSpeed
+				toLobby(p.Character)
+			end
+		end
+	end
+	participants = {}
+	model:Destroy()
+	mapModel = nil
+	applyLighting(MapBuilder.LobbyLighting)
+end
+
+task.spawn(function()
+	local mapIndex = math.random(#MapBuilder.Maps)
+	while true do
+		local def = MapBuilder.Maps[mapIndex]
+		local t = Config.IntermissionTime
+		while t > 0 do
+			local ready = false
+			for _, player in Players:GetPlayers() do
+				if player.Character and profiles[player] then
+					ready = true
+					break
+				end
+			end
+			broadcast({ Phase = "Intermission", T = t, Map = def.Name, Waiting = not ready })
+			task.wait(1)
+			if ready then
+				t -= 1
+			end
+		end
+		local ok, err = pcall(runRound, def)
+		if not ok then
+			warn("[TagBlitz] round error: " .. tostring(err))
+			roundActive = false
+			frozenStart = false
+			for _, p in participants do
+				if p.IsBot and p.Character.Parent then
+					p.Character:Destroy()
+				elseif p.Player and p.Player.Parent then
+					p.Player:SetAttribute("InRound", false)
+					p.Player:SetAttribute("IT", false)
+					if p.Player.Character then
+						toLobby(p.Player.Character)
+					end
+				end
+			end
+			participants = {}
+			it = nil
+			if mapModel then
+				mapModel:Destroy()
+				mapModel = nil
+			end
+			applyLighting(MapBuilder.LobbyLighting)
+			task.wait(2)
+		end
+		mapIndex = mapIndex % #MapBuilder.Maps + 1
+	end
+end)
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="14">
+        <Properties>
+          <string name="Name">MapBuilder</string>
+          <string name="Source"><![CDATA[--!strict
+-- Builds the lobby and the arenas from code, so the place file stays tiny
+-- and every map can be tuned by editing numbers.
+
+local CollectionService = game:GetService("CollectionService")
+
+local MapBuilder = {}
+
+export type MapDef = {
+	Name: string,
+	Build: (origin: CFrame) -> Model,
+	KillY: number, -- relative to origin; below this you are out
+	Lighting: { [string]: any },
+	Atmosphere: { [string]: any },
+}
+
+local function part(parent: Instance, props: { [string]: any }): Part
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Material = Enum.Material.SmoothPlastic
+	for k, v in props do
+		(p :: any)[k] = v
+	end
+	p.Parent = parent
+	return p
+end
+
+-- Flat disc lying on the XZ plane.
+local function disc(parent: Instance, cf: CFrame, radius: number, height: number, props: { [string]: any }): Part
+	props.Shape = Enum.PartType.Cylinder
+	props.Size = Vector3.new(height, radius * 2, radius * 2)
+	props.CFrame = cf * CFrame.Angles(0, 0, math.rad(90))
+	return part(parent, props)
+end
+
+-- Upright column.
+local function column(parent: Instance, cf: CFrame, radius: number, height: number, props: { [string]: any }): Part
+	return disc(parent, cf * CFrame.new(0, height / 2, 0), radius, height, props)
+end
+
+-- Squashed sphere. Ball parts are always uniform, so this uses a sphere mesh
+-- on a non-colliding block instead (decoration only).
+local function blob(parent: Instance, props: { [string]: any }): Part
+	props.CanCollide = false
+	local p = part(parent, props)
+	local mesh = Instance.new("SpecialMesh")
+	mesh.MeshType = Enum.MeshType.Sphere
+	mesh.Parent = p
+	return p
+end
+
+local function wedge(parent: Instance, props: { [string]: any }): WedgePart
+	local w = Instance.new("WedgePart")
+	w.Anchored = true
+	w.TopSurface = Enum.SurfaceType.Smooth
+	w.BottomSurface = Enum.SurfaceType.Smooth
+	w.Material = Enum.Material.SmoothPlastic
+	for k, v in props do
+		(w :: any)[k] = v
+	end
+	w.Parent = parent
+	return w
+end
+
+local function light(parent: BasePart, color: Color3, range: number, brightness: number)
+	local l = Instance.new("PointLight")
+	l.Color = color
+	l.Range = range
+	l.Brightness = brightness
+	l.Parent = parent
+end
+
+local function spawnPoint(folder: Instance, cf: CFrame)
+	local s = part(folder, {
+		Name = "Spawn",
+		Size = Vector3.new(4, 1, 4),
+		CFrame = cf,
+		Transparency = 1,
+		CanCollide = false,
+		CanQuery = false,
+		CanTouch = false,
+	})
+	return s
+end
+
+local function jumpPad(parent: Instance, cf: CFrame, power: number, color: Color3)
+	local base = disc(parent, cf, 4, 0.6, {
+		Name = "JumpPadBase",
+		Color = Color3.fromRGB(25, 25, 35),
+		Material = Enum.Material.Metal,
+	})
+	local pad = disc(parent, cf * CFrame.new(0, 0.4, 0), 3.2, 0.4, {
+		Name = "JumpPad",
+		Color = color,
+		Material = Enum.Material.Neon,
+	})
+	pad:SetAttribute("Power", power)
+	CollectionService:AddTag(pad, "JumpPad")
+	light(pad, color, 14, 2)
+	return base
+end
+
+-- A ring made of straight segments (used for neon trims and glass walls).
+local function ring(
+	parent: Instance,
+	center: CFrame,
+	radius: number,
+	segments: number,
+	height: number,
+	thickness: number,
+	props: { [string]: any }
+)
+	local segLen = 2 * radius * math.tan(math.pi / segments) + 0.05
+	for i = 0, segments - 1 do
+		local a = (i / segments) * math.pi * 2
+		local p: { [string]: any } = table.clone(props)
+		p.Size = Vector3.new(segLen, height, thickness)
+		p.CFrame = center * CFrame.Angles(0, a, 0) * CFrame.new(0, height / 2, -radius)
+		part(parent, p)
+	end
+end
+
+local function spawnsFolder(model: Model): Folder
+	local f = Instance.new("Folder")
+	f.Name = "Spawns"
+	f.Parent = model
+	return f
+end
+
+local function ringSpawns(folder: Instance, origin: CFrame, radius: number, count: number, y: number)
+	for i = 0, count - 1 do
+		local a = (i / count) * math.pi * 2
+		local pos = (origin * CFrame.new(math.sin(a) * radius, y, math.cos(a) * radius)).Position
+		spawnPoint(folder, CFrame.lookAt(pos, Vector3.new(origin.X, pos.Y, origin.Z)))
+	end
+end
+
+----------------------------------------------------------------------
+-- LOBBY
+----------------------------------------------------------------------
+function MapBuilder.BuildLobby(origin: CFrame): Model
+	local m = Instance.new("Model")
+	m.Name = "Lobby"
+
+	local cyan = Color3.fromRGB(60, 220, 255)
+	local purple = Color3.fromRGB(170, 90, 255)
+
+	disc(m, origin * CFrame.new(0, -1, 0), 60, 2, {
+		Name = "Floor",
+		Color = Color3.fromRGB(32, 30, 48),
+		Material = Enum.Material.Slate,
+	})
+	disc(m, origin * CFrame.new(0, -0.95, 0), 44, 2, {
+		Color = Color3.fromRGB(46, 42, 70),
+		Material = Enum.Material.Marble,
+	})
+	disc(m, origin * CFrame.new(0, -0.9, 0), 14, 2, {
+		Color = purple,
+		Material = Enum.Material.Neon,
+		Transparency = 0.25,
+	})
+	disc(m, origin * CFrame.new(0, -0.85, 0), 12.5, 2, {
+		Color = Color3.fromRGB(24, 22, 36),
+		Material = Enum.Material.Marble,
+	})
+	ring(m, origin, 44, 40, 0.3, 1, { Color = cyan, Material = Enum.Material.Neon })
+	ring(m, origin, 59.5, 48, 5, 1, {
+		Color = Color3.fromRGB(40, 38, 60),
+		Material = Enum.Material.Slate,
+	})
+	ring(m, origin * CFrame.new(0, 5, 0), 59.5, 48, 0.4, 1.2, { Color = purple, Material = Enum.Material.Neon })
+
+	-- Invisible wall so nobody leaves the lobby
+	ring(m, origin, 58, 32, 40, 1, { Transparency = 1, Name = "Barrier" })
+
+	-- Central monument: stacked pedestal with a floating crystal
+	column(m, origin, 7, 1.5, { Color = Color3.fromRGB(60, 56, 88), Material = Enum.Material.Marble })
+	column(m, origin * CFrame.new(0, 1.5, 0), 5, 1.5, { Color = Color3.fromRGB(80, 74, 116), Material = Enum.Material.Marble })
+	column(m, origin * CFrame.new(0, 3, 0), 1.2, 6, { Color = Color3.fromRGB(240, 200, 90), Material = Enum.Material.Metal })
+	local crystal = part(m, {
+		Name = "Crystal",
+		Size = Vector3.new(5, 5, 5),
+		CFrame = origin * CFrame.new(0, 13, 0) * CFrame.Angles(math.rad(45), 0, math.rad(35.26)),
+		Color = cyan,
+		Material = Enum.Material.Neon,
+		CanCollide = false,
+	})
+	CollectionService:AddTag(crystal, "Spinner")
+	light(crystal, cyan, 50, 3)
+	local halo = part(m, {
+		Size = Vector3.new(7, 7, 7),
+		CFrame = crystal.CFrame,
+		Color = purple,
+		Material = Enum.Material.ForceField,
+		Transparency = 0.4,
+		CanCollide = false,
+	})
+	CollectionService:AddTag(halo, "Spinner")
+
+	-- Pillars with lanterns
+	for i = 0, 7 do
+		local a = (i / 8) * math.pi * 2 + math.pi / 8
+		local cf = origin * CFrame.new(math.sin(a) * 50, 0, math.cos(a) * 50)
+		column(m, cf, 2.2, 1, { Color = Color3.fromRGB(70, 66, 100), Material = Enum.Material.Marble })
+		column(m, cf * CFrame.new(0, 1, 0), 1.5, 16, { Color = Color3.fromRGB(52, 48, 78), Material = Enum.Material.Marble })
+		column(m, cf * CFrame.new(0, 17, 0), 2.2, 1, { Color = Color3.fromRGB(70, 66, 100), Material = Enum.Material.Marble })
+		local orb = part(m, {
+			Shape = Enum.PartType.Ball,
+			Size = Vector3.new(3, 3, 3),
+			CFrame = cf * CFrame.new(0, 20, 0),
+			Color = if i % 2 == 0 then cyan else purple,
+			Material = Enum.Material.Neon,
+			CanCollide = false,
+		})
+		light(orb, orb.Color, 36, 2.2)
+	end
+
+	-- Benches and planters for a lived-in feel
+	for i = 0, 3 do
+		local a = (i / 4) * math.pi * 2 + math.pi / 4
+		local cf = origin * CFrame.Angles(0, a, 0) * CFrame.new(0, 0, -36)
+		part(m, { Size = Vector3.new(10, 1, 3), CFrame = cf * CFrame.new(0, 1.5, 0), Color = Color3.fromRGB(120, 84, 60), Material = Enum.Material.WoodPlanks })
+		part(m, { Size = Vector3.new(1, 1.5, 3), CFrame = cf * CFrame.new(-4, 0.75, 0), Color = Color3.fromRGB(40, 40, 52), Material = Enum.Material.Metal })
+		part(m, { Size = Vector3.new(1, 1.5, 3), CFrame = cf * CFrame.new(4, 0.75, 0), Color = Color3.fromRGB(40, 40, 52), Material = Enum.Material.Metal })
+		local planter = cf * CFrame.new(9, 0, 0)
+		column(m, planter, 2.4, 2, { Color = Color3.fromRGB(64, 60, 92), Material = Enum.Material.Slate })
+		part(m, { Shape = Enum.PartType.Ball, Size = Vector3.new(5, 5, 5), CFrame = planter * CFrame.new(0, 4, 0), Color = Color3.fromRGB(60, 190, 130), Material = Enum.Material.Grass })
+	end
+
+	-- Jump pads just for fun while waiting
+	jumpPad(m, origin * CFrame.new(22, 0.3, 22), 80, cyan)
+	jumpPad(m, origin * CFrame.new(-22, 0.3, -22), 80, purple)
+
+	local spawn = Instance.new("SpawnLocation")
+	spawn.Name = "LobbySpawn"
+	spawn.Anchored = true
+	spawn.Size = Vector3.new(12, 1, 12)
+	spawn.CFrame = origin * CFrame.new(0, 0.2, 26)
+	spawn.Transparency = 1
+	spawn.CanCollide = false
+	spawn.Neutral = true
+	spawn.Duration = 0
+	spawn.Parent = m
+
+	return m
+end
+
+----------------------------------------------------------------------
+-- MAP 1: NEON ARENA
+----------------------------------------------------------------------
+local function buildNeonArena(origin: CFrame): Model
+	local m = Instance.new("Model")
+	m.Name = "Neon Arena"
+	local pink = Color3.fromRGB(255, 60, 170)
+	local cyan = Color3.fromRGB(40, 230, 255)
+	local dark = Color3.fromRGB(18, 18, 28)
+
+	disc(m, origin * CFrame.new(0, -2, 0), 70, 4, { Name = "Floor", Color = dark, Material = Enum.Material.Metal })
+	-- Glowing grid lines
+	for i = -6, 6 do
+		local len = 2 * math.sqrt(70 ^ 2 - (i * 10) ^ 2) - 2
+		part(m, { Size = Vector3.new(len, 0.1, 0.4), CFrame = origin * CFrame.new(0, 0.02, i * 10), Color = cyan, Material = Enum.Material.Neon, Transparency = 0.5, CanCollide = false })
+		part(m, { Size = Vector3.new(0.4, 0.1, len), CFrame = origin * CFrame.new(i * 10, 0.02, 0), Color = pink, Material = Enum.Material.Neon, Transparency = 0.5, CanCollide = false })
+	end
+	ring(m, origin, 69, 44, 1.2, 1.2, { Color = pink, Material = Enum.Material.Neon })
+	ring(m, origin * CFrame.new(0, 1.2, 0), 69.4, 44, 16, 0.6, { Color = cyan, Material = Enum.Material.Glass, Transparency = 0.75, Name = "GlassWall" })
+	ring(m, origin * CFrame.new(0, 17.2, 0), 69.4, 44, 60, 0.6, { Transparency = 1, Name = "Barrier" })
+	ring(m, origin * CFrame.new(0, 17.2, 0), 69, 44, 0.6, 1.2, { Color = cyan, Material = Enum.Material.Neon })
+
+	-- Centre tower with four ramps
+	column(m, origin, 13, 6, { Color = Color3.fromRGB(30, 30, 46), Material = Enum.Material.DiamondPlate })
+	disc(m, origin * CFrame.new(0, 6.05, 0), 11, 0.1, { Color = pink, Material = Enum.Material.Neon, CanCollide = false })
+	disc(m, origin * CFrame.new(0, 6.1, 0), 10, 0.1, { Color = Color3.fromRGB(30, 30, 46), Material = Enum.Material.DiamondPlate, CanCollide = false })
+	for i = 0, 3 do
+		local cf = origin * CFrame.Angles(0, i * math.pi / 2, 0)
+		wedge(m, {
+			Size = Vector3.new(9, 6, 14),
+			CFrame = cf * CFrame.new(0, 3, -19),
+			Color = Color3.fromRGB(40, 40, 60),
+			Material = Enum.Material.DiamondPlate,
+		})
+	end
+	local core = part(m, {
+		Shape = Enum.PartType.Ball,
+		Size = Vector3.new(6, 6, 6),
+		CFrame = origin * CFrame.new(0, 16, 0),
+		Color = pink,
+		Material = Enum.Material.Neon,
+		CanCollide = false,
+	})
+	light(core, pink, 60, 3)
+
+	-- Pillars and cover walls
+	for i = 0, 7 do
+		local a = (i / 8) * math.pi * 2 + math.pi / 8
+		local cf = origin * CFrame.Angles(0, a, 0) * CFrame.new(0, 0, -44)
+		local c = if i % 2 == 0 then cyan else pink
+		column(m, cf, 3, 20, { Color = Color3.fromRGB(26, 26, 40), Material = Enum.Material.Metal })
+		for h = 1, 3 do
+			disc(m, cf * CFrame.new(0, h * 5, 0), 3.2, 0.5, { Color = c, Material = Enum.Material.Neon })
+		end
+		local lamp = part(m, { Size = Vector3.new(1, 1, 1), CFrame = cf * CFrame.new(0, 12, 0), Transparency = 1, CanCollide = false })
+		light(lamp, c, 40, 1.6)
+	end
+	for i = 0, 3 do
+		local cf = origin * CFrame.Angles(0, i * math.pi / 2 + math.pi / 4, 0) * CFrame.new(0, 0, -28)
+		part(m, { Size = Vector3.new(16, 7, 1.5), CFrame = cf * CFrame.new(0, 3.5, 0), Color = Color3.fromRGB(34, 34, 52), Material = Enum.Material.Metal })
+		part(m, { Size = Vector3.new(16, 0.5, 1.7), CFrame = cf * CFrame.new(0, 7.2, 0), Color = cyan, Material = Enum.Material.Neon })
+		-- floating platform above the wall
+		part(m, { Size = Vector3.new(12, 1, 12), CFrame = cf * CFrame.new(0, 13, -12), Color = Color3.fromRGB(34, 34, 52), Material = Enum.Material.DiamondPlate })
+		part(m, { Size = Vector3.new(12.4, 0.4, 12.4), CFrame = cf * CFrame.new(0, 12.4, -12), Color = pink, Material = Enum.Material.Neon })
+		jumpPad(m, cf * CFrame.new(0, 0.3, -26), 75, cyan)
+	end
+
+	ringSpawns(spawnsFolder(m), origin, 56, 12, 3)
+	return m
+end
+
+----------------------------------------------------------------------
+-- MAP 2: SKY TEMPLE
+----------------------------------------------------------------------
+local function island(m: Model, cf: CFrame, radius: number)
+	disc(m, cf * CFrame.new(0, -1.5, 0), radius, 3, { Color = Color3.fromRGB(226, 214, 190), Material = Enum.Material.Marble })
+	disc(m, cf * CFrame.new(0, -4, 0), radius * 0.85, 3, { Color = Color3.fromRGB(150, 130, 110), Material = Enum.Material.Slate })
+	disc(m, cf * CFrame.new(0, -7.5, 0), radius * 0.6, 4, { Color = Color3.fromRGB(120, 104, 90), Material = Enum.Material.Slate })
+	disc(m, cf * CFrame.new(0, -11.5, 0), radius * 0.3, 4, { Color = Color3.fromRGB(100, 86, 76), Material = Enum.Material.Slate })
+	disc(m, cf * CFrame.new(0, 0.03, 0), radius - 1.5, 0.1, { Color = Color3.fromRGB(255, 205, 90), Material = Enum.Material.Neon, CanCollide = false, Transparency = 0.2 })
+	disc(m, cf * CFrame.new(0, 0.06, 0), radius - 2.2, 0.1, { Color = Color3.fromRGB(236, 226, 204), Material = Enum.Material.Marble, CanCollide = false })
+end
+
+local function templeColumn(m: Model, cf: CFrame, height: number)
+	local stone = Color3.fromRGB(240, 234, 220)
+	part(m, { Size = Vector3.new(5, 1, 5), CFrame = cf * CFrame.new(0, 0.5, 0), Color = stone, Material = Enum.Material.Marble })
+	column(m, cf * CFrame.new(0, 1, 0), 1.6, height, { Color = stone, Material = Enum.Material.Marble })
+	part(m, { Size = Vector3.new(5, 1, 5), CFrame = cf * CFrame.new(0, height + 1.5, 0), Color = stone, Material = Enum.Material.Marble })
+	local flame = part(m, {
+		Shape = Enum.PartType.Ball,
+		Size = Vector3.new(2.4, 2.4, 2.4),
+		CFrame = cf * CFrame.new(0, height + 3.4, 0),
+		Color = Color3.fromRGB(255, 190, 70),
+		Material = Enum.Material.Neon,
+		CanCollide = false,
+	})
+	light(flame, flame.Color, 30, 2)
+end
+
+local function buildSkyTemple(origin: CFrame): Model
+	local m = Instance.new("Model")
+	m.Name = "Sky Temple"
+	local gold = Color3.fromRGB(255, 205, 90)
+
+	island(m, origin, 34)
+	-- Temple at the centre: raised dais and columns
+	column(m, origin, 14, 2, { Color = Color3.fromRGB(214, 200, 174), Material = Enum.Material.Marble })
+	column(m, origin * CFrame.new(0, 2, 0), 11, 2, { Color = Color3.fromRGB(226, 214, 190), Material = Enum.Material.Marble })
+	for i = 0, 5 do
+		local a = (i / 6) * math.pi * 2
+		templeColumn(m, origin * CFrame.new(math.sin(a) * 22, 0, math.cos(a) * 22), 14)
+	end
+	local sun = part(m, {
+		Shape = Enum.PartType.Ball,
+		Size = Vector3.new(7, 7, 7),
+		CFrame = origin * CFrame.new(0, 14, 0),
+		Color = gold,
+		Material = Enum.Material.Neon,
+		CanCollide = false,
+	})
+	light(sun, gold, 60, 2.5)
+	CollectionService:AddTag(sun, "Spinner")
+
+	local spawns = spawnsFolder(m)
+	for i = 0, 3 do
+		local rot = origin * CFrame.Angles(0, i * math.pi / 2, 0)
+		-- Outer island
+		local isl = rot * CFrame.new(0, 0, -78)
+		island(m, isl, 20)
+		templeColumn(m, isl * CFrame.new(-11, 0, -8), 10)
+		templeColumn(m, isl * CFrame.new(11, 0, -8), 10)
+		part(m, { Size = Vector3.new(10, 5, 2), CFrame = isl * CFrame.new(0, 2.5, 4), Color = Color3.fromRGB(214, 200, 174), Material = Enum.Material.Marble })
+		jumpPad(m, isl * CFrame.new(0, 0.3, -10), 85, gold)
+		spawnPoint(spawns, CFrame.lookAt((isl * CFrame.new(-6, 3, 0)).Position, Vector3.new(origin.X, origin.Y + 3, origin.Z)))
+		spawnPoint(spawns, CFrame.lookAt((isl * CFrame.new(6, 3, 0)).Position, Vector3.new(origin.X, origin.Y + 3, origin.Z)))
+		-- Bridge from the centre
+		part(m, { Name = "Bridge", Size = Vector3.new(10, 1.2, 28), CFrame = rot * CFrame.new(0, -0.6, -46), Color = Color3.fromRGB(200, 186, 160), Material = Enum.Material.Marble })
+		for s = -1, 1, 2 do
+			part(m, { Size = Vector3.new(0.6, 1.2, 28), CFrame = rot * CFrame.new(s * 5.3, 0.6, -46), Color = gold, Material = Enum.Material.Neon })
+		end
+		-- Stepping stones to the next island (risky shortcut)
+		local diag = origin * CFrame.Angles(0, i * math.pi / 2 + math.pi / 4, 0)
+		for k = -2, 2 do
+			local stone = diag * CFrame.new(k * 13, 1 - math.abs(k) * 0.5, -58)
+			disc(m, stone, 5, 1.5, { Color = Color3.fromRGB(226, 214, 190), Material = Enum.Material.Marble })
+			disc(m, stone * CFrame.new(0, -2, 0), 3, 2.5, { Color = Color3.fromRGB(130, 112, 96), Material = Enum.Material.Slate })
+		end
+	end
+	ringSpawns(spawns, origin, 28, 4, 3)
+
+	-- Drifting clouds below
+	for i = 1, 14 do
+		local a = i * 2.399
+		local r = 40 + (i * 37) % 90
+		blob(m, {
+			Size = Vector3.new(40 + (i * 13) % 30, 14, 30 + (i * 7) % 20),
+			CFrame = origin * CFrame.new(math.sin(a) * r, -34 - (i % 4) * 5, math.cos(a) * r),
+			Color = Color3.fromRGB(255, 255, 255),
+			Material = Enum.Material.SmoothPlastic,
+			Transparency = 0.35,
+			CanCollide = false,
+			CastShadow = false,
+		})
+	end
+	return m
+end
+
+----------------------------------------------------------------------
+-- MAP 3: FROST YARD
+----------------------------------------------------------------------
+local function pine(m: Model, cf: CFrame, scale: number)
+	column(m, cf, 0.9 * scale, 4 * scale, { Color = Color3.fromRGB(92, 64, 46), Material = Enum.Material.Wood })
+	for i = 0, 3 do
+		local r = (5 - i * 1.1) * scale
+		disc(m, cf * CFrame.new(0, (4 + i * 2.6) * scale, 0), r, 2.4 * scale, { Color = Color3.fromRGB(38, 110, 84), Material = Enum.Material.Grass, CanCollide = i == 0 })
+		disc(m, cf * CFrame.new(0, (5.3 + i * 2.6) * scale, 0), r * 0.8, 0.4 * scale, { Color = Color3.fromRGB(240, 248, 255), Material = Enum.Material.Snow, CanCollide = false })
+	end
+end
+
+local function crate(m: Model, cf: CFrame, size: number)
+	part(m, { Size = Vector3.new(size, size, size), CFrame = cf * CFrame.new(0, size / 2, 0), Color = Color3.fromRGB(150, 104, 66), Material = Enum.Material.WoodPlanks })
+	part(m, { Size = Vector3.new(size + 0.2, 0.5, size + 0.2), CFrame = cf * CFrame.new(0, size + 0.2, 0), Color = Color3.fromRGB(240, 248, 255), Material = Enum.Material.Snow })
+end
+
+local function buildFrostYard(origin: CFrame): Model
+	local m = Instance.new("Model")
+	m.Name = "Frost Yard"
+	local ice = Color3.fromRGB(150, 215, 255)
+	local half = 62
+
+	part(m, { Name = "Floor", Size = Vector3.new(half * 2, 4, half * 2), CFrame = origin * CFrame.new(0, -2, 0), Color = Color3.fromRGB(236, 244, 252), Material = Enum.Material.Snow })
+	-- Slippery frozen lake in the middle
+	local lake = disc(m, origin * CFrame.new(0, -0.9, 0), 26, 2, { Name = "Ice", Color = ice, Material = Enum.Material.Ice, Reflectance = 0.15 })
+	lake.CustomPhysicalProperties = PhysicalProperties.new(0.9, 0.04, 0, 100, 1)
+	ring(m, origin, 26.5, 28, 0.6, 1.4, { Color = Color3.fromRGB(240, 248, 255), Material = Enum.Material.Snow })
+
+	-- Stone walls with icy tops
+	for i = 0, 3 do
+		local cf = origin * CFrame.Angles(0, i * math.pi / 2, 0) * CFrame.new(0, 0, -half)
+		part(m, { Size = Vector3.new(half * 2 + 4, 14, 4), CFrame = cf * CFrame.new(0, 7, 0), Color = Color3.fromRGB(96, 108, 130), Material = Enum.Material.Cobblestone })
+		part(m, { Size = Vector3.new(half * 2 + 4, 1, 5), CFrame = cf * CFrame.new(0, 14.5, 0), Color = Color3.fromRGB(240, 248, 255), Material = Enum.Material.Snow })
+		part(m, { Size = Vector3.new(half * 2 + 4, 70, 1), CFrame = cf * CFrame.new(0, 50, 0), Transparency = 1, Name = "Barrier" })
+		-- Corner watchtower
+		local corner = cf * CFrame.new(half, 0, 0)
+		column(m, corner, 6, 22, { Color = Color3.fromRGB(84, 96, 118), Material = Enum.Material.Cobblestone })
+		column(m, corner * CFrame.new(0, 22, 0), 7.5, 1.5, { Color = Color3.fromRGB(240, 248, 255), Material = Enum.Material.Snow })
+		local lamp = part(m, { Shape = Enum.PartType.Ball, Size = Vector3.new(3, 3, 3), CFrame = corner * CFrame.new(0, 26, 0), Color = ice, Material = Enum.Material.Neon, CanCollide = false })
+		light(lamp, ice, 60, 2.4)
+	end
+
+	-- Cabins you can run on top of, with ramps
+	for i = 0, 1 do
+		local cf = origin * CFrame.Angles(0, i * math.pi, 0) * CFrame.new(-36, 0, -36)
+		part(m, { Size = Vector3.new(18, 9, 14), CFrame = cf * CFrame.new(0, 4.5, 0), Color = Color3.fromRGB(124, 84, 58), Material = Enum.Material.WoodPlanks })
+		part(m, { Size = Vector3.new(19.5, 1, 15.5), CFrame = cf * CFrame.new(0, 9.5, 0), Color = Color3.fromRGB(240, 248, 255), Material = Enum.Material.Snow })
+		part(m, { Size = Vector3.new(4, 5, 0.4), CFrame = cf * CFrame.new(0, 3, 7.1), Color = Color3.fromRGB(255, 200, 110), Material = Enum.Material.Neon })
+		wedge(m, { Size = Vector3.new(7, 10, 14), CFrame = cf * CFrame.new(16, 5, 0) * CFrame.Angles(0, -math.pi / 2, 0), Color = Color3.fromRGB(236, 244, 252), Material = Enum.Material.Snow })
+		local win = part(m, { Size = Vector3.new(1, 1, 1), CFrame = cf * CFrame.new(0, 4, 10), Transparency = 1, CanCollide = false })
+		light(win, Color3.fromRGB(255, 200, 110), 26, 2)
+	end
+
+	-- Crate stacks
+	local crates = {
+		{ 30, -20, 6 }, { 36, -20, 5 }, { 31, -26, 5 }, { -30, 22, 6 }, { -36, 24, 5 }, { -29, 29, 4 },
+		{ 0, 42, 6 }, { 6, 44, 5 }, { 0, -42, 6 }, { -6, -44, 5 }, { 44, 30, 6 }, { -44, -30, 6 },
+	}
+	for i, c in crates do
+		crate(m, origin * CFrame.new(c[1], 0, c[2]) * CFrame.Angles(0, i * 0.4, 0), c[3])
+	end
+	crate(m, origin * CFrame.new(31, 6, -21), 4)
+	crate(m, origin * CFrame.new(-31, 6, 23), 4)
+
+	-- Snow mounds, pines and ice spikes
+	for i = 1, 8 do
+		local a = i * 0.785 + 0.3
+		blob(m, { Size = Vector3.new(12, 6, 12), CFrame = origin * CFrame.new(math.sin(a) * 52, -0.6, math.cos(a) * 52), Color = Color3.fromRGB(240, 248, 255), Material = Enum.Material.Snow })
+	end
+	local pines = { { 50, 8 }, { -50, -8 }, { 12, 54 }, { -12, -54 }, { 52, -44 }, { -52, 44 }, { 24, -52 }, { -24, 52 } }
+	for i, p in pines do
+		pine(m, origin * CFrame.new(p[1], 0, p[2]), 1 + (i % 3) * 0.25)
+	end
+	for i = 0, 5 do
+		local a = (i / 6) * math.pi * 2
+		local cf = origin * CFrame.new(math.sin(a) * 31, 0, math.cos(a) * 31)
+		local spike = wedge(m, { Size = Vector3.new(3, 9, 3), CFrame = cf * CFrame.new(0, 4.5, 0) * CFrame.Angles(0, a, 0), Color = ice, Material = Enum.Material.Ice, Transparency = 0.2 })
+		wedge(m, { Size = Vector3.new(3, 9, 3), CFrame = spike.CFrame * CFrame.new(0, 0, 3) * CFrame.Angles(0, math.pi, 0), Color = ice, Material = Enum.Material.Ice, Transparency = 0.2 })
+	end
+
+	jumpPad(m, origin * CFrame.new(44, 0.3, -44), 80, ice)
+	jumpPad(m, origin * CFrame.new(-44, 0.3, 44), 80, ice)
+
+	ringSpawns(spawnsFolder(m), origin, 46, 12, 3)
+	return m
+end
+
+MapBuilder.Maps = {
+	{
+		Name = "Neon Arena",
+		Build = buildNeonArena,
+		KillY = -30,
+		Lighting = {
+			ClockTime = 0,
+			Brightness = 1.5,
+			Ambient = Color3.fromRGB(70, 50, 110),
+			OutdoorAmbient = Color3.fromRGB(50, 40, 90),
+			EnvironmentDiffuseScale = 0.4,
+			EnvironmentSpecularScale = 1,
+		},
+		Atmosphere = { Density = 0.32, Color = Color3.fromRGB(110, 60, 170), Decay = Color3.fromRGB(40, 20, 80), Haze = 1.5, Glare = 0 },
+	},
+	{
+		Name = "Sky Temple",
+		Build = buildSkyTemple,
+		KillY = -22,
+		Lighting = {
+			ClockTime = 16.6,
+			Brightness = 2.6,
+			Ambient = Color3.fromRGB(120, 100, 90),
+			OutdoorAmbient = Color3.fromRGB(150, 130, 120),
+			EnvironmentDiffuseScale = 1,
+			EnvironmentSpecularScale = 1,
+		},
+		Atmosphere = { Density = 0.28, Color = Color3.fromRGB(255, 214, 170), Decay = Color3.fromRGB(255, 150, 100), Haze = 1.2, Glare = 0.4 },
+	},
+	{
+		Name = "Frost Yard",
+		Build = buildFrostYard,
+		KillY = -30,
+		Lighting = {
+			ClockTime = 20.5,
+			Brightness = 2,
+			Ambient = Color3.fromRGB(90, 110, 150),
+			OutdoorAmbient = Color3.fromRGB(100, 120, 170),
+			EnvironmentDiffuseScale = 0.8,
+			EnvironmentSpecularScale = 1,
+		},
+		Atmosphere = { Density = 0.36, Color = Color3.fromRGB(190, 215, 255), Decay = Color3.fromRGB(110, 140, 200), Haze = 2, Glare = 0 },
+	},
+} :: { MapDef }
+
+MapBuilder.LobbyLighting = {
+	Lighting = {
+		ClockTime = 19.2,
+		Brightness = 2,
+		Ambient = Color3.fromRGB(80, 70, 120),
+		OutdoorAmbient = Color3.fromRGB(90, 80, 140),
+		EnvironmentDiffuseScale = 0.8,
+		EnvironmentSpecularScale = 1,
+	},
+	Atmosphere = { Density = 0.3, Color = Color3.fromRGB(150, 120, 220), Decay = Color3.fromRGB(70, 50, 130), Haze = 1.4, Glare = 0.1 },
+}
+
+return MapBuilder
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="SoundService" referent="15">
+    <Properties>
+      <string name="Name">SoundService</string>
+    </Properties>
+  </Item>
+  <Item class="StarterPlayer" referent="16">
+    <Properties>
+      <string name="Name">StarterPlayer</string>
+    </Properties>
+    <Item class="StarterPlayerScripts" referent="17">
+      <Properties>
+        <string name="Name">StarterPlayerScripts</string>
+      </Properties>
+      <Item class="Folder" referent="18">
+        <Properties>
+          <string name="Name">TagBlitzClient</string>
+        </Properties>
+        <Item class="LocalScript" referent="19">
+          <Properties>
+            <string name="Name">Main</string>
+            <string name="Source"><![CDATA[--!nonstrict
+-- TAG BLITZ client: HUD, shop, input, sounds and visual effects.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local CollectionService = game:GetService("CollectionService")
+local SoundService = game:GetService("SoundService")
+local Debris = game:GetService("Debris")
+
+local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+local StateRemote = Remotes:WaitForChild("State") :: RemoteEvent
+local EffectRemote = Remotes:WaitForChild("Effect") :: RemoteEvent
+local AbilityRemote = Remotes:WaitForChild("UseAbility") :: RemoteEvent
+local DeflectRemote = Remotes:WaitForChild("Deflect") :: RemoteEvent
+local ShopRemote = Remotes:WaitForChild("Shop") :: RemoteFunction
+
+local player = Players.LocalPlayer
+local camera = workspace.CurrentCamera
+
+local CYAN = Color3.fromRGB(60, 220, 255)
+local PURPLE = Color3.fromRGB(170, 90, 255)
+local RED = Color3.fromRGB(255, 60, 80)
+local GOLD = Color3.fromRGB(255, 205, 70)
+local PANEL = Color3.fromRGB(18, 16, 30)
+local WHITE = Color3.new(1, 1, 1)
+local FONT_BOLD = Enum.Font.GothamBlack
+local FONT = Enum.Font.GothamBold
+
+----------------------------------------------------------------------
+-- Sounds
+----------------------------------------------------------------------
+local sounds = {}
+for name, id in Config.Sounds do
+	local s = Instance.new("Sound")
+	s.Name = name
+	s.SoundId = id
+	s.Volume = 0.6
+	s.Parent = SoundService
+	sounds[name] = s
+end
+
+local function play(name: string, pitch: number?)
+	local s = sounds[name]
+	if s then
+		s.PlaybackSpeed = pitch or 1
+		s:Play()
+	end
+end
+
+local music = Instance.new("Sound")
+music.Name = "Music"
+music.Looped = true
+music.Volume = 0.3
+music.Parent = SoundService
+
+local function setMusic(id: string)
+	if music.SoundId == id then
+		return
+	end
+	music:Stop()
+	music.SoundId = id
+	if id ~= "" then
+		music:Play()
+	end
+end
+
+----------------------------------------------------------------------
+-- UI helpers
+----------------------------------------------------------------------
+local function make(class: string, props: { [string]: any }, children: { Instance }?): any
+	local inst = Instance.new(class)
+	for k, v in props do
+		if k ~= "Parent" then
+			(inst :: any)[k] = v
+		end
+	end
+	if children then
+		for _, c in children do
+			c.Parent = inst
+		end
+	end
+	if props.Parent then
+		inst.Parent = props.Parent
+	end
+	return inst
+end
+
+local function corner(radius: number)
+	return make("UICorner", { CornerRadius = UDim.new(0, radius) })
+end
+
+local function stroke(color: Color3, thickness: number, transparency: number?)
+	return make("UIStroke", {
+		Color = color,
+		Thickness = thickness,
+		Transparency = transparency or 0,
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+	})
+end
+
+local function textStroke(thickness: number)
+	return make("UIStroke", { Color = Color3.fromRGB(10, 8, 20), Thickness = thickness })
+end
+
+local function gradient(a: Color3, b: Color3, rotation: number?)
+	return make("UIGradient", { Color = ColorSequence.new(a, b), Rotation = rotation or 0 })
+end
+
+local function label(props: { [string]: any }, children: { Instance }?)
+	props.BackgroundTransparency = props.BackgroundTransparency or 1
+	props.Font = props.Font or FONT
+	props.TextColor3 = props.TextColor3 or WHITE
+	props.TextScaled = if props.TextScaled == nil then true else props.TextScaled
+	return make("TextLabel", props, children)
+end
+
+local function tween(inst: Instance, time: number, goal: { [string]: any }, style: Enum.EasingStyle?, dir: Enum.EasingDirection?)
+	local tw = TweenService:Create(inst, TweenInfo.new(time, style or Enum.EasingStyle.Quad, dir or Enum.EasingDirection.Out), goal)
+	tw:Play()
+	return tw
+end
+
+local function hoverButton(button: GuiButton)
+	local scale = make("UIScale", { Parent = button })
+	button.MouseEnter:Connect(function()
+		tween(scale, 0.12, { Scale = 1.06 })
+	end)
+	button.MouseLeave:Connect(function()
+		tween(scale, 0.12, { Scale = 1 })
+	end)
+	button.MouseButton1Down:Connect(function()
+		tween(scale, 0.08, { Scale = 0.94 })
+	end)
+	button.MouseButton1Up:Connect(function()
+		tween(scale, 0.12, { Scale = 1.06 })
+	end)
+end
+
+----------------------------------------------------------------------
+-- Build the HUD
+----------------------------------------------------------------------
+local gui = make("ScreenGui", {
+	Name = "TagBlitzUI",
+	ResetOnSpawn = false,
+	IgnoreGuiInset = true,
+	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+	DisplayOrder = 5,
+	Parent = player:WaitForChild("PlayerGui"),
+})
+
+-- Scale the whole HUD with the screen so it fits phones and 4K alike.
+local uiScale = make("UIScale", { Parent = gui })
+local function refreshScale()
+	local size = camera.ViewportSize
+	uiScale.Scale = math.clamp(math.min(size.X / 1280, size.Y / 720), 0.55, 1.5)
+end
+refreshScale()
+camera:GetPropertyChangedSignal("ViewportSize"):Connect(refreshScale)
+
+-- Red danger border while you are IT
+local danger = make("Frame", {
+	Name = "Danger",
+	Size = UDim2.fromScale(1, 1),
+	BackgroundTransparency = 1,
+	Visible = false,
+	Parent = gui,
+}, { make("UIStroke", { Color = RED, Thickness = 16, Transparency = 0.4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }) })
+local dangerStroke = danger:FindFirstChildOfClass("UIStroke")
+
+-- Top status bar
+local topBar = make("Frame", {
+	Name = "TopBar",
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0, 48),
+	Size = UDim2.fromOffset(440, 74),
+	BackgroundColor3 = PANEL,
+	BackgroundTransparency = 0.15,
+	Parent = gui,
+}, { corner(18), stroke(CYAN, 2.5), gradient(Color3.fromRGB(255, 255, 255), Color3.fromRGB(190, 170, 255), 90) })
+local topStroke = topBar:FindFirstChildOfClass("UIStroke")
+
+local phaseLabel = label({
+	Name = "Phase",
+	Position = UDim2.fromOffset(20, 6),
+	Size = UDim2.new(1, -40, 0, 18),
+	Text = "INTERMISSION",
+	TextColor3 = CYAN,
+	Font = FONT,
+	Parent = topBar,
+})
+local mainLabel = label({
+	Name = "Main",
+	Position = UDim2.fromOffset(20, 24),
+	Size = UDim2.new(1, -40, 0, 32),
+	Text = "",
+	Font = FONT_BOLD,
+	Parent = topBar,
+}, { textStroke(2) })
+local barBack = make("Frame", {
+	Name = "Fuse",
+	Position = UDim2.new(0, 20, 1, -14),
+	Size = UDim2.new(1, -40, 0, 7),
+	BackgroundColor3 = Color3.fromRGB(50, 46, 76),
+	Parent = topBar,
+}, { corner(4) })
+local barFill = make("Frame", {
+	Size = UDim2.fromScale(1, 1),
+	BackgroundColor3 = WHITE,
+	Parent = barBack,
+}, { corner(4), gradient(CYAN, PURPLE) })
+
+local aliveLabel = label({
+	Name = "Alive",
+	AnchorPoint = Vector2.new(0, 0),
+	Position = UDim2.new(0.5, 232, 0, 60),
+	Size = UDim2.fromOffset(100, 46),
+	BackgroundColor3 = PANEL,
+	BackgroundTransparency = 0.15,
+	Text = "",
+	Visible = false,
+	Parent = gui,
+}, { corner(14), stroke(PURPLE, 2), make("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10), PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8) }) })
+
+-- "You're IT" banner
+local itBanner = label({
+	Name = "ItBanner",
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0, 132),
+	Size = UDim2.fromOffset(520, 44),
+	Text = "YOU'RE IT!  TAG SOMEONE!",
+	TextColor3 = WHITE,
+	Font = FONT_BOLD,
+	Visible = false,
+	Parent = gui,
+}, { textStroke(3), gradient(Color3.fromRGB(255, 220, 120), RED, 90) })
+
+-- Logo (ForgeGUI) shown in the lobby
+local logo
+if Config.Images.Logo ~= "" then
+	logo = make("ImageLabel", {
+		Name = "Logo",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 130),
+		Size = UDim2.fromOffset(360, 200),
+		BackgroundTransparency = 1,
+		Image = Config.Images.Logo,
+		ScaleType = Enum.ScaleType.Fit,
+		Parent = gui,
+	})
+else
+	logo = label({
+		Name = "Logo",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 136),
+		Size = UDim2.fromOffset(420, 80),
+		Text = Config.GameName,
+		Font = FONT_BOLD,
+		Parent = gui,
+	}, { textStroke(4), gradient(CYAN, PURPLE, 20) })
+end
+
+-- Big centre text (countdown / winner)
+local bigText = label({
+	Name = "Big",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.4),
+	Size = UDim2.fromOffset(800, 130),
+	Text = "",
+	Font = FONT_BOLD,
+	Visible = false,
+	Parent = gui,
+}, { textStroke(5), gradient(WHITE, CYAN, 90) })
+local bigScale = make("UIScale", { Parent = bigText })
+local subText = label({
+	Name = "Sub",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.54),
+	Size = UDim2.fromOffset(700, 40),
+	Text = "",
+	Visible = false,
+	Parent = gui,
+}, { textStroke(3) })
+
+local function showBig(text: string, sub: string?, color: Color3?)
+	bigText.Text = text
+	bigText.TextColor3 = color or WHITE
+	bigText.Visible = true
+	bigScale.Scale = 1.6
+	tween(bigScale, 0.35, { Scale = 1 }, Enum.EasingStyle.Back)
+	subText.Text = sub or ""
+	subText.Visible = sub ~= nil
+end
+
+local function hideBig()
+	bigText.Visible = false
+	subText.Visible = false
+end
+
+-- Announcement feed
+local feed = make("Frame", {
+	Name = "Feed",
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0, 186),
+	Size = UDim2.fromOffset(600, 120),
+	BackgroundTransparency = 1,
+	Parent = gui,
+}, { make("UIListLayout", { HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }) })
+local feedOrder = 0
+
+local function announce(text: string, color: Color3)
+	feedOrder += 1
+	local line = label({
+		Size = UDim2.new(1, 0, 0, 28),
+		Text = text,
+		TextColor3 = color,
+		Font = FONT_BOLD,
+		LayoutOrder = feedOrder,
+		TextTransparency = 1,
+		Parent = feed,
+	}, { textStroke(2.5) })
+	tween(line, 0.2, { TextTransparency = 0 })
+	task.delay(2.6, function()
+		tween(line, 0.5, { TextTransparency = 1 })
+		local s = line:FindFirstChildOfClass("UIStroke")
+		if s then
+			tween(s, 0.5, { Transparency = 1 })
+		end
+		Debris:AddItem(line, 0.6)
+	end)
+end
+
+-- Currency pills (top left)
+local function pill(name: string, y: number, color: Color3, glyph: string)
+	local frame = make("Frame", {
+		Name = name,
+		Position = UDim2.fromOffset(18, y),
+		Size = UDim2.fromOffset(170, 44),
+		BackgroundColor3 = PANEL,
+		BackgroundTransparency = 0.15,
+		Parent = gui,
+	}, { corner(22), stroke(color, 2) })
+	label({ Position = UDim2.fromOffset(8, 6), Size = UDim2.fromOffset(32, 32), Text = glyph, Parent = frame })
+	local value = label({
+		Name = "Value",
+		Position = UDim2.fromOffset(46, 8),
+		Size = UDim2.new(1, -60, 0, 28),
+		Text = "0",
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Font = FONT_BOLD,
+		TextColor3 = color,
+		Parent = frame,
+	})
+	return value
+end
+local coinsValue = pill("Coins", 120, GOLD, "⚡")
+local winsValue = pill("Wins", 172, CYAN, "🏆")
+
+-- Shop button
+local shopButton = make("TextButton", {
+	Name = "ShopButton",
+	Position = UDim2.fromOffset(18, 228),
+	Size = UDim2.fromOffset(170, 52),
+	BackgroundColor3 = WHITE,
+	Text = "ABILITIES",
+	TextColor3 = WHITE,
+	Font = FONT_BOLD,
+	TextSize = 22,
+	AutoButtonColor = false,
+	Parent = gui,
+}, { corner(16), stroke(WHITE, 2, 0.4), gradient(PURPLE, Color3.fromRGB(90, 60, 230), 90), })
+hoverButton(shopButton)
+
+-- Help text
+local help = label({
+	Name = "Help",
+	AnchorPoint = Vector2.new(0.5, 1),
+	Position = UDim2.new(0.5, 0, 1, -18),
+	Size = UDim2.fromOffset(700, 24),
+	Text = "[Q] Ability    [F] Deflect — time it right to stun the tagger!    Don't hold the curse when it explodes.",
+	TextTransparency = 0.15,
+	Parent = gui,
+}, { textStroke(2) })
+
+----------------------------------------------------------------------
+-- Action buttons (ability + deflect)
+----------------------------------------------------------------------
+local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+
+local function actionButton(name: string, size: number, pos: UDim2, color: Color3, key: string)
+	local button = make("ImageButton", {
+		Name = name,
+		AnchorPoint = Vector2.new(1, 1),
+		Position = pos,
+		Size = UDim2.fromOffset(size, size),
+		BackgroundColor3 = PANEL,
+		BackgroundTransparency = 0.1,
+		AutoButtonColor = false,
+		ClipsDescendants = false,
+		Parent = gui,
+	}, { corner(size), stroke(color, 4) })
+	local icon = make("ImageLabel", {
+		Name = "Icon",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(0.72, 0.72),
+		BackgroundTransparency = 1,
+		ScaleType = Enum.ScaleType.Fit,
+		Parent = button,
+	})
+	local glyph = label({
+		Name = "Glyph",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(0.6, 0.6),
+		Text = "",
+		Parent = button,
+	})
+	local shade = make("Frame", {
+		Name = "Shade",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = Color3.fromRGB(8, 6, 16),
+		BackgroundTransparency = 0.25,
+		Visible = false,
+		Parent = button,
+	}, { corner(size) })
+	local cd = label({
+		Name = "Cooldown",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(0.6, 0.45),
+		Text = "",
+		Font = FONT_BOLD,
+		Parent = shade,
+	}, { textStroke(2) })
+	label({
+		Name = "Key",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 1, -8),
+		Size = UDim2.fromOffset(34, 22),
+		BackgroundTransparency = 0,
+		BackgroundColor3 = color,
+		Text = key,
+		TextColor3 = Color3.fromRGB(14, 12, 24),
+		Font = FONT_BOLD,
+		Visible = not touch,
+		Parent = button,
+	}, { corner(8) })
+	hoverButton(button)
+	return { Button = button, Icon = icon, Glyph = glyph, Shade = shade, Cd = cd, Stroke = button:FindFirstChildOfClass("UIStroke"), ReadyAt = 0, Dur = 1 }
+end
+
+local abilityUi = actionButton("Ability", 112, if touch then UDim2.new(1, -150, 1, -110) else UDim2.new(1, -30, 1, -44), CYAN, "Q")
+local deflectUi = actionButton("Deflect", 92, if touch then UDim2.new(1, -150, 1, -240) else UDim2.new(1, -160, 1, -44), RED, "F")
+deflectUi.Glyph.Text = "⚔️"
+
+local function refreshAbilityIcon()
+	local ability = Config.GetAbility(player:GetAttribute("Equipped") or "Dash") or Config.Abilities[1]
+	local image = Config.Images[ability.Id] or ""
+	abilityUi.Icon.Image = image
+	abilityUi.Icon.Visible = image ~= ""
+	abilityUi.Glyph.Text = if image ~= "" then "" else ability.Glyph
+	abilityUi.Stroke.Color = ability.Color
+end
+
+----------------------------------------------------------------------
+-- Shop panel
+----------------------------------------------------------------------
+local shop = make("Frame", {
+	Name = "Shop",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.52),
+	Size = UDim2.fromOffset(640, 440),
+	BackgroundColor3 = PANEL,
+	BackgroundTransparency = 0.04,
+	Visible = false,
+	ZIndex = 20,
+	Parent = gui,
+}, { corner(24), stroke(PURPLE, 3), gradient(WHITE, Color3.fromRGB(190, 170, 255), 90) })
+local shopScale = make("UIScale", { Parent = shop })
+label({
+	Position = UDim2.fromOffset(28, 16),
+	Size = UDim2.fromOffset(360, 40),
+	Text = "ABILITIES",
+	TextXAlignment = Enum.TextXAlignment.Left,
+	Font = FONT_BOLD,
+	ZIndex = 21,
+	Parent = shop,
+}, { gradient(CYAN, PURPLE) })
+local shopMessage = label({
+	Position = UDim2.fromOffset(240, 24),
+	Size = UDim2.fromOffset(310, 24),
+	Text = "",
+	TextXAlignment = Enum.TextXAlignment.Right,
+	TextColor3 = GOLD,
+	ZIndex = 21,
+	Parent = shop,
+})
+local closeButton = make("TextButton", {
+	AnchorPoint = Vector2.new(1, 0),
+	Position = UDim2.new(1, -18, 0, 16),
+	Size = UDim2.fromOffset(42, 42),
+	BackgroundColor3 = RED,
+	Text = "X",
+	TextColor3 = WHITE,
+	Font = FONT_BOLD,
+	TextSize = 22,
+	AutoButtonColor = false,
+	ZIndex = 21,
+	Parent = shop,
+}, { corner(12) })
+hoverButton(closeButton)
+local list = make("ScrollingFrame", {
+	Position = UDim2.fromOffset(20, 72),
+	Size = UDim2.new(1, -40, 1, -92),
+	BackgroundTransparency = 1,
+	BorderSizePixel = 0,
+	ScrollBarThickness = 6,
+	ScrollBarImageColor3 = PURPLE,
+	AutomaticCanvasSize = Enum.AutomaticSize.Y,
+	CanvasSize = UDim2.new(),
+	ZIndex = 21,
+	Parent = shop,
+}, {
+	make("UIGridLayout", { CellSize = UDim2.fromOffset(290, 110), CellPadding = UDim2.fromOffset(12, 12), SortOrder = Enum.SortOrder.LayoutOrder }),
+	make("UIPadding", { PaddingTop = UDim.new(0, 4), PaddingLeft = UDim.new(0, 4) }),
+})
+
+local shopState = { Owned = { "Dash" }, Equipped = "Dash", Coins = 0 }
+local cards = {}
+
+local function refreshShop()
+	local owned = {}
+	for _, id in shopState.Owned do
+		owned[id] = true
+	end
+	for id, card in cards do
+		local ability = Config.GetAbility(id)
+		if shopState.Equipped == id then
+			card.Action.Text = "EQUIPPED"
+			card.Action.BackgroundColor3 = Color3.fromRGB(60, 190, 120)
+		elseif owned[id] then
+			card.Action.Text = "EQUIP"
+			card.Action.BackgroundColor3 = CYAN
+		else
+			card.Action.Text = "⚡ " .. ability.Price
+			card.Action.BackgroundColor3 = if shopState.Coins >= ability.Price then GOLD else Color3.fromRGB(110, 104, 130)
+		end
+	end
+end
+
+local function shopRequest(action: string, id: string?)
+	local ok, result = pcall(function()
+		return ShopRemote:InvokeServer(action, id)
+	end)
+	if ok and type(result) == "table" then
+		if result.State then
+			shopState = result.State
+		end
+		if action ~= "Get" then
+			shopMessage.Text = result.Message or ""
+			shopMessage.TextColor3 = if result.Ok then GOLD else RED
+			play(if result.Ok then "Buy" else "Error")
+		end
+		refreshShop()
+	end
+end
+
+for i, ability in Config.Abilities do
+	local card = make("Frame", {
+		Name = ability.Id,
+		BackgroundColor3 = Color3.fromRGB(34, 30, 54),
+		LayoutOrder = i,
+		ZIndex = 22,
+		Parent = list,
+	}, { corner(16), stroke(ability.Color, 2, 0.2) })
+	local image = Config.Images[ability.Id] or ""
+	if image ~= "" then
+		make("ImageLabel", {
+			Position = UDim2.fromOffset(10, 12),
+			Size = UDim2.fromOffset(64, 64),
+			BackgroundTransparency = 1,
+			Image = image,
+			ScaleType = Enum.ScaleType.Fit,
+			ZIndex = 23,
+			Parent = card,
+		})
+	else
+		label({ Position = UDim2.fromOffset(14, 16), Size = UDim2.fromOffset(56, 56), Text = ability.Glyph, ZIndex = 23, Parent = card })
+	end
+	label({
+		Position = UDim2.fromOffset(84, 10),
+		Size = UDim2.fromOffset(120, 24),
+		Text = ability.Name,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextColor3 = ability.Color,
+		Font = FONT_BOLD,
+		ZIndex = 23,
+		Parent = card,
+	})
+	label({
+		Position = UDim2.new(1, -78, 0, 12),
+		Size = UDim2.fromOffset(68, 18),
+		Text = ability.Cooldown .. "s cooldown",
+		TextXAlignment = Enum.TextXAlignment.Right,
+		TextTransparency = 0.3,
+		ZIndex = 23,
+		Parent = card,
+	})
+	label({
+		Position = UDim2.fromOffset(84, 36),
+		Size = UDim2.fromOffset(196, 30),
+		Text = ability.Desc,
+		TextScaled = false,
+		TextSize = 13,
+		TextWrapped = true,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextYAlignment = Enum.TextYAlignment.Top,
+		TextTransparency = 0.15,
+		Font = Enum.Font.GothamMedium,
+		ZIndex = 23,
+		Parent = card,
+	})
+	local action = make("TextButton", {
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -10, 1, -8),
+		Size = UDim2.fromOffset(120, 30),
+		BackgroundColor3 = CYAN,
+		Text = "",
+		TextColor3 = Color3.fromRGB(14, 12, 24),
+		Font = FONT_BOLD,
+		TextSize = 15,
+		AutoButtonColor = false,
+		ZIndex = 23,
+		Parent = card,
+	}, { corner(10) })
+	hoverButton(action)
+	cards[ability.Id] = { Action = action }
+	action.MouseButton1Click:Connect(function()
+		local owned = table.find(shopState.Owned, ability.Id) ~= nil
+		shopRequest(if owned then "Equip" else "Buy", ability.Id)
+	end)
+end
+
+local function toggleShop(open: boolean)
+	play("Click")
+	if open then
+		shop.Visible = true
+		shopMessage.Text = ""
+		shopScale.Scale = 0.8
+		tween(shopScale, 0.25, { Scale = 1 }, Enum.EasingStyle.Back)
+		task.spawn(shopRequest, "Get")
+	else
+		shop.Visible = false
+	end
+end
+shopButton.MouseButton1Click:Connect(function()
+	toggleShop(not shop.Visible)
+end)
+closeButton.MouseButton1Click:Connect(function()
+	toggleShop(false)
+end)
+
+----------------------------------------------------------------------
+-- Attributes -> HUD
+----------------------------------------------------------------------
+local function refreshStats()
+	coinsValue.Text = tostring(player:GetAttribute("Coins") or 0)
+	winsValue.Text = tostring(player:GetAttribute("Wins") or 0)
+	shopState.Coins = player:GetAttribute("Coins") or 0
+	refreshAbilityIcon()
+	refreshShop()
+end
+for _, attr in { "Coins", "Wins", "Equipped" } do
+	player:GetAttributeChangedSignal(attr):Connect(refreshStats)
+end
+refreshStats()
+
+local function inRound(): boolean
+	return player:GetAttribute("InRound") == true
+end
+
+local function refreshRoundUi()
+	local active = inRound()
+	abilityUi.Button.Visible = active
+	deflectUi.Button.Visible = active
+	local isIt = active and player:GetAttribute("IT") == true
+	danger.Visible = isIt
+	itBanner.Visible = isIt
+	shopButton.Visible = not active
+	if active then
+		shop.Visible = false
+	end
+end
+player:GetAttributeChangedSignal("InRound"):Connect(refreshRoundUi)
+player:GetAttributeChangedSignal("IT"):Connect(function()
+	refreshRoundUi()
+	if player:GetAttribute("IT") then
+		play("Tag", 0.7)
+	end
+end)
+refreshRoundUi()
+
+----------------------------------------------------------------------
+-- Input
+----------------------------------------------------------------------
+local function character(): (Model?, BasePart?, Humanoid?)
+	local char = player.Character
+	if not char then
+		return nil, nil, nil
+	end
+	return char, char:FindFirstChild("HumanoidRootPart") :: BasePart?, char:FindFirstChildOfClass("Humanoid")
+end
+
+local function startCooldown(ui, dur: number)
+	ui.ReadyAt = os.clock() + dur
+	ui.Dur = dur
+end
+
+local function fireAbility()
+	if not inRound() or os.clock() < abilityUi.ReadyAt then
+		return
+	end
+	local _, root, hum = character()
+	if not root or not hum then
+		return
+	end
+	local dir = hum.MoveDirection
+	if dir.Magnitude < 0.1 then
+		dir = root.CFrame.LookVector
+	end
+	startCooldown(abilityUi, 0.4) -- the server sends the real cooldown
+	AbilityRemote:FireServer(dir)
+end
+
+local function fireDeflect()
+	if not inRound() or os.clock() < deflectUi.ReadyAt then
+		return
+	end
+	if player:GetAttribute("IT") then
+		return
+	end
+	startCooldown(deflectUi, 0.4)
+	DeflectRemote:FireServer()
+end
+
+abilityUi.Button.MouseButton1Click:Connect(fireAbility)
+deflectUi.Button.MouseButton1Click:Connect(fireDeflect)
+UserInputService.InputBegan:Connect(function(input, processed)
+	if processed then
+		return
+	end
+	if input.KeyCode == Enum.KeyCode.Q or input.KeyCode == Enum.KeyCode.ButtonX then
+		fireAbility()
+	elseif input.KeyCode == Enum.KeyCode.F or input.KeyCode == Enum.KeyCode.ButtonY then
+		fireDeflect()
+	end
+end)
+
+----------------------------------------------------------------------
+-- World effects
+----------------------------------------------------------------------
+local shake = 0
+
+local function burst(pos: Vector3, color: Color3, size: number, time: number)
+	local ball = Instance.new("Part")
+	ball.Shape = Enum.PartType.Ball
+	ball.Anchored = true
+	ball.CanCollide = false
+	ball.CanQuery = false
+	ball.CanTouch = false
+	ball.CastShadow = false
+	ball.Material = Enum.Material.Neon
+	ball.Color = color
+	ball.Size = Vector3.new(1, 1, 1)
+	ball.Position = pos
+	ball.Transparency = 0.2
+	ball.Parent = workspace
+	tween(ball, time, { Size = Vector3.new(size, size, size), Transparency = 1 })
+	Debris:AddItem(ball, time + 0.1)
+end
+
+local function shockwave(pos: Vector3, color: Color3, size: number, time: number)
+	local disc = Instance.new("Part")
+	disc.Shape = Enum.PartType.Cylinder
+	disc.Anchored = true
+	disc.CanCollide = false
+	disc.CanQuery = false
+	disc.CanTouch = false
+	disc.CastShadow = false
+	disc.Material = Enum.Material.Neon
+	disc.Color = color
+	disc.Size = Vector3.new(0.3, 2, 2)
+	disc.CFrame = CFrame.new(pos) * CFrame.Angles(0, 0, math.rad(90))
+	disc.Transparency = 0.3
+	disc.Parent = workspace
+	tween(disc, time, { Size = Vector3.new(0.3, size, size), Transparency = 1 })
+	Debris:AddItem(disc, time + 0.1)
+end
+
+local function flashCharacter(char: Instance?, color: Color3, time: number)
+	if not char or not char.Parent then
+		return
+	end
+	local h = Instance.new("Highlight")
+	h.FillColor = color
+	h.OutlineColor = WHITE
+	h.FillTransparency = 0.3
+	h.DepthMode = Enum.HighlightDepthMode.Occluded
+	h.Parent = char
+	tween(h, time, { FillTransparency = 1, OutlineTransparency = 1 })
+	Debris:AddItem(h, time + 0.1)
+end
+
+local function distanceTo(pos: Vector3): number
+	local _, root = character()
+	return if root then (root.Position - pos).Magnitude else 999
+end
+
+local function pushSelf(dir: Vector3, speed: number, up: number, hold: number)
+	local _, root = character()
+	if not root then
+		return
+	end
+	root.AssemblyLinearVelocity = dir * speed + Vector3.new(0, up, 0)
+	if hold > 0 then
+		-- Keep the horizontal speed for a moment so ground friction doesn't eat the dash.
+		local stopAt = os.clock() + hold
+		local conn
+		conn = RunService.Heartbeat:Connect(function()
+			if os.clock() > stopAt or not root.Parent then
+				conn:Disconnect()
+				return
+			end
+			local v = root.AssemblyLinearVelocity
+			root.AssemblyLinearVelocity = Vector3.new(dir.X * speed, v.Y, dir.Z * speed)
+		end)
+	end
+	camera.FieldOfView = 84
+	tween(camera, 0.5, { FieldOfView = 70 })
+end
+
+EffectRemote.OnClientEvent:Connect(function(data)
+	local kind = data.Kind
+	if kind == "Announce" then
+		announce(data.Text, data.Color)
+	elseif kind == "Tag" then
+		burst(data.Pos, RED, 12, 0.35)
+		shockwave(data.Pos - Vector3.new(0, 2, 0), RED, 22, 0.4)
+		if distanceTo(data.Pos) < 80 then
+			play("Tag")
+		end
+	elseif kind == "Deflect" then
+		burst(data.Pos, GOLD, 16, 0.4)
+		shockwave(data.Pos - Vector3.new(0, 2, 0), WHITE, 34, 0.45)
+		play("Deflect")
+		if distanceTo(data.Pos) < 30 then
+			shake = 0.6
+		end
+	elseif kind == "Explode" then
+		burst(data.Pos, Color3.fromRGB(255, 140, 60), 30, 0.6)
+		burst(data.Pos, PURPLE, 44, 0.8)
+		shockwave(data.Pos - Vector3.new(0, 2, 0), RED, 60, 0.7)
+		play("Explode", 0.8)
+		shake = math.clamp(1.4 - distanceTo(data.Pos) / 60, 0.2, 1.4)
+	elseif kind == "Ability" then
+		burst(data.Pos, data.Color or CYAN, 9, 0.35)
+		if data.Id == "Freeze" then
+			shockwave(data.Pos - Vector3.new(0, 2, 0), data.Color, 48, 0.5)
+		end
+		if distanceTo(data.Pos) < 70 then
+			play(if data.Id == "Dash" or data.Id == "Leap" then "Dash" elseif data.Id == "Freeze" then "Freeze" else "Ability")
+		end
+	elseif kind == "Frozen" then
+		flashCharacter(data.Char, Color3.fromRGB(140, 210, 255), 3)
+	elseif kind == "Stance" then
+		flashCharacter(data.Char, WHITE, Config.DeflectWindow)
+		if data.Char == player.Character then
+			play("DeflectReady")
+		end
+	elseif kind == "Cooldown" then
+		startCooldown(if data.Slot == "Ability" then abilityUi else deflectUi, data.Dur)
+	elseif kind == "Move" then
+		if data.Move == "Dash" then
+			pushSelf(data.Dir, 90, 4, 0.2)
+		elseif data.Move == "Leap" then
+			pushSelf(data.Dir, 34, 100, 0)
+		elseif data.Move == "Knock" then
+			pushSelf(data.Dir, 60, 34, 0.12)
+			shake = 0.8
+		end
+	end
+end)
+
+-- Jump pads (the local character is simulated on this client)
+local function bindPad(pad: BasePart)
+	pad.Touched:Connect(function(hit)
+		local char, root = character()
+		if char and root and hit:IsDescendantOf(char) then
+			local last = pad:GetAttribute("LastUse") or 0
+			if os.clock() - last < 0.4 then
+				return
+			end
+			pad:SetAttribute("LastUse", os.clock())
+			local v = root.AssemblyLinearVelocity
+			root.AssemblyLinearVelocity = Vector3.new(v.X, (pad:GetAttribute("Power") :: number?) or 80, v.Z)
+			play("Dash", 1.3)
+		end
+	end)
+end
+CollectionService:GetInstanceAddedSignal("JumpPad"):Connect(bindPad)
+for _, pad in CollectionService:GetTagged("JumpPad") do
+	bindPad(pad)
+end
+
+----------------------------------------------------------------------
+-- Round state
+----------------------------------------------------------------------
+local state: any = { Phase = "Intermission", T = 0 }
+local lastBeep = 0
+
+StateRemote.OnClientEvent:Connect(function(newState)
+	local previous = state
+	state = newState
+	local phase = state.Phase
+	logo.Visible = phase == "Intermission"
+	help.Visible = phase == "Intermission" or phase == "Starting"
+	aliveLabel.Visible = phase == "Round"
+
+	if phase == "Intermission" then
+		hideBig()
+		setMusic(Config.Music.Lobby)
+		phaseLabel.Text = "INTERMISSION  •  NEXT: " .. string.upper(state.Map or "")
+		phaseLabel.TextColor3 = CYAN
+		topStroke.Color = CYAN
+		mainLabel.Text = if state.Waiting then "Waiting for players..." else "Round starts in " .. state.T
+		barFill.Size = UDim2.fromScale(math.clamp(state.T / Config.IntermissionTime, 0, 1), 1)
+	elseif phase == "Starting" then
+		setMusic(Config.Music.Battle)
+		phaseLabel.Text = string.upper(state.Map or "")
+		mainLabel.Text = "Get ready!"
+		barFill.Size = UDim2.fromScale(1, 1)
+		showBig(tostring(state.T), if inRound() then "Run from the curse!" else "Spectating this round")
+		play("Beep", 1)
+	elseif phase == "Round" then
+		if previous.Phase ~= "Round" then
+			showBig("GO!", nil, GOLD)
+			play("Beep", 1.5)
+			task.delay(0.9, function()
+				if state.Phase == "Round" then
+					hideBig()
+				end
+			end)
+		end
+		phaseLabel.Text = string.upper(state.Map or "") .. "  •  THE CURSE"
+		phaseLabel.TextColor3 = RED
+		topStroke.Color = RED
+		aliveLabel.Text = "👥 " .. state.Alive .. "/" .. state.Total
+	elseif phase == "End" then
+		setMusic(Config.Music.Lobby)
+		phaseLabel.Text = "ROUND OVER"
+		phaseLabel.TextColor3 = GOLD
+		topStroke.Color = GOLD
+		mainLabel.Text = state.Winner .. " wins!"
+		barFill.Size = UDim2.fromScale(0, 1)
+		local mine = state.WinnerUserId == player.UserId
+		showBig(if mine then "VICTORY!" else string.upper(state.Winner) .. " WINS", if mine then "+" .. Config.CoinsPerWin .. " coins" else "Better luck next round", GOLD)
+		play("Win")
+	end
+end)
+
+RunService.RenderStepped:Connect(function(dt)
+	local clock = os.clock()
+
+	-- Curse fuse
+	if state.Phase == "Round" and state.CurseEnd then
+		local left = math.max(0, state.CurseEnd - workspace:GetServerTimeNow())
+		local shown = math.min(left, state.CurseDur)
+		mainLabel.Text = string.format("%s is IT  •  %.1f", state.It or "?", shown)
+		barFill.Size = UDim2.fromScale(math.clamp(shown / state.CurseDur, 0, 1), 1)
+		if left <= 5 and left > 0 and clock - lastBeep >= (if left < 2 then 0.25 else 0.5) then
+			lastBeep = clock
+			play("Beep", if player:GetAttribute("IT") then 1.6 else 1.2)
+		end
+	end
+
+	-- Danger pulse
+	if danger.Visible then
+		dangerStroke.Transparency = 0.35 + 0.3 * math.sin(clock * 8)
+		itBanner.Rotation = math.sin(clock * 10) * 1.5
+	end
+
+	-- Cooldowns
+	for _, ui in { abilityUi, deflectUi } do
+		local left = ui.ReadyAt - clock
+		ui.Shade.Visible = left > 0
+		if left > 0 then
+			ui.Cd.Text = string.format("%.1f", left)
+		end
+	end
+	if deflectUi.Button.Visible then
+		deflectUi.Button.ImageTransparency = 1
+		deflectUi.Glyph.TextTransparency = if player:GetAttribute("IT") then 0.7 else 0
+	end
+
+	-- Spinning decorations
+	for _, spinner in CollectionService:GetTagged("Spinner") do
+		spinner.CFrame *= CFrame.Angles(0, dt * 0.8, 0)
+	end
+
+	-- Camera shake
+	if shake > 0.01 then
+		camera.CFrame *= CFrame.new((math.random() - 0.5) * shake, (math.random() - 0.5) * shake, 0)
+		shake *= math.exp(-dt * 7)
+	end
+end)
+]]></string>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="Workspace" referent="20">
+    <Properties>
+      <string name="Name">Workspace</string>
+      <bool name="FilteringEnabled">true</bool>
+      <bool name="NeedsPivotMigration">false</bool>
+    </Properties>
+  </Item>
+</roblox>
