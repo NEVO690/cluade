@@ -21,6 +21,7 @@ body.hidden-all > * { display: none !important; }
   box-shadow: 0 4px 0 rgba(20, 28, 90, .35);
   pointer-events: none; white-space: pre-wrap; text-align: center;
   animation: pop .18s ease-out;
+  transform-origin: 50% 100%; /* grows out of the pet */
 }
 .bubble::after {
   content: ""; position: absolute; left: 50%; bottom: -11px; transform: translateX(-50%);
@@ -35,7 +36,7 @@ body.hidden-all > * { display: none !important; }
   background: rgba(13, 18, 48, .96); color: #e8f0ff;
   border: 3px solid #4c6af0; border-radius: 18px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, .45), 0 0 0 1px rgba(142, 246, 255, .15) inset;
-  overflow: hidden; animation: pop .2s ease-out;
+  overflow: hidden; animation: pop .2s ease-out; transform-origin: 50% 100%;
   user-select: text;
 }
 .chat-head {

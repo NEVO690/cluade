@@ -100,8 +100,9 @@
     if (!text) return;
     bubbleEl.textContent = text;
     bubbleEl.classList.remove('hidden');
-    bubbleEl.style.animation = 'none'; void bubbleEl.offsetWidth; bubbleEl.style.animation = '';
     bubbleUntil = now() + ms;
+    positionBubble(); // place it at the pet before it is drawn, so it never flashes in the corner
+    bubbleEl.style.animation = 'none'; void bubbleEl.offsetWidth; bubbleEl.style.animation = '';
   }
   function hideBubble() { bubbleEl.classList.add('hidden'); bubbleUntil = 0; }
 
@@ -720,7 +721,8 @@
     const h = headPos();
     const x = clamp(h.x - bw / 2, 6, innerWidth - bw - 6);
     const y = Math.max(6, pet.y - petH() - bh - 4);
-    bubbleEl.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    bubbleEl.style.left = Math.round(x) + 'px';
+    bubbleEl.style.top = Math.round(y) + 'px';
   }
 
   // ------------------------------------------------------------------ input

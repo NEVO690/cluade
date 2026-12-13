@@ -76,7 +76,8 @@
     }
     x = Math.max(8, Math.min(innerWidth - pw - 8, x));
     y = Math.max(8, Math.min(innerHeight - ph - 8, y));
-    panel.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    panel.style.left = Math.round(x) + 'px';
+    panel.style.top = Math.round(y) + 'px';
   }
 
   function contains(x, y) {
