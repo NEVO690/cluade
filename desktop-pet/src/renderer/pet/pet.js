@@ -38,6 +38,7 @@
     face: null, armL: 0.15, armR: 0.15, legMode: 'stand', legPhase: 0,
     lean: 0, alpha: 1, clip: null, squash: 1, squashV: 0,
     blinkAt: 2, blinking: 0,
+    fallTop: 0, limp: 0, // fall damage: highest point of the current fall, seconds of limping left
     data: {},
   };
 
@@ -114,6 +115,8 @@
     setMode('air');
     pet.vx = vx; pet.vy = vy; pet.thrown = thrown;
     pet.surface = { kind: 'air' };
+    pet.fallTop = pet.y;
+    pet.throwSpeed = thrown ? Math.hypot(vx, vy) : 0;
   }
 
   function planJump(tx, ty) {
@@ -151,9 +154,25 @@
     pet.squashV = -Math.min(impact / 2500, 0.5) * 6;
     const wasThrown = pet.thrown;
     pet.thrown = false;
-    if (wasThrown && impact > 1500) {
+    // Fall damage: measured from the highest point of the fall, in pet heights,
+    // so it feels the same at every pet size. Short hops never hurt.
+    const drop = (surf.y - pet.fallTop) / petH();
+    const severity = drop < 3 ? 0 : drop < 5 ? 1 : 2;
+    if (severity) {
+      pet.limp = Math.min(30, pet.limp + (severity === 1 ? rand(5, 8) : rand(12, 18)));
+      pet.squashV = -6 - severity * 2;
+      const h = headPos();
+      for (let i = 0; i < 3 + severity * 2; i++) spawn('pain', pet.x + rand(-45, 45), pet.y - rand(5, 30), { vx: rand(-120, 120), vy: rand(-260, -120), life: 0.7 });
+      spawn('pain', h.x + 30, h.y - 30, { life: 0.9, big: true });
+    }
+    if (wasThrown && impact > 1500 && pet.throwSpeed > 1200) {
       setMode('dizzy', 2.6);
-      say(pick(['אוי הראש שלי...', 'מסתובב לי הכל 😵', 'עוד פעם? לא!']));
+      say(severity ? pick(['אוי הראש... וגם הרגליים! 😵', 'הכל כואב לי 🤕']) : pick(['אוי הראש שלי...', 'מסתובב לי הכל 😵', 'עוד פעם? לא!']));
+    } else if (severity) {
+      setMode('hurt', severity === 2 ? 3.2 : 2, { severity });
+      say(severity === 2
+        ? pick(['אייייי! הרגליים שלי! 😭', 'אאוץ׳!! זה היה גבוה מדי!', 'אני חושב ששברתי משהו 🤕'])
+        : pick(['איי! הרגליים 😣', 'אאוץ׳... נחיתה כואבת', 'אוי אוי אוי 🦵']), 2400);
     } else if (wasThrown && impact > 700) {
       setMode('idle', 1.2);
       pet.face = 'sad';
@@ -174,8 +193,10 @@
       ['walk', 34], ['idle', 18], ['look', 8], ['sit', 9],
     ];
     if (settings.reactions) {
-      options.push(['dance', 4], ['stretch', 5], ['wave', 3]);
-      if (onFloor() && jumpCandidate()) options.push(['climb', 10]);
+      options.push(['stretch', 5], ['wave', 3]);
+      if (pet.limp <= 0) options.push(['dance', 4]);
+      else options.push(['sit', 14]); // rests the sore leg
+      if (onFloor() && jumpCandidate() && pet.limp <= 0) options.push(['climb', 10]);
       if (pet.surface.kind === 'win') options.push(['hopDown', 9]);
       if (now() - mouse.lastMove < 10000) options.push(['visitCursor', 5]);
     }
@@ -370,6 +391,12 @@
     // hover / petting
     if (hovered && !pressing) { hoverTime += dt; lastInteraction = now(); } else hoverTime = 0;
     const petted = hoverTime > 0.5 && ['idle', 'sit', 'walk', 'look'].includes(pet.mode);
+
+    // injuries heal over time; petting makes them heal three times faster
+    if (pet.limp > 0) {
+      pet.limp = Math.max(0, pet.limp - dt * (petted ? 3 : 1));
+      if (pet.limp === 0 && ['idle', 'walk', 'sit'].includes(pet.mode)) say(pick(['הרגל כבר לא כואבת! 💪', 'החלמתי! 😄']), 1600);
+    }
     if (petted && pet.mode === 'walk') setMode('idle', 2);
 
     switch (pet.mode) {
@@ -379,11 +406,18 @@
 
       case 'walk': {
         const tx = pet.data.tx;
-        const speed = 75 + S * 8;
+        const limping = pet.limp > 0;
         const dir = Math.sign(tx - pet.x);
         pet.facing = dir || pet.facing;
-        pet.x += dir * speed * dt;
-        pet.legMode = 'walk'; pet.legPhase += dt * 11;
+        pet.legMode = 'walk'; pet.legPhase += dt * (limping ? 6 : 11);
+        // limping: the hurt leg barely carries weight, so the step is uneven
+        const step = limping ? (Math.sin(pet.legPhase) > 0 ? 0.75 : 0.2) : 1;
+        pet.x += dir * (75 + S * 8) * step * (limping ? 0.6 : 1) * dt;
+        if (limping) {
+          pet.lean = (Math.sin(pet.legPhase) > 0 ? 0.08 : -0.03) * dir;
+          pet.face = Math.sin(pet.legPhase) > 0.9 ? 'pain' : 'sad';
+          if (Math.random() < dt * 0.15) say(pick(['איי...', 'אוף, הרגל 😣', 'לאט לאט...']), 1200);
+        }
         pet.armL = 0.15 + Math.sin(pet.legPhase) * 0.25; pet.armR = 0.15 - Math.sin(pet.legPhase) * 0.25;
         if (pet.surface.kind === 'win') {
           const w = winById(pet.surface.id);
@@ -459,6 +493,7 @@
           pet.squash = 1.15;
           setMode('air');
           pet.vx = j.vx; pet.vy = j.vy; pet.thrown = false;
+          pet.fallTop = pet.y;
           pet.facing = Math.sign(j.vx) || pet.facing;
           pet.surface = { kind: 'air' };
         }
@@ -467,6 +502,7 @@
 
       case 'air': {
         const prevY = pet.y;
+        pet.fallTop = Math.min(pet.fallTop, pet.y);
         pet.vy += GRAVITY * dt;
         pet.x += pet.vx * dt;
         pet.y += pet.vy * dt;
@@ -500,6 +536,25 @@
           say(pick(['אההה! תוריד אותי!', 'גבוה מדי! 😱', 'אני מפחד גבהים!', 'הצילו!!', 'לאן אתה לוקח אותי?!']), 1800);
         }
         if (t > 4 && !pet.data.said2) { pet.data.said2 = true; say(pick(['נו באמת...', 'אפשר כבר לרדת? 🥺']), 1800); }
+        break;
+      }
+
+      case 'hurt': {
+        // crumpled on the floor holding the legs, shaking
+        const k = Math.min(t / pet.dur, 1);
+        pet.face = t % 0.4 < 0.2 ? 'pain' : 'pain2';
+        pet.legMode = 'sit';
+        pet.armL = pet.armR = -0.35; // hands reach in toward the legs
+        pet.squash = 0.82 + 0.18 * k * k;
+        pet.lean = Math.sin(t * 40) * 0.03 * (1 - k);
+        pet.data.p = (pet.data.p || 0) - dt;
+        if (pet.data.p <= 0 && k < 0.7) { pet.data.p = 0.45; spawn('pain', pet.x + rand(-30, 30), pet.y - rand(10, 40), { vy: -90, life: 0.6 }); }
+        if (t > pet.dur) {
+          pet.lean = 0;
+          setMode('idle', 1.5);
+          pet.face = 'sad';
+          if (pet.data.severity === 2) say(pick(['אני אצלע קצת... 🥲', 'צריך פלסטר 🩹']), 1800);
+        }
         break;
       }
 
@@ -642,6 +697,10 @@
         ctx.font = `bold ${Math.round(18 * S / 3)}px Segoe UI Symbol, sans-serif`;
         ctx.fillStyle = '#8ef6ff'; ctx.strokeStyle = '#23308f'; ctx.lineWidth = 3;
         ctx.strokeText('♪', p.x, p.y); ctx.fillText('♪', p.x, p.y);
+      } else if (p.type === 'pain') {
+        p.vy += 500 * dt;
+        const pu = p.big ? u + 1 : u;
+        pixels(ctx, p.big ? ['X.X.X', '.XXX.', 'XXXXX', '.XXX.', 'X.X.X'] : ['X.X', '.X.', 'X.X'], p.x, p.y, pu, p.big ? '#ff5470' : '#ffd166');
       } else if (p.type === 'poof') {
         ctx.fillStyle = '#eaf0ff';
         ctx.beginPath(); ctx.arc(p.x, p.y, 8 + p.age * 40, 0, Math.PI * 2); ctx.fill();
@@ -727,7 +786,8 @@
     pressing = null;
     lastInteraction = now();
     if (wasDrag) {
-      const s = mouse.samples;
+      // only movement from the last 100 ms counts: holding still and letting go is a drop, not a throw
+      const s = mouse.samples.filter((m) => now() - m.t < 100);
       let vx = 0, vy = 0;
       if (s.length >= 2) {
         const a = s[0], b = s[s.length - 1];
@@ -765,7 +825,8 @@
     },
     activity() {
       const where = pet.surface.kind === 'win' ? 'standing on top of a window' : 'on the taskbar';
-      const map = { sleep: 'napping', dance: 'dancing', sit: `sitting ${where}`, walk: `walking ${where}`, peek: 'peeking from behind a window', dizzy: 'dizzy after being thrown' };
+      const map = { sleep: 'napping', dance: 'dancing', sit: `sitting ${where}`, walk: `walking ${where}`, peek: 'peeking from behind a window', dizzy: 'dizzy after being thrown', hurt: 'hurt after a painful fall' };
+      if (pet.limp > 0 && !['hurt', 'sleep'].includes(pet.mode)) return (map[pet.mode] || `hanging out ${where}`) + ', limping because your legs still hurt from a fall';
       return map[pet.mode] || `hanging out ${where}`;
     },
     refreshHover: updateHover,

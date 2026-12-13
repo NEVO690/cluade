@@ -40,6 +40,7 @@
   const G = (rows) => rows.map((r) => r.split('').map((c) => c === 'X'));
   const GLYPHS = {
     gt: G(['X...', '.X..', '..X.', '.X..', 'X...']),
+    lt: G(['...X', '..X.', '.X..', '..X.', '...X']),
     under: G(['....', '....', '....', '....', 'XXXX']),
     line: G(['XXXX']),
     caret: G(['..X..', '.X.X.', 'X...X']),
@@ -76,6 +77,8 @@
     sad: { l: 'sadL', r: 'sadR', mouth: 'mouthSmall' },
     thinking: { l: 'dot', r: 'line', mouth: 'mouthSmall' },
     smile: { l: 'caret', r: 'caret', mouth: 'mouthSmile', blush: true },
+    pain: { l: 'gt', r: 'lt', mouth: 'mouthWavy' },
+    pain2: { l: 'gt', r: 'lt', mouth: 'mouthWavy2' },
   };
 
   function inHead(x, y) {
