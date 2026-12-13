@@ -213,7 +213,21 @@ function registerIpc() {
   });
   ipcMain.handle('brain:history', () => store.get('history').slice(-20));
   ipcMain.on('brain:abort', (_e, id) => { const c = chatAborts.get(id); if (c) c.abort(); });
+  // background fact-learning must never make the next question wait for the model
+  let factsCtrl = null;
+  let lastWarm = 0;
+  const warm = () => {
+    if (Date.now() - lastWarm < 5 * 60 * 1000 || !store.get('user')) return;
+    lastWarm = Date.now();
+    brain.warmup(store.get('ollamaUrl'), store.get('model'));
+  };
+  ipcMain.on('brain:warmup', warm);
+  setTimeout(warm, 4000);
+  store.onChange((patch) => { if ('model' in patch || 'user' in patch) { lastWarm = 0; warm(); } });
+
   ipcMain.handle('brain:chat', async (e, { id, text, activity }) => {
+    if (factsCtrl) { factsCtrl.abort(); factsCtrl = null; }
+    lastWarm = Date.now();
     const s = store.get();
     const history = s.history.slice(-12);
     const user = s.user || {};
@@ -234,7 +248,8 @@ function registerIpc() {
       const newHistory = [...s.history, { role: 'user', content: text }, { role: 'assistant', content: reply }].slice(-40);
       store.set({ history: newHistory });
       // learn about the user in the background
-      brain.extractFacts({ url: s.ollamaUrl, model: s.model, userText: text, known: s.facts }).then((facts) => {
+      factsCtrl = new AbortController();
+      brain.extractFacts({ url: s.ollamaUrl, model: s.model, userText: text, known: s.facts, signal: factsCtrl.signal }).then((facts) => {
         const merged = [...new Set([...store.get('facts'), ...facts])].slice(-30);
         if (merged.length !== store.get('facts').length) store.set({ facts: merged });
       });

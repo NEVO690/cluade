@@ -25,7 +25,30 @@ function stripThinking(text) {
   return text.replace(/<think>[\s\S]*?<\/think>/g, '').replace(/^<think>[\s\S]*$/, '');
 }
 
+// Qwen3 reasons silently before answering unless told not to. `think: false` needs a
+// recent Ollama; the "/no_think" soft switch works on any version, so send both.
+const isQwen3 = (model) => /qwen3|cloudpet/i.test(model);
+function noThink(model, messages) {
+  if (!isQwen3(model)) return messages;
+  return messages.map((m, i) => (i === messages.length - 1 && m.role === 'user' ? { ...m, content: `${m.content} /no_think` } : m));
+}
+
+const KEEP_ALIVE = '1h'; // stay loaded in memory between questions
+
+/** Load the model into memory ahead of time so the first answer starts quickly. */
+async function warmup(url, model) {
+  try {
+    await fetch(`${url}/api/chat`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model, messages: [], keep_alive: KEEP_ALIVE }),
+      signal: AbortSignal.timeout(120000),
+    });
+    return true;
+  } catch (_) { return false; }
+}
+
 async function* chatStream({ url, model, messages, signal }) {
+  messages = noThink(model, messages);
   const send = (withThink) => fetch(`${url}/api/chat`, {
     method: 'POST',
     signal,
@@ -35,8 +58,9 @@ async function* chatStream({ url, model, messages, signal }) {
       messages,
       stream: true,
       ...(withThink ? { think: false } : {}),
-      keep_alive: '15m',
-      options: { temperature: 0.8, top_p: 0.9, num_ctx: 4096 },
+      keep_alive: KEEP_ALIVE,
+      // short answers come back faster; 350 tokens is plenty for 1-3 sentences or a few steps
+      options: { temperature: 0.8, top_p: 0.9, num_ctx: 4096, num_predict: 350 },
     }),
   });
 
@@ -114,18 +138,24 @@ async function pull(url, model, onProgress) {
 }
 
 /** Ask the model to pull out durable facts ("likes pizza") from the last exchange. */
-async function extractFacts({ url, model, userText, known }) {
+// Only worth a model call when the user says something about themselves.
+const ABOUT_ME = /(^|\s)(אני|אנחנו|שלי|קוראים לי|השם שלי|אוהב|אוהבת|יש לי|נולדתי|גר |גרה )|\b(i am|i'm|my |i like|i love|i have|call me)\b/i;
+
+async function extractFacts({ url, model, userText, known, signal }) {
+  if (!ABOUT_ME.test(userText)) return [];
   try {
     const res = await fetch(`${url}/api/chat`, {
+      signal,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model, stream: false, think: false, format: 'json',
         messages: [
           { role: 'system', content: 'Extract lasting personal facts the user states about themselves (name, likes, hobbies, pets, birthday, job). Return JSON {"facts":["..."]} with short English phrases, or {"facts":[]} if none. Ignore questions and temporary things.' },
-          { role: 'user', content: `Known: ${JSON.stringify(known)}\nMessage: ${userText}` },
+          { role: 'user', content: `Known: ${JSON.stringify(known)}\nMessage: ${userText}${isQwen3(model) ? ' /no_think' : ''}` },
         ],
-        options: { temperature: 0 },
+        keep_alive: KEEP_ALIVE,
+        options: { temperature: 0, num_predict: 120 },
       }),
     });
     if (!res.ok) return [];
@@ -137,4 +167,4 @@ async function extractFacts({ url, model, userText, known }) {
   }
 }
 
-module.exports = { systemPrompt, chatStream, status, pull, extractFacts };
+module.exports = { systemPrompt, chatStream, status, pull, extractFacts, warmup };

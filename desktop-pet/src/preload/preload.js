@@ -36,6 +36,7 @@ contextBridge.exposeInMainWorld('cloudpet', {
   onPullProgress: on('brain:pullProgress'),
   history: () => ipcRenderer.invoke('brain:history'),
   chat: (payload) => ipcRenderer.invoke('brain:chat', payload),
+  warmup: () => ipcRenderer.send('brain:warmup'),
   abortChat: (id) => ipcRenderer.send('brain:abort', id),
   onChatChunk: on('brain:chunk'),
 

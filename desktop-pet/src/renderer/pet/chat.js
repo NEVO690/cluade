@@ -47,6 +47,7 @@
       PetCore.enterChat();
       PetCore.hideBubble();
       loadHistory();
+      if (api.warmup) api.warmup();
     }
     api.focus();
     setTimeout(() => input.focus(), 50);
@@ -98,6 +99,7 @@
     currentId = id;
     thinking = true;
     setStatus('חושב...');
+    const slow = setTimeout(() => { if (thinking) setStatus('טוען את המוח לזיכרון... בפעם הראשונה זה לוקח קצת זמן'); }, 4000);
     let got = '';
     const off = api.onChatChunk(({ id: cid, chunk }) => {
       if (cid !== id) return;
@@ -126,6 +128,7 @@
         if (!got) el.classList.add('error');
       }
     } finally {
+      clearTimeout(slow);
       off();
       busy = false; thinking = false; currentId = null;
       setStatus('');
