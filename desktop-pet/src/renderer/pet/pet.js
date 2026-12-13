@@ -849,10 +849,11 @@
       if (kind === 'love') { const h = headPos(); for (let i = 0; i < 3; i++) spawn('heart', h.x + rand(-40, 40), h.y - rand(10, 40), { vy: -60, life: 1.4 }); }
     },
     activity() {
-      const where = pet.surface.kind === 'win' ? 'standing on top of a window' : 'on the taskbar';
-      const map = { sleep: 'napping', dance: 'dancing', sit: `sitting ${where}`, walk: `walking ${where}`, peek: 'peeking from behind a window', dizzy: 'dizzy after being thrown', hurt: 'hurt after a painful fall' };
-      if (pet.limp > 0 && !['hurt', 'sleep'].includes(pet.mode)) return (map[pet.mode] || `hanging out ${where}`) + ', limping because your legs still hurt from a fall';
-      return map[pet.mode] || `hanging out ${where}`;
+      const where = pet.surface.kind === 'win' ? 'על חלון' : 'על שורת המשימות';
+      const map = { sleep: 'נמנמת', dance: 'רקדת', sit: `ישבת ${where}`, walk: `טיילת ${where}`, peek: 'הצצת מאחורי חלון', dizzy: 'זרקו אותך ועכשיו אתה מסוחרר', hurt: 'נפלת חזק וכואב לך' };
+      const base = map[pet.mode] || `הסתובבת ${where}`;
+      if (pet.limp > 0 && !['hurt', 'sleep'].includes(pet.mode)) return `${base}, ואתה צולע כי הרגליים עוד כואבות מנפילה`;
+      return base;
     },
     refreshHover: updateHover,
     // Read-only snapshot for the automated Windows test.

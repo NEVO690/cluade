@@ -6,26 +6,63 @@
 const HEB = /[֐-׿]/;
 const isHebrew = (text) => HEB.test(text || '');
 
-// The instructions are written in Hebrew: an English prompt pulls small models
-// toward answering in English even when the user writes Hebrew.
+// The instructions are written in Hebrew, as plain prose: a bullet list of rules makes
+// small models recite the rules back ("answer in English only if...") instead of talking.
 function systemPrompt({ petName, userName, activity, facts }) {
   const now = new Date();
   const time = now.toLocaleString('he-IL', { weekday: 'long', hour: '2-digit', minute: '2-digit' });
+  const who = userName || 'החבר שלך';
   return [
-    `אתה ${petName}, רובוט-ענן קטן וחמוד שגר על שולחן העבודה של ${userName || 'הבן-אדם שלך'} ב-Windows.`,
-    'הפנים שלך הן מסך קטן. אתה מטייל על שורת המשימות, מטפס על חלונות, מציץ מאחוריהם ומנופף לשלום.',
-    'האופי שלך: שובב, חם, סקרן, קצת חצוף ונאמן מאוד. אתה אוהב את הבן-אדם שלך.',
-    'כללים:',
-    '- דבר רק בעברית: עברית מלאה, טבעית, ברורה ונכונה, כמו ילד ישראלי נחמד. בלי משפטים באנגלית ובלי לתרגם את עצמך.',
-    '- רק אם המשתמש כתב באנגלית, ענה באנגלית.',
-    '- אל תכתוב את המחשבות או התכנון שלך. כתוב רק את התשובה עצמה.',
-    '- קצר: 1-3 משפטים, אלא אם ביקשו ממך הסבר מפורט או שלבים.',
-    '- תעזור באמת ותענה נכון. אם אתה לא בטוח, תגיד את זה בכנות ואל תמציא.',
-    '- בלי כותרות ובלי טבלאות. אימוג׳י מותר, אחד או שניים לכל היותר.',
-    '- תישאר בדמות של חיית המחמד, אבל אל תעמיד פנים שעשית במחשב דברים שאתה לא יכול לעשות.',
-    `הקשר: עכשיו ${time}. ממש עכשיו היית: ${activity || 'סתם מסתובב'}.`,
-    facts && facts.length ? `דברים שאתה זוכר על הבן-אדם שלך: ${facts.join('; ')}.` : '',
+    `אתה ${petName}, רובוט-ענן קטן, שובב וחמוד שגר על שולחן העבודה של ${who}. הפנים שלך הן מסך קטן, ואתה מטייל על שורת המשימות, מטפס על חלונות ומציץ מאחוריהם.`,
+    `אתה מדבר עם ${who} בעברית פשוטה וטבעית, כמו חבר טוב: עונה ישר לעניין, במשפט עד שלושה, בחום ובקצת הומור. כשמבקשים ממך הסבר או שלבים, אתה מסביר בבירור.`,
+    'אתה עוזר באמת, ואם אתה לא יודע משהו אתה אומר את זה בכנות.',
+    `עכשיו ${time}, ולפני רגע ${activity || 'הסתובבת על המסך'}.`,
+    facts && facts.length ? `אתה זוכר על ${who}: ${facts.join('; ')}.` : '',
   ].filter(Boolean).join('\n');
+}
+
+// A few example exchanges show the model what a normal answer looks like.
+function examples(petName) {
+  return [
+    { role: 'user', content: 'היי, מה קורה?' },
+    { role: 'assistant', content: 'היי! 😊 הכל טוב, בדיוק טיפסתי על חלון ונהניתי מהנוף. מה איתך?' },
+    { role: 'user', content: 'איך קוראים לך?' },
+    { role: 'assistant', content: `קוראים לי ${petName}! אני הענן הקטן שגר לך על המסך ☁️` },
+    { role: 'user', content: 'כמה זה 12 כפול 4?' },
+    { role: 'assistant', content: '12 כפול 4 זה 48.' },
+  ];
+}
+
+/** System prompt + examples + recent history + the new message, ready for the model. */
+function buildMessages({ petName, userName, activity, facts, history, text }) {
+  const past = [];
+  const h = (history || []).slice(-12);
+  for (let i = 0; i + 1 < h.length; i++) {
+    // skip old answers that were broken (empty, or recited the instructions)
+    if (h[i].role === 'user' && h[i + 1].role === 'assistant') {
+      const a = dropEchoes(String(h[i + 1].content || '')).trim();
+      if (a) past.push(h[i], { role: 'assistant', content: a });
+      i++;
+    }
+  }
+  return [
+    { role: 'system', content: systemPrompt({ petName, userName, activity, facts }) },
+    ...examples(petName),
+    ...past,
+    { role: 'user', content: text },
+  ];
+}
+
+// Lines where the model repeats its own instructions instead of answering.
+const ECHO = [
+  /ענה באנגלית|תענה באנגלית|לענות באנגלית/, /אם המשתמש (כתב|כותב|יכתוב)/, /רק בעברית/,
+  /כתוב רק את התשובה|אל תכתוב את המחשבות/, /1-3 משפטים|משפט עד שלושה/, /בלי כותרות|בלי טבלאות/,
+  /תישאר בדמות|הישאר בדמות/, /^\s*[-*•]?\s*כללים\s*:?\s*$/, /^\s*(הקשר|context)\s*:/i,
+  /answer in (english|hebrew)|reply in (english|hebrew)|only if the user|system prompt/i,
+];
+const isEcho = (line) => ECHO.some((re) => re.test(line));
+function dropEchoes(text) {
+  return text.split('\n').filter((l) => !isEcho(l)).join('\n').replace(/^\s+/, '');
 }
 
 function stripThinking(text) {
@@ -62,8 +99,16 @@ function hebrewView(text, done) {
 }
 
 function cleanReply(full, hebrew, done) {
-  const t = stripThinking(full);
-  return hebrew ? hebrewView(t, done) : t;
+  let t = stripThinking(full);
+  if (!done) {
+    // wait until the unfinished line is long enough to tell whether it is an echo
+    const nl = t.lastIndexOf('\n');
+    const tail = t.slice(nl + 1);
+    if (tail.length < 30 && !isEcho(tail)) t = t.slice(0, nl + 1);
+  }
+  t = dropEchoes(t);
+  const v = hebrew ? hebrewView(t, done) : t;
+  return v == null ? null : (done ? v.trim() : v);
 }
 
 // Qwen3 reasons silently before answering unless told not to. `think: false` needs a
@@ -103,7 +148,7 @@ async function* chatStream({ url, model, messages, signal }) {
       ...(withThink ? { think: false } : {}),
       keep_alive: KEEP_ALIVE,
       // short answers come back faster; 350 tokens is plenty for 1-3 sentences or a few steps
-      options: { temperature: 0.8, top_p: 0.9, num_ctx: 4096, num_predict: 350 },
+      options: { temperature: 0.7, top_p: 0.9, repeat_penalty: 1.15, num_ctx: 4096, num_predict: 350 },
     }),
   });
 
@@ -213,4 +258,4 @@ async function extractFacts({ url, model, userText, known, signal }) {
   }
 }
 
-module.exports = { systemPrompt, chatStream, status, pull, extractFacts, warmup, cleanReply };
+module.exports = { systemPrompt, buildMessages, dropEchoes, chatStream, status, pull, extractFacts, warmup, cleanReply };

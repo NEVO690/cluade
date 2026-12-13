@@ -239,13 +239,10 @@ function registerIpc() {
     if (factsCtrl) { factsCtrl.abort(); factsCtrl = null; }
     lastWarm = Date.now();
     const s = store.get();
-    const history = s.history.slice(-12);
     const user = s.user || {};
-    const messages = [
-      { role: 'system', content: brain.systemPrompt({ petName: s.petName, userName: (user.name || '').split(' ')[0], activity, facts: s.facts }) },
-      ...history,
-      { role: 'user', content: text },
-    ];
+    const messages = brain.buildMessages({
+      petName: s.petName, userName: (user.name || '').split(' ')[0], activity, facts: s.facts, history: s.history, text,
+    });
     const ctrl = new AbortController();
     chatAborts.set(id, ctrl);
     let reply = '';
