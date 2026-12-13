@@ -3,6 +3,8 @@ name: CloudPet - build Windows installer
 on:
   push:
     tags: ['pet-v*']
+    branches: ['claude/vibrant-einstein-vmqxjg']
+    paths: ['desktop-pet/**', '.github/workflows/cloudpet-release.yml']
   workflow_dispatch:
 
 permissions:
@@ -47,10 +49,18 @@ jobs:
           name: CloudPet-Setup
           path: desktop-pet/dist/CloudPet-Setup.exe
 
+      - name: Read version
+        id: ver
+        shell: pwsh
+        run: echo "v=$((Get-Content package.json | ConvertFrom-Json).version)" >> $env:GITHUB_OUTPUT
+
       - name: Publish GitHub release
-        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          name: CloudPet ${{ github.ref_name }}
+          tag_name: pet-v${{ steps.ver.outputs.v }}
+          target_commitish: ${{ github.sha }}
+          name: CloudPet ${{ steps.ver.outputs.v }}
+          body: "חיית המחמד CloudPet ל-Windows. הורידו את CloudPet-Setup.exe והתקינו."
           files: desktop-pet/dist/CloudPet-Setup.exe
+          overwrite_files: true
           make_latest: true
