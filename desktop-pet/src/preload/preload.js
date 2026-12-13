@@ -31,6 +31,7 @@ contextBridge.exposeInMainWorld('cloudpet', {
 
   // brain
   brainStatus: () => ipcRenderer.invoke('brain:status'),
+  installOllama: () => ipcRenderer.invoke('brain:installOllama'),
   pullModel: (model) => ipcRenderer.invoke('brain:pull', model),
   onPullProgress: on('brain:pullProgress'),
   history: () => ipcRenderer.invoke('brain:history'),

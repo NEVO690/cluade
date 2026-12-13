@@ -92,8 +92,12 @@
     const dot = $('ollamaDot'), txt = $('ollamaStatus');
     if (!st.running) {
       dot.className = 'dot bad';
-      txt.innerHTML = 'Ollama לא פועל. <a href="#" id="getOllama">הורד והתקן את Ollama</a> (חינם), ואז פתח מחדש.';
-      $('getOllama').onclick = (e) => { e.preventDefault(); api.openExternal('https://ollama.com/download/windows'); };
+      txt.innerHTML = 'Ollama לא מותקן או לא פועל. <button type="button" id="getOllama" class="primary-btn">התקן את Ollama</button>';
+      $('getOllama').onclick = async () => {
+        $('getOllama').disabled = true;
+        await api.installOllama();
+        txt.textContent = 'ההתקנה רצה בחלון PowerShell... כשתסתיים, החיבור יופיע כאן לבד.';
+      };
       $('pullBtn').disabled = true;
       return;
     }
@@ -133,6 +137,6 @@
     if (info.hasAccounts) setTab('login');
     showView();
     refreshBrain();
-    setInterval(refreshBrain, 8000);
+    setInterval(() => { if (!$('getOllama') || !$('getOllama').disabled) refreshBrain(); }, 8000);
   });
 })();

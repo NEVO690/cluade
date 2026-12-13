@@ -105,3 +105,11 @@
   requestAnimationFrame(frame);
   setTimeout(() => say('היי! אני ענני ☁️', 2500), 600);
 })();
+
+// copy button for the Ollama install command
+document.getElementById('copyCmd').addEventListener('click', async (e) => {
+  const btn = e.currentTarget;
+  try { await navigator.clipboard.writeText(document.getElementById('ollamaCmd').textContent); btn.textContent = 'הועתק ✓'; }
+  catch (_) { getSelection().selectAllChildren(document.getElementById('ollamaCmd')); btn.textContent = 'סמן והעתק'; }
+  setTimeout(() => { btn.textContent = 'העתק'; }, 1800);
+});

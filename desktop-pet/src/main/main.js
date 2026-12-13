@@ -197,6 +197,14 @@ function registerIpc() {
 
   // brain
   ipcMain.handle('brain:status', () => brain.status(store.get('ollamaUrl')));
+  // Runs Ollama's official Windows installer in a visible PowerShell window (user clicks the button).
+  ipcMain.handle('brain:installOllama', () => {
+    if (process.platform !== 'win32') { shell.openExternal('https://ollama.com/download'); return { ok: true, external: true }; }
+    const { spawn } = require('child_process');
+    spawn('cmd.exe', ['/c', 'start', 'CloudPet - Ollama', 'powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-NoExit',
+      '-Command', 'irm https://ollama.com/install.ps1 | iex'], { detached: true, stdio: 'ignore', windowsHide: false }).unref();
+    return { ok: true };
+  });
   ipcMain.handle('brain:pull', async (e, model) => {
     try {
       await brain.pull(store.get('ollamaUrl'), model || store.get('model'), (p) => e.sender.send('brain:pullProgress', p));
