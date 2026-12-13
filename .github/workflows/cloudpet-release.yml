@@ -66,13 +66,12 @@ jobs:
           Start-Process $ollama -ArgumentList serve -WindowStyle Hidden
           Start-Sleep 5
           & $ollama pull gemma4:e2b
-          & $ollama pull qwen3:4b
           & $ollama list
 
       - name: Test the brain in Hebrew
         continue-on-error: true
         timeout-minutes: 25
-        run: node tools/e2e-brain.js gemma4:e2b qwen3:4b
+        run: node tools/e2e-brain.js gemma4:e2b
 
       - name: Test the app on Windows (peek, bubbles, Hebrew chat)
         continue-on-error: true

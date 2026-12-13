@@ -111,8 +111,8 @@ function cleanReply(full, hebrew, done) {
   return v == null ? null : (done ? v.trim() : v);
 }
 
-// Qwen3 reasons silently before answering unless told not to. `think: false` needs a
-// recent Ollama; the "/no_think" soft switch works on any version, so send both.
+// Qwen3 "thinks out loud" before answering. `think: false` turns that off on a recent
+// Ollama; the "/no_think" text switch is only used when the server does not know `think`.
 const isQwen3 = (model) => /qwen3|cloudpet/i.test(model);
 function noThink(model, messages) {
   if (!isQwen3(model)) return messages;
@@ -133,63 +133,101 @@ async function warmup(url, model) {
   } catch (_) { return false; }
 }
 
+// English "let me think" text: never an answer to a Hebrew question.
+const REASONING = /^\s*(<think>\s*)?(okay|ok|alright|hmm+|so[,\s]|well[,\s]|let me|let's|first[,\s]|the user|user (says|wrote|asked)|we (need|should)|i (need|should|will|think|'ll|'m going)|wait)/i;
+const hasHebrewLine = (t) => t.split('\n').some((l) => {
+  const he = (l.match(/[א-ת]/g) || []).length, la = (l.match(/[A-Za-z]/g) || []).length;
+  return he >= 4 && he >= la;
+});
+// A Hebrew reply the model drafted inside its reasoning, e.g.  For example: "לא חשבתי! 😄"
+function salvageHebrew(text, userText = '') {
+  const norm = (x) => x.replace(/[^א-ת]/g, '');
+  const quoted = [...text.matchAll(/["“”«»]([^"“”«»\n]{2,200})["“”«»]/g)].map((m) => m[1].trim())
+    .filter((q) => (q.match(/[א-ת]/g) || []).length >= 6 && !/[A-Za-z]{3,}/.test(q) && !norm(userText).includes(norm(q)));
+  return quoted.length ? quoted[quoted.length - 1] : '';
+}
+const SORRY = 'אופס, התבלבלתי לרגע 😅 אפשר לשאול אותי שוב?';
+
 async function* chatStream({ url, model, messages, signal }) {
   const lastUser = [...messages].reverse().find((m) => m.role === 'user');
   const hebrew = isHebrew(lastUser && lastUser.content);
-  messages = noThink(model, messages);
-  const send = (withThink) => fetch(`${url}/api/chat`, {
-    method: 'POST',
-    signal,
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model,
-      messages,
-      stream: true,
-      ...(withThink ? { think: false } : {}),
-      keep_alive: KEEP_ALIVE,
-      // short answers come back faster; 350 tokens is plenty for 1-3 sentences or a few steps
-      options: { temperature: 0.7, top_p: 0.9, repeat_penalty: 1.15, num_ctx: 4096, num_predict: 350 },
-    }),
-  });
 
-  let res = await send(true);
-  if (res.status === 400) {
-    const txt = await res.text();
-    if (/think/i.test(txt)) res = await send(false); // model without "thinking" support
-    else throw new Error(txt);
-  }
-  if (res.status === 404) throw new Error(`MODEL_MISSING:${model}`);
-  if (!res.ok) throw new Error(await res.text());
+  async function* attempt(msgs, { strict = false } = {}) {
+    let thinkOption = true;
+    const send = () => fetch(`${url}/api/chat`, {
+      method: 'POST',
+      signal,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model,
+        messages: thinkOption ? msgs : noThink(model, msgs),
+        stream: true,
+        ...(thinkOption ? { think: false } : {}),
+        keep_alive: KEEP_ALIVE,
+        options: { temperature: strict ? 0.5 : 0.7, top_p: 0.9, repeat_penalty: 1.15, num_ctx: 4096, num_predict: 350 },
+      }),
+    });
+    let res = await send();
+    if (res.status === 400) {
+      const txt = await res.text();
+      if (/think/i.test(txt)) { thinkOption = false; res = await send(); } // server/model without "think"
+      else throw new Error(txt);
+    }
+    if (res.status === 404) throw new Error(`MODEL_MISSING:${model}`);
+    if (!res.ok) throw new Error(await res.text());
 
-  const reader = res.body.getReader();
-  const dec = new TextDecoder();
-  let buf = '';
-  let full = '';
-  let emitted = '';
-  for (;;) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    buf += dec.decode(value, { stream: true });
-    let idx;
-    while ((idx = buf.indexOf('\n')) >= 0) {
-      const line = buf.slice(0, idx).trim();
-      buf = buf.slice(idx + 1);
-      if (!line) continue;
-      const j = JSON.parse(line);
-      if (j.error) throw new Error(j.error);
-      if (j.message && j.message.content) {
+    const reader = res.body.getReader();
+    const dec = new TextDecoder();
+    let buf = '', full = '', emitted = '';
+    const state = { full: '', emitted: '', reasoning: false };
+    outer: for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let idx;
+      while ((idx = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, idx).trim();
+        buf = buf.slice(idx + 1);
+        if (!line) continue;
+        const j = JSON.parse(line);
+        if (j.error) throw new Error(j.error);
+        if (!(j.message && j.message.content)) continue;
         full += j.message.content;
+        state.full = full;
+        // Hebrew question but English reasoning and no Hebrew yet: stop, try again
+        if (hebrew && !emitted && full.length > 120 && REASONING.test(full) && !hasHebrewLine(stripThinking(full) || '')) {
+          state.reasoning = true;
+          try { reader.cancel(); } catch (_) { /* ignore */ }
+          break outer;
+        }
         const clean = cleanReply(full, hebrew, false);
         if (clean != null && clean.startsWith(emitted) && clean.length > emitted.length) {
           yield clean.slice(emitted.length);
           emitted = clean;
+          state.emitted = emitted;
         }
       }
     }
+    if (!state.reasoning) {
+      let final = cleanReply(full, hebrew, true) || '';
+      // a Hebrew question must never get an English monologue back
+      if (hebrew && !emitted && (!hasHebrewLine(final) && REASONING.test(final))) { state.reasoning = true; }
+      else if (final.startsWith(emitted) && final.length > emitted.length) { yield final.slice(emitted.length); state.emitted = final; }
+    }
+    return state;
   }
-  // end of answer: release anything still held back
-  const final = cleanReply(full, hebrew, true) || '';
-  if (final.startsWith(emitted) && final.length > emitted.length) yield final.slice(emitted.length);
+
+  const first = yield* attempt(messages);
+  if (!first.reasoning) return;
+
+  // Second try: a firm reminder right before the answer.
+  const strictMsgs = [...messages.slice(0, -1),
+    { role: 'system', content: 'ענה עכשיו ישירות למשתמש, בעברית בלבד, במשפט או שניים. אל תחשוב בקול ואל תכתוב באנגלית.' },
+    messages[messages.length - 1]];
+  const second = yield* attempt(strictMsgs, { strict: true });
+  if (!second.reasoning) return;
+  const asked = (lastUser && lastUser.content) || '';
+  yield salvageHebrew(second.full, asked) || salvageHebrew(first.full, asked) || SORRY;
 }
 
 async function status(url) {

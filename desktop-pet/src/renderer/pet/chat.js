@@ -122,7 +122,7 @@
         addMsg('pet', 'אני צריך את Ollama כדי לחשוב 🧠\nהתקן אותו מ-ollama.com ואז פתח הגדרות ← "מוח" כדי להוריד מודל.', 'error');
       } else if (res.code === 'NO_MODEL') {
         el.remove();
-        addMsg('pet', `המודל "${PetCore.settings.model}" עוד לא הורד.\nפתח הגדרות ← "מוח" ← הורד מודל.`, 'error');
+        addMsg('pet', `אני מוריד עכשיו את המוח שלי ("${PetCore.settings.model}") 🧠\nזה לוקח כמה דקות. נסה לשאול אותי שוב עוד קצת.`, 'error');
       } else if (res.code !== 'ABORTED') {
         el.textContent = got || 'אופס, משהו השתבש במוח שלי 😵';
         if (!got) el.classList.add('error');

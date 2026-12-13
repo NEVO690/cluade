@@ -15,6 +15,7 @@ const DEFAULTS = {
   autoStart: true,
   // brain
   ollamaUrl: 'http://127.0.0.1:11434',
+  heMigrated: false,
   model: 'gemma4:e2b', // best Hebrew of the small open models
   speakReplies: false,
   // voice

@@ -226,10 +226,22 @@ function registerIpc() {
   // background fact-learning must never make the next question wait for the model
   let factsCtrl = null;
   let lastWarm = 0;
-  const warm = () => {
+  // Download the chosen model by itself when Ollama is running but the model is missing.
+  let pulling = null;
+  const ensureModel = async () => {
+    if (pulling) return pulling;
+    const url = store.get('ollamaUrl'), model = store.get('model');
+    const st = await brain.status(url);
+    const want = model.includes(':') ? model : `${model}:latest`;
+    if (!st.running || st.models.includes(want)) return true;
+    pulling = brain.pull(url, model, () => {}).then(() => true, () => false).finally(() => { pulling = null; lastWarm = 0; warm(); });
+    return pulling;
+  };
+  const warm = async () => {
     if (Date.now() - lastWarm < 5 * 60 * 1000 || !store.get('user')) return;
     lastWarm = Date.now();
-    brain.warmup(store.get('ollamaUrl'), store.get('model'));
+    await ensureModel();
+    if (!pulling) brain.warmup(store.get('ollamaUrl'), store.get('model'));
   };
   ipcMain.on('brain:warmup', warm);
   setTimeout(warm, 4000);
@@ -265,7 +277,7 @@ function registerIpc() {
       const msg = String(err.message || err);
       let code = 'ERROR';
       if (/fetch failed|ECONNREFUSED/i.test(msg)) code = 'NO_OLLAMA';
-      else if (/MODEL_MISSING|not found/i.test(msg)) code = 'NO_MODEL';
+      else if (/MODEL_MISSING|not found/i.test(msg)) { code = 'NO_MODEL'; ensureModel(); }
       else if (err.name === 'AbortError') code = 'ABORTED';
       return { ok: false, code, error: msg, partial: reply };
     } finally {
@@ -294,6 +306,8 @@ function registerIpc() {
 app.whenReady().then(() => {
   if (!gotLock) return;
   store = new Store();
+  // Qwen keeps "thinking out loud" in English; move existing users to Gemma 4 once (better Hebrew).
+  if (!store.get('heMigrated')) store.set({ heMigrated: true, ...(/^qwen/i.test(store.get('model')) ? { model: 'gemma4:e2b' } : {}) });
 
   session.defaultSession.setPermissionRequestHandler((_wc, permission, cb) => cb(permission === 'media'));
   session.defaultSession.setPermissionCheckHandler((_wc, permission) => permission === 'media');
