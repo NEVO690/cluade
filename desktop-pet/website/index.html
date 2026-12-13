@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CloudPet – חיית מחמד חכמה למסך של Windows</title>
+  <meta name="description" content="CloudPet (ענני) – חיית מחמד חמודה שגרה על שולחן העבודה שלך ב-Windows, מציצה מחלונות, מפחדת כשמרימים אותה ועונה על שאלות בקול. AI מקומי וחינמי. הורדה חינם.">
+  <meta property="og:title" content="CloudPet – חיית מחמד חכמה למסך שלך">
+  <meta property="og:description" content="ענן-רובוט קטן שחי לך על המסך, מגיב לכל מה שאתה עושה ועונה על שאלות בקול. חינם ל-Windows.">
+  <meta property="og:image" content="pet-256.png">
+  <link rel="icon" href="pet-256.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav>
+    <div class="brand"><img src="pet-256.png" alt=""> CloudPet</div>
+    <a class="nav-dl" href="#download">הורדה</a>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-text">
+      <span class="badge">חינם · Windows 10/11</span>
+      <h1>תכיר את <span class="glow">ענני</span><br>חיית המחמד שגרה לך על המסך</h1>
+      <p>ענן-רובוט קטן שמטייל על שורת המשימות, מציץ מאחורי חלונות חדשים ומנופף לשלום, נבהל כשמרימים אותו — ועונה על כל שאלה שתשאל אותו בקול.</p>
+      <div class="cta" id="download">
+        <a class="dl-btn" id="dlBtn" href="https://github.com/nevo690/cluade/releases/latest/download/CloudPet-Setup.exe">
+          <svg width="22" height="22" viewBox="0 0 24 24"><path fill="currentColor" d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg>
+          הורד ל-Windows
+        </a>
+        <span class="small">CloudPet-Setup.exe · גרסה 1.0.0</span>
+      </div>
+    </div>
+    <div class="stage" id="stage">
+      <canvas id="petCanvas"></canvas>
+      <div class="hint">נסה לגרור אותי! 👆</div>
+      <div class="speech hidden" id="speech"></div>
+    </div>
+  </header>
+
+  <section class="features">
+    <div class="f"><div class="ico">👀</div><h3>מציץ מחלונות</h3><p>פתחת חלון? ענני רץ אליו, מציץ מאחוריו עם הראש, מנופף "היי!" ויוצא החוצה — או קופץ לשבת עליו.</p></div>
+    <div class="f"><div class="ico">😱</div><h3>חי באמת</h3><p>תרים אותו — הוא יפחד ויתנופף. תזרוק — הוא יסתחרר. תלטף עם העכבר — יופיעו לבבות. בלילה הוא נרדם.</p></div>
+    <div class="f"><div class="ico">🎤</div><h3>שואלים בקול</h3><p>לוחצים על ענני (או Ctrl+Shift+Space), שואלים בקול, והוא עונה בטקסט בבועה. עברית ואנגלית.</p></div>
+    <div class="f"><div class="ico">🧠</div><h3>AI חינמי ומקומי</h3><p>המוח הוא מודל Qwen פתוח שרץ על המחשב שלך דרך Ollama. בלי מנויים, והשיחות לא יוצאות מהמחשב.</p></div>
+    <div class="f"><div class="ico">🔐</div><h3>התחברות עם Google</h3><p>מתחברים עם חשבון Google ומקבלים הגדרות אישיות: הצג חיה ON/OFF, שם, גודל ועוד.</p></div>
+    <div class="f"><div class="ico">💾</div><h3>זוכר אותך</h3><p>ענני זוכר דברים שסיפרת לו (מה אתה אוהב, איך קוראים לך) ומשתמש בהם בשיחות הבאות.</p></div>
+  </section>
+
+  <section class="steps">
+    <h2>מתחילים ב-3 צעדים</h2>
+    <ol>
+      <li><b>מורידים ומתקינים</b> את CloudPet-Setup.exe.</li>
+      <li><b>מתקינים את <a href="https://ollama.com/download/windows">Ollama</a></b> (חינם) — זה המנוע שמריץ את המוח.</li>
+      <li><b>מתחברים עם Google</b>, לוחצים "הורד את המודל" בהגדרות — וזהו! ענני כבר על המסך.</li>
+    </ol>
+  </section>
+
+  <section class="faq">
+    <h2>שאלות נפוצות</h2>
+    <details><summary>זה באמת חינם?</summary><p>כן. האפליקציה חינמית והמודל (Qwen) פתוח וחינמי. הכל רץ על המחשב שלך.</p></details>
+    <details><summary>איזה מחשב צריך?</summary><p>Windows 10 או 11 ו-8GB זיכרון. במחשב חלש אפשר לבחור בהגדרות את המודל הקטן (Qwen3 1.7B).</p></details>
+    <details><summary>Windows מציג אזהרה בהתקנה?</summary><p>זה קורה בתוכנות חדשות שעוד לא חתומות. לוחצים "מידע נוסף" ← "הפעל בכל זאת".</p></details>
+    <details><summary>איך מסתירים את החיה?</summary><p>בהגדרות מכבים את "הצג חיית מחמד", או קליק ימני על האייקון ליד השעון. במשחקים במסך מלא הוא מתחבא לבד.</p></details>
+  </section>
+
+  <footer>CloudPet · נבנה עם ☁️ ו-💙</footer>
+
+  <script src="sprite.js"></script>
+  <script src="site.js"></script>
+</body>
+</html>

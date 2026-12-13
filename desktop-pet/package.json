@@ -1,0 +1,59 @@
+{
+  "name": "cloudpet",
+  "version": "1.0.0",
+  "description": "A smart desktop pet for Windows with a local AI brain",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64",
+    "icons": "node tools/make-icons.js",
+    "postinstall": "node tools/vendor.js"
+  },
+  "author": "CloudPet",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8",
+    "@huggingface/transformers": "^3.8.1"
+  },
+  "productName": "CloudPet",
+  "build": {
+    "appId": "com.cloudpet.app",
+    "productName": "CloudPet",
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json",
+      "config.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.png",
+      "artifactName": "CloudPet-Setup.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "CloudPet",
+      "runAfterFinish": true,
+      "installerLanguages": [
+        "he_IL",
+        "en_US"
+      ],
+      "language": "1037"
+    },
+    "npmRebuild": false
+  }
+}

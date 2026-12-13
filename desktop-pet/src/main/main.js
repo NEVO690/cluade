@@ -1,0 +1,313 @@
+const { app, BrowserWindow, ipcMain, screen, Tray, Menu, nativeImage, globalShortcut, session, shell } = require('electron');
+const path = require('path');
+const { Store } = require('./store');
+const { WindowWatcher } = require('./windowWatcher');
+const googleAuth = require('./googleAuth');
+const brain = require('./brain');
+
+if (!app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
+app.setAppUserModelId('com.cloudpet.app');
+
+const ROOT = path.join(__dirname, '..');
+const ASSETS = path.join(ROOT, '..', 'assets');
+let store;
+let petWin = null;
+let settingsWin = null;
+let sttWin = null;
+let tray = null;
+let quitting = false;
+const watcher = new WindowWatcher();
+const sttPending = new Map();
+const chatAborts = new Map();
+
+// ---------------------------------------------------------------- windows
+
+function petDisplay() { return screen.getPrimaryDisplay(); }
+
+function createPetWindow() {
+  const d = petDisplay();
+  const b = d.bounds;
+  petWin = new BrowserWindow({
+    x: b.x, y: b.y, width: b.width,
+    height: b.height - 1, // a full-monitor topmost window makes Windows hide the taskbar
+    transparent: true, frame: false, resizable: false, movable: false, minimizable: false,
+    maximizable: false, fullscreenable: false, skipTaskbar: true, hasShadow: false,
+    alwaysOnTop: true, focusable: true, show: false, backgroundColor: '#00000000',
+    title: 'CloudPet',
+    webPreferences: {
+      preload: path.join(ROOT, 'preload', 'preload.js'),
+      backgroundThrottling: false,
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  });
+  petWin.setAlwaysOnTop(true, 'screen-saver');
+  petWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: false });
+  petWin.setIgnoreMouseEvents(true, { forward: true });
+  petWin.loadFile(path.join(ROOT, 'renderer', 'pet', 'index.html'));
+  petWin.once('ready-to-show', () => { if (shouldShowPet()) petWin.showInactive(); sendDisplay(); });
+  petWin.on('closed', () => { petWin = null; });
+}
+
+function createSettingsWindow() {
+  if (settingsWin) { settingsWin.show(); settingsWin.focus(); return; }
+  settingsWin = new BrowserWindow({
+    width: 460, height: 720, minWidth: 420, minHeight: 560,
+    title: 'CloudPet', autoHideMenuBar: true, backgroundColor: '#0d1230',
+    icon: path.join(ASSETS, 'icon.png'),
+    webPreferences: { preload: path.join(ROOT, 'preload', 'preload.js'), contextIsolation: true },
+  });
+  settingsWin.loadFile(path.join(ROOT, 'renderer', 'settings', 'index.html'));
+  settingsWin.on('close', (e) => {
+    if (!quitting && store.get('user')) { e.preventDefault(); settingsWin.hide(); }
+  });
+  settingsWin.on('closed', () => { settingsWin = null; if (!store.get('user')) app.quit(); });
+}
+
+function createSttWindow() {
+  sttWin = new BrowserWindow({
+    show: false, width: 200, height: 200, skipTaskbar: true,
+    webPreferences: { preload: path.join(ROOT, 'preload', 'preload.js'), backgroundThrottling: false, contextIsolation: true },
+  });
+  sttWin.loadFile(path.join(ROOT, 'renderer', 'stt', 'stt.html'));
+  sttWin.on('closed', () => { sttWin = null; });
+}
+
+function shouldShowPet() { return !!store.get('user') && store.get('showPet'); }
+
+function applyPetVisibility() {
+  if (!petWin) return;
+  if (shouldShowPet()) { if (!petWin.isVisible()) petWin.showInactive(); }
+  else petWin.hide();
+  rebuildTrayMenu();
+}
+
+function broadcast(channel, payload) {
+  for (const w of [petWin, settingsWin]) if (w && !w.isDestroyed()) w.webContents.send(channel, payload);
+}
+
+// ---------------------------------------------------------------- display + windows feed
+
+function sendDisplay() {
+  if (!petWin) return;
+  const d = petDisplay();
+  const b = d.bounds;
+  if (petWin) petWin.setBounds({ x: b.x, y: b.y, width: b.width, height: b.height - 1 });
+  petWin.webContents.send('pet:display', {
+    width: b.width, height: b.height,
+    floor: d.workArea.y + d.workArea.height - b.y,
+    left: d.workArea.x - b.x, right: d.workArea.x + d.workArea.width - b.x,
+  });
+}
+
+function onSnapshot(snap) {
+  if (!petWin || petWin.isDestroyed()) return;
+  const d = petDisplay();
+  const b = d.bounds;
+  const toDip = (w) => {
+    let r = { x: w.x, y: w.y, width: w.r - w.x, height: w.b - w.y };
+    if (process.platform === 'win32') r = screen.screenToDipRect(null, r);
+    return { id: String(w.h), x: r.x - b.x, y: r.y - b.y, w: r.width, h: r.height, max: !!w.m };
+  };
+  const wins = snap.w.map(toDip).filter((w) => w.x + w.w > 0 && w.x < b.width && w.y + w.h > 0 && w.y < b.height);
+  const fg = wins.find((w) => w.id === String(snap.fg)) || null;
+  const fullscreen = !!fg && fg.x <= 1 && fg.y <= 1 && fg.w >= b.width - 2 && fg.h >= b.height - 2;
+  petWin.webContents.send('pet:windows', { wins, fg: fg ? fg.id : null, fullscreen });
+}
+
+// ---------------------------------------------------------------- tray
+
+function rebuildTrayMenu() {
+  if (!tray) return;
+  const loggedIn = !!store.get('user');
+  tray.setContextMenu(Menu.buildFromTemplate([
+    { label: `${store.get('petName')} ☁️`, enabled: false },
+    { type: 'separator' },
+    { label: 'הצג חיית מחמד', type: 'checkbox', checked: store.get('showPet'), enabled: loggedIn,
+      click: (i) => store.set({ showPet: i.checked }) },
+    { label: 'דבר איתי', enabled: loggedIn && store.get('showPet'), click: () => petWin && petWin.webContents.send('pet:openChat', { listen: false }) },
+    { label: 'הגדרות', click: () => createSettingsWindow() },
+    { type: 'separator' },
+    { label: 'יציאה', click: () => { quitting = true; app.quit(); } },
+  ]));
+}
+
+function createTray() {
+  const img = nativeImage.createFromPath(path.join(ASSETS, 'tray.png'));
+  tray = new Tray(img.isEmpty() ? nativeImage.createEmpty() : img);
+  tray.setToolTip('CloudPet');
+  tray.on('click', () => createSettingsWindow());
+  rebuildTrayMenu();
+}
+
+function registerHotkey() {
+  globalShortcut.unregisterAll();
+  const key = store.get('hotkey');
+  if (!key) return;
+  try {
+    globalShortcut.register(key, () => {
+      if (shouldShowPet() && petWin) petWin.webContents.send('pet:openChat', { listen: true });
+    });
+  } catch (e) { console.warn('hotkey failed', e.message); }
+}
+
+function applyAutoStart() {
+  if (!app.isPackaged) return;
+  app.setLoginItemSettings({ openAtLogin: !!store.get('autoStart'), args: ['--hidden'] });
+}
+
+// ---------------------------------------------------------------- IPC
+
+function registerIpc() {
+  // pet overlay
+  ipcMain.on('pet:ignoreMouse', (_e, ignore) => {
+    if (petWin) petWin.setIgnoreMouseEvents(!!ignore, { forward: true });
+  });
+  ipcMain.on('pet:focus', () => { if (petWin) { petWin.focus(); petWin.webContents.focus(); } });
+  ipcMain.on('pet:blur', () => { if (petWin) petWin.blur(); });
+  ipcMain.handle('pet:requestDisplay', () => sendDisplay());
+
+  // settings
+  ipcMain.handle('settings:get', () => store.publicView());
+  ipcMain.handle('settings:set', (_e, patch) => {
+    const allowed = ['showPet', 'petName', 'petScale', 'reactions', 'peekOnNewWindows', 'autoStart', 'ollamaUrl',
+      'model', 'speakReplies', 'sttModel', 'sttLanguage', 'hotkey'];
+    const clean = {};
+    for (const k of allowed) if (k in patch) clean[k] = patch[k];
+    store.set(clean);
+    return store.publicView();
+  });
+  ipcMain.handle('memory:clear', () => { store.set({ history: [], facts: [] }); return true; });
+  ipcMain.handle('app:info', () => ({ version: app.getVersion(), googleConfigured: googleAuth.isConfigured(), platform: process.platform }));
+  ipcMain.handle('app:openExternal', (_e, url) => {
+    if (/^https:\/\//.test(url)) shell.openExternal(url);
+  });
+
+  // auth
+  ipcMain.handle('auth:google', async () => {
+    try {
+      const user = await googleAuth.signIn();
+      store.set({ user });
+      return { ok: true, user };
+    } catch (e) {
+      return { ok: false, error: e.message };
+    }
+  });
+  ipcMain.handle('auth:guest', () => {
+    store.set({ user: { guest: true, name: 'אורח', email: '', picture: '' } });
+    return { ok: true, user: store.get('user') };
+  });
+  ipcMain.handle('auth:logout', () => { store.set({ user: null }); return true; });
+
+  // brain
+  ipcMain.handle('brain:status', () => brain.status(store.get('ollamaUrl')));
+  ipcMain.handle('brain:pull', async (e, model) => {
+    try {
+      await brain.pull(store.get('ollamaUrl'), model || store.get('model'), (p) => e.sender.send('brain:pullProgress', p));
+      return { ok: true };
+    } catch (err) { return { ok: false, error: err.message }; }
+  });
+  ipcMain.handle('brain:history', () => store.get('history').slice(-20));
+  ipcMain.on('brain:abort', (_e, id) => { const c = chatAborts.get(id); if (c) c.abort(); });
+  ipcMain.handle('brain:chat', async (e, { id, text, activity }) => {
+    const s = store.get();
+    const history = s.history.slice(-12);
+    const user = s.user || {};
+    const messages = [
+      { role: 'system', content: brain.systemPrompt({ petName: s.petName, userName: user.guest ? '' : (user.name || '').split(' ')[0], activity, facts: s.facts }) },
+      ...history,
+      { role: 'user', content: text },
+    ];
+    const ctrl = new AbortController();
+    chatAborts.set(id, ctrl);
+    let reply = '';
+    try {
+      for await (const chunk of brain.chatStream({ url: s.ollamaUrl, model: s.model, messages, signal: ctrl.signal })) {
+        reply += chunk;
+        e.sender.send('brain:chunk', { id, chunk });
+      }
+      reply = reply.trim();
+      const newHistory = [...s.history, { role: 'user', content: text }, { role: 'assistant', content: reply }].slice(-40);
+      store.set({ history: newHistory });
+      // learn about the user in the background
+      brain.extractFacts({ url: s.ollamaUrl, model: s.model, userText: text, known: s.facts }).then((facts) => {
+        const merged = [...new Set([...store.get('facts'), ...facts])].slice(-30);
+        if (merged.length !== store.get('facts').length) store.set({ facts: merged });
+      });
+      return { ok: true, reply };
+    } catch (err) {
+      const msg = String(err.message || err);
+      let code = 'ERROR';
+      if (/fetch failed|ECONNREFUSED/i.test(msg)) code = 'NO_OLLAMA';
+      else if (/MODEL_MISSING|not found/i.test(msg)) code = 'NO_MODEL';
+      else if (err.name === 'AbortError') code = 'ABORTED';
+      return { ok: false, code, error: msg, partial: reply };
+    } finally {
+      chatAborts.delete(id);
+    }
+  });
+
+  // speech-to-text (runs Whisper in a hidden window so the pet never stutters)
+  ipcMain.handle('stt:transcribe', (_e, audio) => new Promise((resolve) => {
+    if (!sttWin) createSttWindow();
+    const id = Math.random().toString(36).slice(2);
+    sttPending.set(id, resolve);
+    const s = store.get();
+    const go = () => sttWin.webContents.send('stt:job', { id, audio, model: s.sttModel, language: s.sttLanguage });
+    if (sttWin.webContents.isLoading()) sttWin.webContents.once('did-finish-load', go); else go();
+  }));
+  ipcMain.on('stt:result', (_e, { id, text, error }) => {
+    const r = sttPending.get(id);
+    if (r) { sttPending.delete(id); r({ text: text || '', error }); }
+  });
+  ipcMain.on('stt:progress', (_e, p) => { if (petWin) petWin.webContents.send('stt:progress', p); });
+}
+
+// ---------------------------------------------------------------- lifecycle
+
+app.whenReady().then(() => {
+  store = new Store();
+
+  session.defaultSession.setPermissionRequestHandler((_wc, permission, cb) => cb(permission === 'media'));
+  session.defaultSession.setPermissionCheckHandler((_wc, permission) => permission === 'media');
+
+  registerIpc();
+  createPetWindow();
+  createSttWindow();
+  createTray();
+  registerHotkey();
+  applyAutoStart();
+
+  watcher.on('snapshot', onSnapshot);
+  watcher.start();
+
+  screen.on('display-metrics-changed', sendDisplay);
+  screen.on('display-added', sendDisplay);
+  screen.on('display-removed', sendDisplay);
+
+  // Keep the overlay above the taskbar after the user clicks it.
+  setInterval(() => { if (petWin && petWin.isVisible()) petWin.setAlwaysOnTop(true, 'screen-saver'); }, 4000);
+
+  store.onChange((patch) => {
+    if ('user' in patch || 'showPet' in patch) applyPetVisibility();
+    if ('hotkey' in patch) registerHotkey();
+    if ('autoStart' in patch) applyAutoStart();
+    if ('petName' in patch) rebuildTrayMenu();
+    broadcast('settings:changed', store.publicView());
+  });
+
+  const startedHidden = process.argv.includes('--hidden');
+  if (!store.get('user') || !startedHidden) createSettingsWindow();
+});
+
+if (process.env.CLOUDPET_DEBUG) {
+  app.on('web-contents-created', (_e, wc) => {
+    wc.on('console-message', (_ev, level, message, line, source) => console.log(`[renderer:${level}] ${message} (${source}:${line})`));
+    wc.on('preload-error', (_ev, p, err) => console.log('[preload-error]', p, err));
+  });
+}
+
+app.on('second-instance', () => createSettingsWindow());
+app.on('before-quit', () => { quitting = true; watcher.stop(); });
+app.on('will-quit', () => globalShortcut.unregisterAll());
+app.on('window-all-closed', (e) => { if (!quitting) e.preventDefault(); });

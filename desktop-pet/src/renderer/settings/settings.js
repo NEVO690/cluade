@@ -1,0 +1,123 @@
+(function () {
+  const api = window.cloudpet || window.cloudpetMock;
+  const $ = (id) => document.getElementById(id);
+  let settings = {};
+
+  // ---------- little animated pet on the login screen
+  const sprite = new PetSprite();
+  const hero = $('heroPet').getContext('2d');
+  hero.imageSmoothingEnabled = false;
+  let heroT = 0;
+  setInterval(() => {
+    heroT += 1;
+    const faces = ['normal', 'normal', 'normal', 'happy', 'normal', 'content'];
+    const face = heroT % 20 === 0 ? 'blink' : faces[Math.floor(heroT / 12) % faces.length];
+    const img = sprite.render({ face, cursorOn: heroT % 4 < 2, armR: face === 'happy' ? 2.5 + Math.sin(heroT) * 0.4 : 0.15 });
+    hero.clearRect(0, 0, 160, 192);
+    hero.drawImage(img, 0, 0, 160, 192);
+  }, 130);
+
+  // ---------- views
+  function showView() {
+    const logged = !!settings.user;
+    $('login').classList.toggle('hidden', logged);
+    $('main').classList.toggle('hidden', !logged);
+    if (!logged) return;
+    const u = settings.user;
+    $('userName').textContent = u.name || 'אורח';
+    $('userEmail').textContent = u.guest ? 'מצב אורח' : u.email;
+    $('avatar').src = u.picture || 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44"><rect width="44" height="44" fill="#4c6af0"/><text x="22" y="29" font-size="20" text-anchor="middle" fill="#fff">☁</text></svg>');
+    $('logoutBtn').textContent = u.guest ? 'התחבר' : 'התנתק';
+    fill();
+  }
+
+  const bools = ['showPet', 'reactions', 'peekOnNewWindows', 'autoStart', 'speakReplies'];
+  const values = ['petName', 'petScale', 'model', 'sttLanguage', 'sttModel'];
+
+  function fill() {
+    for (const k of bools) $(k).checked = !!settings[k];
+    for (const k of values) {
+      const el = $(k);
+      if (el.tagName === 'SELECT' && ![...el.options].some((o) => o.value === String(settings[k]))) {
+        const o = document.createElement('option'); o.value = o.textContent = settings[k]; el.appendChild(o);
+      }
+      if (document.activeElement !== el) el.value = settings[k];
+    }
+    $('showState').textContent = settings.showPet ? `${settings.petName} מסתובב לך על המסך` : `${settings.petName} נח בצד (מוסתר)`;
+  }
+
+  for (const k of bools) $(k).addEventListener('change', (e) => api.setSettings({ [k]: e.target.checked }));
+  for (const k of values) {
+    const ev = $(k).tagName === 'INPUT' && $(k).type !== 'range' ? 'input' : 'change';
+    $(k).addEventListener(ev, (e) => {
+      let v = e.target.value;
+      if (k === 'petScale') v = Number(v);
+      if (k === 'petName' && !v.trim()) return;
+      api.setSettings({ [k]: v });
+      if (k === 'model') refreshBrain();
+    });
+  }
+
+  // ---------- account
+  $('googleBtn').addEventListener('click', async () => {
+    $('googleBtn').disabled = true;
+    $('loginMsg').textContent = 'נפתח דפדפן להתחברות...';
+    const r = await api.signInGoogle();
+    $('googleBtn').disabled = false;
+    if (r.ok) { $('loginMsg').textContent = ''; return; }
+    $('loginMsg').textContent = r.error === 'NOT_CONFIGURED'
+      ? 'ההתחברות עם Google עוד לא הוגדרה בגרסה הזו (חסר Client ID). אפשר להמשיך בלי חשבון.'
+      : r.error === 'TIMEOUT' ? 'נגמר הזמן. נסה שוב.' : `ההתחברות נכשלה: ${r.error}`;
+  });
+  $('guestBtn').addEventListener('click', () => api.continueAsGuest());
+  $('logoutBtn').addEventListener('click', () => api.logout());
+
+  // ---------- brain (Ollama)
+  async function refreshBrain() {
+    const st = await api.brainStatus();
+    const dot = $('ollamaDot'), txt = $('ollamaStatus');
+    if (!st.running) {
+      dot.className = 'dot bad';
+      txt.innerHTML = 'Ollama לא פועל. <a href="#" id="getOllama">הורד והתקן את Ollama</a> (חינם), ואז פתח מחדש.';
+      $('getOllama').onclick = (e) => { e.preventDefault(); api.openExternal('https://ollama.com/download/windows'); };
+      $('pullBtn').disabled = true;
+      return;
+    }
+    const has = st.models.some((m) => m === settings.model || m === `${settings.model}:latest`);
+    dot.className = has ? 'dot ok' : 'dot';
+    txt.textContent = has ? `מחובר · ${settings.model} מוכן` : `מחובר · המודל ${settings.model} עוד לא הורד`;
+    $('pullBtn').disabled = has;
+    $('pullBtn').textContent = has ? 'המודל מותקן ✓' : 'הורד את המודל';
+  }
+
+  $('pullBtn').addEventListener('click', async () => {
+    $('pullBtn').disabled = true;
+    $('pullBar').classList.remove('hidden');
+    const off = api.onPullProgress((p) => {
+      const pct = p.total ? Math.round((p.completed / p.total) * 100) : 0;
+      $('pullBar').firstElementChild.style.width = pct + '%';
+      $('pullText').textContent = p.total ? `${pct}%` : (p.status || '');
+    });
+    const r = await api.pullModel(settings.model);
+    off();
+    $('pullBar').classList.add('hidden');
+    $('pullText').textContent = r.ok ? 'הותקן!' : `שגיאה: ${r.error}`;
+    refreshBrain();
+  });
+
+  $('clearMem').addEventListener('click', async () => {
+    await api.clearMemory();
+    $('clearMem').textContent = 'נמחק ✓';
+    setTimeout(() => { $('clearMem').textContent = 'שכח את השיחות והזיכרון'; }, 2000);
+  });
+
+  // ---------- boot
+  api.onSettings((s) => { const was = !!settings.user; settings = s; if (was !== !!s.user) showView(); else fill(); });
+  Promise.all([api.getSettings(), api.appInfo()]).then(([s, info]) => {
+    settings = s;
+    $('version').textContent = `גרסה ${info.version}`;
+    showView();
+    refreshBrain();
+    setInterval(refreshBrain, 8000);
+  });
+})();
