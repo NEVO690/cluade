@@ -188,7 +188,7 @@ function registerIpc() {
     return store.publicView();
   });
   ipcMain.handle('memory:clear', () => { store.set({ history: [], facts: [] }); return true; });
-  ipcMain.handle('app:info', () => ({ version: app.getVersion(), hasAccounts: accounts.hasAccounts(), platform: process.platform }));
+  ipcMain.handle('app:info', () => ({ version: app.getVersion().replace(/\.0$/, ''), hasAccounts: accounts.hasAccounts(), platform: process.platform }));
   ipcMain.handle('app:openExternal', (_e, url) => {
     if (/^https:\/\//.test(url)) shell.openExternal(url);
   });

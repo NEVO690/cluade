@@ -8,17 +8,24 @@ const isHebrew = (text) => HEB.test(text || '');
 
 // The instructions are written in Hebrew, as plain prose: a bullet list of rules makes
 // small models recite the rules back ("answer in English only if...") instead of talking.
-function systemPrompt({ petName, userName, activity, facts }) {
-  const now = new Date();
-  const time = now.toLocaleString('he-IL', { weekday: 'long', hour: '2-digit', minute: '2-digit' });
+function systemPrompt({ petName, userName }) {
   const who = userName || 'החבר שלך';
   return [
     `אתה ${petName}, רובוט-ענן קטן, שובב וחמוד שגר על שולחן העבודה של ${who}. הפנים שלך הן מסך קטן, ואתה מטייל על שורת המשימות, מטפס על חלונות ומציץ מאחוריהם.`,
     `אתה מדבר עם ${who} בעברית פשוטה וטבעית, כמו חבר טוב: עונה ישר לעניין, במשפט עד שלושה, בחום ובקצת הומור. כשמבקשים ממך הסבר או שלבים, אתה מסביר בבירור.`,
     'אתה עוזר באמת, ואם אתה לא יודע משהו אתה אומר את זה בכנות.',
+  ].join('\n');
+}
+
+// Things that change between questions (time, what the pet is doing). They go right
+// before the question, so the long fixed start of the conversation stays cached in Ollama.
+function contextNote({ userName, activity, facts }) {
+  const who = userName || 'החבר שלך';
+  const time = new Date().toLocaleString('he-IL', { weekday: 'long', hour: '2-digit', minute: '2-digit' });
+  return [
     `עכשיו ${time}, ולפני רגע ${activity || 'הסתובבת על המסך'}.`,
     facts && facts.length ? `אתה זוכר על ${who}: ${facts.join('; ')}.` : '',
-  ].filter(Boolean).join('\n');
+  ].filter(Boolean).join(' ');
 }
 
 // A few example exchanges show the model what a normal answer looks like.
@@ -46,9 +53,10 @@ function buildMessages({ petName, userName, activity, facts, history, text }) {
     }
   }
   return [
-    { role: 'system', content: systemPrompt({ petName, userName, activity, facts }) },
+    { role: 'system', content: systemPrompt({ petName, userName }) },
     ...examples(petName),
     ...past,
+    { role: 'system', content: contextNote({ userName, activity, facts }) },
     { role: 'user', content: text },
   ];
 }
@@ -119,6 +127,8 @@ function noThink(model, messages) {
   return messages.map((m, i) => (i === messages.length - 1 && m.role === 'user' ? { ...m, content: `${m.content} /no_think` } : m));
 }
 
+// Every request uses the same context size: a different num_ctx makes Ollama reload the model.
+const NUM_CTX = 4096;
 const KEEP_ALIVE = '1h'; // stay loaded in memory between questions
 
 /** Load the model into memory ahead of time so the first answer starts quickly. */
@@ -126,7 +136,7 @@ async function warmup(url, model) {
   try {
     await fetch(`${url}/api/chat`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model, messages: [], keep_alive: KEEP_ALIVE }),
+      body: JSON.stringify({ model, messages: [], keep_alive: KEEP_ALIVE, options: { num_ctx: NUM_CTX } }),
       signal: AbortSignal.timeout(120000),
     });
     return true;
@@ -164,7 +174,7 @@ async function* chatStream({ url, model, messages, signal }) {
         stream: true,
         ...(thinkOption ? { think: false } : {}),
         keep_alive: KEEP_ALIVE,
-        options: { temperature: strict ? 0.5 : 0.7, top_p: 0.9, repeat_penalty: 1.15, num_ctx: 4096, num_predict: 350 },
+        options: { temperature: strict ? 0.5 : 0.7, top_p: 0.9, repeat_penalty: 1.15, num_ctx: NUM_CTX, num_predict: 250 },
       }),
     });
     let res = await send();
@@ -284,7 +294,7 @@ async function extractFacts({ url, model, userText, known, signal }) {
           { role: 'user', content: `Known: ${JSON.stringify(known)}\nMessage: ${userText}${isQwen3(model) ? ' /no_think' : ''}` },
         ],
         keep_alive: KEEP_ALIVE,
-        options: { temperature: 0, num_predict: 120 },
+        options: { temperature: 0, num_ctx: NUM_CTX, num_predict: 120 },
       }),
     });
     if (!res.ok) return [];

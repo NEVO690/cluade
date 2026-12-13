@@ -113,3 +113,13 @@ document.getElementById('copyCmd').addEventListener('click', async (e) => {
   catch (_) { getSelection().selectAllChildren(document.getElementById('ollamaCmd')); btn.textContent = 'סמן והעתק'; }
   setTimeout(() => { btn.textContent = 'העתק'; }, 1800);
 });
+
+// Show the newest released version next to the download button.
+fetch('https://api.github.com/repos/nevo690/cluade/releases/latest')
+  .then((r) => r.json())
+  .then((j) => {
+    const v = String(j.tag_name || '').replace(/^pet-v/, '').replace(/\.0$/, '');
+    const el = document.getElementById('ver');
+    if (v && el) el.textContent = `גרסה ${v}`;
+  })
+  .catch(() => {});
