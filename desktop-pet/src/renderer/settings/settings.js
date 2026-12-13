@@ -24,10 +24,9 @@
     $('main').classList.toggle('hidden', !logged);
     if (!logged) return;
     const u = settings.user;
-    $('userName').textContent = u.name || 'אורח';
-    $('userEmail').textContent = u.guest ? 'מצב אורח' : u.email;
-    $('avatar').src = u.picture || 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44"><rect width="44" height="44" fill="#4c6af0"/><text x="22" y="29" font-size="20" text-anchor="middle" fill="#fff">☁</text></svg>');
-    $('logoutBtn').textContent = u.guest ? 'התחבר' : 'התנתק';
+    $('userName').textContent = u.name;
+    $('userEmail').textContent = '@' + u.username;
+    $('avatar').src = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44"><rect width="44" height="44" fill="#4c6af0"/><text x="22" y="29" font-size="20" text-anchor="middle" fill="#fff">☁</text></svg>');
     fill();
   }
 
@@ -59,17 +58,32 @@
   }
 
   // ---------- account
-  $('googleBtn').addEventListener('click', async () => {
-    $('googleBtn').disabled = true;
-    $('loginMsg').textContent = 'נפתח דפדפן להתחברות...';
-    const r = await api.signInGoogle();
-    $('googleBtn').disabled = false;
-    if (r.ok) { $('loginMsg').textContent = ''; return; }
-    $('loginMsg').textContent = r.error === 'NOT_CONFIGURED'
-      ? 'ההתחברות עם Google עוד לא הוגדרה בגרסה הזו (חסר Client ID). אפשר להמשיך בלי חשבון.'
-      : r.error === 'TIMEOUT' ? 'נגמר הזמן. נסה שוב.' : `ההתחברות נכשלה: ${r.error}`;
+  let tab = 'signup';
+  const ERRORS = {
+    NAME_REQUIRED: 'צריך למלא שם',
+    BAD_USERNAME: 'שם משתמש: 3-24 תווים, אותיות, מספרים, נקודה או מקף',
+    SHORT_PASSWORD: 'הסיסמה צריכה להיות לפחות 6 תווים',
+    USERNAME_TAKEN: 'שם המשתמש הזה כבר תפוס. אולי כדאי להיכנס?',
+    WRONG_LOGIN: 'שם משתמש או סיסמה שגויים',
+  };
+  function setTab(t) {
+    tab = t;
+    document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
+    $('nameField').classList.toggle('hidden', t !== 'signup');
+    $('authBtn').textContent = t === 'signup' ? 'צור חשבון' : 'היכנס';
+    $('fPass').autocomplete = t === 'signup' ? 'new-password' : 'current-password';
+    $('loginMsg').textContent = '';
+  }
+  document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+  $('authForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = { name: $('fName').value, username: $('fUser').value, password: $('fPass').value };
+    $('authBtn').disabled = true;
+    const r = tab === 'signup' ? await api.signUp(data) : await api.logIn(data);
+    $('authBtn').disabled = false;
+    if (r.ok) { $('fPass').value = ''; $('loginMsg').textContent = ''; return; }
+    $('loginMsg').textContent = ERRORS[r.error] || r.error;
   });
-  $('guestBtn').addEventListener('click', () => api.continueAsGuest());
   $('logoutBtn').addEventListener('click', () => api.logout());
 
   // ---------- brain (Ollama)
@@ -116,6 +130,7 @@
   Promise.all([api.getSettings(), api.appInfo()]).then(([s, info]) => {
     settings = s;
     $('version').textContent = `גרסה ${info.version}`;
+    if (info.hasAccounts) setTab('login');
     showView();
     refreshBrain();
     setInterval(refreshBrain, 8000);

@@ -27,20 +27,6 @@ jobs:
 
       - run: npm ci
 
-      - name: Add Google sign-in config (from repository secrets)
-        shell: pwsh
-        env:
-          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
-          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
-        run: |
-          if ($env:GOOGLE_CLIENT_ID) {
-            @{ googleClientId = $env:GOOGLE_CLIENT_ID; googleClientSecret = $env:GOOGLE_CLIENT_SECRET } |
-              ConvertTo-Json | Set-Content -Encoding utf8 config.json
-            Write-Host "Google sign-in enabled"
-          } else {
-            Write-Host "::warning::GOOGLE_CLIENT_ID secret not set - the app will only offer guest mode"
-          }
-
       - name: Build installer
         run: npx electron-builder --win nsis --x64 --publish never
 

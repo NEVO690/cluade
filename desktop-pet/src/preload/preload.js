@@ -25,8 +25,8 @@ contextBridge.exposeInMainWorld('cloudpet', {
   openExternal: (url) => ipcRenderer.invoke('app:openExternal', url),
 
   // account
-  signInGoogle: () => ipcRenderer.invoke('auth:google'),
-  continueAsGuest: () => ipcRenderer.invoke('auth:guest'),
+  signUp: (data) => ipcRenderer.invoke('auth:signup', data),
+  logIn: (data) => ipcRenderer.invoke('auth:login', data),
   logout: () => ipcRenderer.invoke('auth:logout'),
 
   // brain

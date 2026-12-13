@@ -16,7 +16,7 @@
 | הציור | `src/renderer/shared/sprite.js` | הדמות מצוירת בקוד (פיקסל-ארט), כולל 15 הבעות פנים |
 | צ'אט וקול | `src/renderer/pet/chat.js`, `src/renderer/stt/` | הקלטה ← Whisper מקומי (זיהוי דיבור) ← תשובה בטקסט (אפשר גם הקראה) |
 | מוח | `src/main/brain.js` | Qwen דרך Ollama, על המחשב שלך. זוכר עובדות עליך |
-| הגדרות + Google | `src/renderer/settings/`, `src/main/googleAuth.js` | התחברות עם Google (OAuth PKCE), הצג חיה ON/OFF ועוד |
+| חשבון + הגדרות | `src/renderer/settings/`, `src/main/accounts.js` | יצירת חשבון וכניסה, הצג חיה ON/OFF ועוד |
 | אימון המודל | `training/` | Dataset, הרחבה אוטומטית, Fine-tune עם LoRA, ייצוא ל-Ollama |
 | אתר | `website/` | דף נחיתה עם כפתור הורדה וחיה חיה שאפשר לגרור |
 
@@ -57,32 +57,19 @@ llama.cpp/build/bin/llama-quantize cloudpet-f16.gguf cloudpet-q4_k_m.gguf Q4_K_M
 ollama create cloudpet -f Modelfile
 ```
 
-## התחברות עם Google (הגדרה חד-פעמית)
+## חשבון
 
-1. נכנסים ל-[Google Cloud Console](https://console.cloud.google.com/apis/credentials), יוצרים פרויקט.
-2. **OAuth consent screen**: External, מוסיפים את ה-scopes `openid`, `email` ו-`profile`.
-3. **Create credentials ← OAuth client ID ← Desktop app**.
-4. בגיטהאב: Settings ← Secrets and variables ← Actions, מוסיפים `GOOGLE_CLIENT_ID` ו-`GOOGLE_CLIENT_SECRET`.
-   (בפיתוח מקומי: מעתיקים את `config.example.json` ל-`config.json` וממלאים.)
-
-בלי ההגדרה הזו האפליקציה עובדת במצב אורח.
+בפתיחה הראשונה יוצרים חשבון עם שם, שם משתמש וסיסמה. החשבון נשמר רק על המחשב
+(`%APPDATA%/CloudPet/accounts.json`), והסיסמה נשמרת כ-hash של scrypt ולא כטקסט.
+אחרי הכניסה מופיעות ההגדרות, כולל "הצג חיית מחמד" ON/OFF.
 
 ## בניית ה-EXE ופרסום
 
-הבנייה רצה אוטומטית ב-GitHub Actions על מחשב Windows:
-
-```bash
-git tag pet-v1.0.0
-git push origin pet-v1.0.0
-```
-
-נוצר Release עם `CloudPet-Setup.exe`, וכפתור ההורדה באתר מצביע אליו
-(`releases/latest/download/CloudPet-Setup.exe`).
+כל push לתיקייה `desktop-pet/` בענף `claude/vibrant-einstein-vmqxjg` בונה את ההתקנה ב-GitHub Actions
+(על מחשב Windows) ומעדכן את ה-Release `pet-v<version>` עם `CloudPet-Setup.exe`.
+כדי לצאת בגרסה חדשה מעלים את `version` ב-`package.json`.
 
 ## האתר
 
-אותו תג מפעיל גם את `cloudpet-site.yml`, שמפרסם את `website/` ל-GitHub Pages. לפני הפעם הראשונה:
-- Settings ← Pages ← Source: **GitHub Actions**
-- Settings ← Environments ← `github-pages` ← מאפשרים תגים בתבנית `pet-v*`
-
-כדי שגוגל יאנדקס את האתר: [Google Search Console](https://search.google.com/search-console) ← מוסיפים את כתובת האתר.
+האתר באוויר בכתובת https://cloudpet-anani.netlify.app (מתארח ב-Netlify, הקבצים בתיקייה `website/`).
+כדי שגוגל יאנדקס אותו: [Google Search Console](https://search.google.com/search-console) ← מוסיפים את הכתובת.

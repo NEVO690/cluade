@@ -2,7 +2,7 @@ const { app, BrowserWindow, ipcMain, screen, Tray, Menu, nativeImage, globalShor
 const path = require('path');
 const { Store } = require('./store');
 const { WindowWatcher } = require('./windowWatcher');
-const googleAuth = require('./googleAuth');
+const accounts = require('./accounts');
 const brain = require('./brain');
 
 if (!app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
@@ -178,25 +178,21 @@ function registerIpc() {
     return store.publicView();
   });
   ipcMain.handle('memory:clear', () => { store.set({ history: [], facts: [] }); return true; });
-  ipcMain.handle('app:info', () => ({ version: app.getVersion(), googleConfigured: googleAuth.isConfigured(), platform: process.platform }));
+  ipcMain.handle('app:info', () => ({ version: app.getVersion(), hasAccounts: accounts.hasAccounts(), platform: process.platform }));
   ipcMain.handle('app:openExternal', (_e, url) => {
     if (/^https:\/\//.test(url)) shell.openExternal(url);
   });
 
-  // auth
-  ipcMain.handle('auth:google', async () => {
+  // accounts (local)
+  const authResult = (fn) => (_e, data) => {
     try {
-      const user = await googleAuth.signIn();
+      const user = fn(data || {});
       store.set({ user });
       return { ok: true, user };
-    } catch (e) {
-      return { ok: false, error: e.message };
-    }
-  });
-  ipcMain.handle('auth:guest', () => {
-    store.set({ user: { guest: true, name: 'אורח', email: '', picture: '' } });
-    return { ok: true, user: store.get('user') };
-  });
+    } catch (e) { return { ok: false, error: e.message }; }
+  };
+  ipcMain.handle('auth:signup', authResult(accounts.signUp));
+  ipcMain.handle('auth:login', authResult(accounts.signIn));
   ipcMain.handle('auth:logout', () => { store.set({ user: null }); return true; });
 
   // brain
@@ -214,7 +210,7 @@ function registerIpc() {
     const history = s.history.slice(-12);
     const user = s.user || {};
     const messages = [
-      { role: 'system', content: brain.systemPrompt({ petName: s.petName, userName: user.guest ? '' : (user.name || '').split(' ')[0], activity, facts: s.facts }) },
+      { role: 'system', content: brain.systemPrompt({ petName: s.petName, userName: (user.name || '').split(' ')[0], activity, facts: s.facts }) },
       ...history,
       { role: 'user', content: text },
     ];

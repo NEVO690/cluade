@@ -55,7 +55,7 @@
   const now = () => performance.now();
   const firstName = () => {
     const u = settings.user;
-    if (!u || u.guest) return '';
+    if (!u) return '';
     return (u.name || '').split(' ')[0];
   };
   const isNight = () => { const h = new Date().getHours(); return h >= 23 || h < 6; };

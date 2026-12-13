@@ -23,8 +23,7 @@
     "files": [
       "src/**/*",
       "assets/**/*",
-      "package.json",
-      "config.json"
+      "package.json"
     ],
     "directories": {
       "output": "dist"

@@ -5,7 +5,7 @@ const { app } = require('electron');
 
 const DEFAULTS = {
   // account
-  user: null, // { sub, email, name, picture, guest? }
+  user: null, // { username, name, createdAt }
   // pet
   showPet: true,
   petName: 'ענני',

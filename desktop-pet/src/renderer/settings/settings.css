@@ -16,13 +16,14 @@ h3 { margin: 0 0 10px; font-size: 15px; color: var(--cyan); }
 #login { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: calc(100vh - 36px); gap: 14px; text-align: center; }
 .hero canvas { image-rendering: pixelated; animation: float 3s ease-in-out infinite; }
 @keyframes float { 50% { transform: translateY(-8px); } }
-.google-btn {
-  display: flex; align-items: center; gap: 10px; padding: 12px 22px; margin-top: 10px;
-  border: 0; border-radius: 12px; background: #fff; color: #1f1f1f; font-size: 16px; font-weight: 600; cursor: pointer;
-  box-shadow: 0 4px 0 #b8c4ff;
-}
-.google-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #b8c4ff; }
-.google-btn:disabled { opacity: .6; cursor: wait; }
+.auth { width: 100%; max-width: 340px; text-align: start; margin-top: 6px; }
+.tabs { display: flex; gap: 6px; background: #0a0f2a; padding: 4px; border-radius: 12px; margin-bottom: 12px; }
+.tab { flex: 1; border: 0; background: transparent; color: var(--muted); padding: 8px; border-radius: 9px; cursor: pointer; font-weight: 600; font-size: 14px; }
+.tab.active { background: var(--blue); color: #fff; }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+.field input { min-width: 0; width: 100%; padding: 9px 10px; font-size: 15px; background: #0a0f2a; color: var(--text); border: 1px solid var(--line); border-radius: 10px; }
+.field input:focus { outline: 2px solid var(--cyan); border-color: transparent; }
+.primary-btn.wide { width: 100%; padding: 11px; font-size: 15px; }
 .link-btn { background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 13px; }
 .msg { min-height: 20px; color: #ffb4c8; font-size: 13px; max-width: 320px; margin: 0; }
 
