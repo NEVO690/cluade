@@ -21,6 +21,7 @@
   let wins = [];
   let fullscreen = false;
   let knownWins = null;
+  const newcomers = new Map(); // window id -> first time seen
   let lastPeekAt = -1e9;
 
   const mouse = { x: -999, y: -999, vx: 0, vy: 0, lastMove: performance.now(), samples: [] };
@@ -276,10 +277,14 @@
     }
 
     // detect windows that just appeared
+    // Windows often shows a new window a moment before giving it focus, so remember
+    // newcomers for 3 s and react once one of them is the focused window.
     const ids = new Set(wins.map((w) => w.id));
-    if (knownWins) {
-      const fresh = wins.filter((w) => !knownWins.has(w.id) && !w.max && w.id === data.fg);
-      if (fresh.length) onWindowOpened(fresh[0].id);
+    const t = now();
+    if (knownWins) for (const w of wins) if (!knownWins.has(w.id)) newcomers.set(w.id, t);
+    for (const [id, seen] of newcomers) {
+      if (t - seen > 3000 || !ids.has(id)) { newcomers.delete(id); continue; }
+      if (id === data.fg) { newcomers.delete(id); onWindowOpened(id); break; }
     }
     knownWins = ids;
   }
@@ -292,13 +297,21 @@
     // wait for the opening animation to settle, then use the final rectangle
     setTimeout(() => {
       const w = winById(id);
-      if (!w || w.max || ['drag', 'chat', 'air', 'crouch'].includes(pet.mode)) return;
+      if (!w || ['drag', 'chat', 'air', 'crouch'].includes(pet.mode)) return;
       startPeek(w);
     }, 700);
   }
 
   function startPeek(w) {
     const pw = petW();
+    // A maximized window fills the screen, so the pet peeks in from behind the screen's edge instead.
+    if (w.max || (w.x <= view.left + 4 && w.x + w.w >= view.right - 4)) {
+      const side = pet.x < (view.left + view.right) / 2 ? 'left' : 'right';
+      setMode('peek', 0, { id: w.id, side, phase: 'hide', pt: 0, screen: true });
+      spawn('poof', pet.x, pet.y - petH() * 0.4, { life: 0.5 });
+      for (let i = 0; i < 6; i++) spawn('poof', pet.x + rand(-30, 30), pet.y - rand(10, petH() * 0.6), { life: rand(0.3, 0.6), vx: rand(-80, 80), vy: rand(-80, 20) });
+      return;
+    }
     const roomLeft = w.x - view.left, roomRight = view.right - (w.x + w.w);
     let side = pet.x < w.x + w.w / 2 ? 'left' : 'right';
     if (side === 'left' && roomLeft < pw * 0.7) side = 'right';
@@ -317,15 +330,23 @@
   function updatePeek(dt) {
     const d = pet.data;
     const w = winById(d.id);
-    if (!w || w.max) { pet.alpha = 1; pet.clip = null; pet.lean = 0; startFall(); return; }
+    if (!d.screen && (!w || w.max)) { pet.alpha = 1; pet.clip = null; pet.lean = 0; startFall(); return; }
     d.pt += dt;
     const pw = petW();
-    const edgeX = d.side === 'left' ? w.x : w.x + w.w;
-    const out = d.side === 'left' ? -1 : 1; // outward direction
-    const feetY = Math.min(w.y + w.h - 6, view.floor);
+    let edgeX, out, feetY;
+    if (d.screen) {
+      // hiding just past the screen edge, leaning in toward the middle
+      edgeX = d.side === 'left' ? view.left : view.right;
+      out = d.side === 'left' ? 1 : -1;
+      feetY = view.floor;
+    } else {
+      edgeX = d.side === 'left' ? w.x : w.x + w.w;
+      out = d.side === 'left' ? -1 : 1; // outward direction
+      feetY = Math.min(w.y + w.h - 6, view.floor);
+    }
     const insideX = edgeX - out * pw * 0.22;
     pet.facing = out;
-    pet.clip = { side: d.side, x: edgeX };
+    pet.clip = { side: out < 0 ? 'left' : 'right', x: edgeX }; // only the part past the edge shows
 
     switch (d.phase) {
       case 'hide':
@@ -363,7 +384,7 @@
         pet.face = 'happy';
         if (d.pt > 0.8) {
           pet.clip = null; pet.lean = 0;
-          const canHopUp = isPlatform(w) && w.y > 80 && Math.random() < 0.55;
+          const canHopUp = !d.screen && w && isPlatform(w) && w.y > 80 && Math.random() < 0.55;
           if (canHopUp) {
             pet.surface = { kind: 'air' };
             jumpTo(edgeX - out * rand(70, 140), w.y);

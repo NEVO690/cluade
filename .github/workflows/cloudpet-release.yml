@@ -27,6 +27,9 @@ jobs:
 
       - run: npm ci
 
+      - name: Give every build its own version (shown in the app's settings)
+        run: npm pkg set version=1.0.${{ github.run_number }}
+
       - name: Build installer
         run: npx electron-builder --win nsis --x64 --publish never
 

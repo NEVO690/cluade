@@ -5,7 +5,17 @@ const { WindowWatcher } = require('./windowWatcher');
 const accounts = require('./accounts');
 const brain = require('./brain');
 
-if (!app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
+// One copy at a time. If another copy is already running (it lives in the tray even
+// with its window closed), tell it our version: an older copy quits so this one,
+// freshly installed, can take over a moment later.
+const gotLock = app.requestSingleInstanceLock({ version: app.getVersion() });
+if (!gotLock) {
+  if (process.argv.includes('--handoff')) { app.quit(); process.exit(0); }
+  app.whenReady().then(() => setTimeout(() => {
+    app.relaunch({ args: process.argv.slice(1).filter((a) => a !== '--handoff').concat('--handoff') });
+    app.exit(0);
+  }, 2500));
+}
 app.setAppUserModelId('com.cloudpet.app');
 
 const ROOT = path.join(__dirname, '..');
@@ -285,6 +295,7 @@ function registerIpc() {
 // ---------------------------------------------------------------- lifecycle
 
 app.whenReady().then(() => {
+  if (!gotLock) return;
   store = new Store();
 
   session.defaultSession.setPermissionRequestHandler((_wc, permission, cb) => cb(permission === 'media'));
@@ -326,7 +337,10 @@ if (process.env.CLOUDPET_DEBUG) {
   });
 }
 
-app.on('second-instance', () => createSettingsWindow());
+app.on('second-instance', (_e, _argv, _cwd, data) => {
+  if (data && data.version && data.version !== app.getVersion()) { quitting = true; watcher.stop(); app.quit(); return; }
+  if (store) createSettingsWindow();
+});
 app.on('before-quit', () => { quitting = true; watcher.stop(); });
 app.on('will-quit', () => globalShortcut.unregisterAll());
 app.on('window-all-closed', (e) => { if (!quitting) e.preventDefault(); });
