@@ -53,3 +53,30 @@ jobs:
           files: desktop-pet/dist/CloudPet-Setup.exe
           overwrite_files: true
           make_latest: true
+
+      # ---------- real-Windows checks (results show up as annotations on this run)
+      - name: Install Ollama and models for the tests
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          irm https://ollama.com/install.ps1 | iex
+          $ollama = Join-Path $env:LOCALAPPDATA 'Programs\Ollama\ollama.exe'
+          if (-not (Test-Path $ollama)) { $ollama = (Get-Command ollama).Source }
+          Get-Process ollama* -ErrorAction SilentlyContinue | Stop-Process -Force
+          Start-Process $ollama -ArgumentList serve -WindowStyle Hidden
+          Start-Sleep 5
+          & $ollama pull gemma4:e2b
+          & $ollama pull qwen3:4b
+          & $ollama list
+
+      - name: Test the brain in Hebrew
+        continue-on-error: true
+        timeout-minutes: 25
+        run: node tools/e2e-brain.js gemma4:e2b qwen3:4b
+
+      - name: Test the app on Windows (peek, bubbles, Hebrew chat)
+        continue-on-error: true
+        timeout-minutes: 20
+        run: |
+          npm i --no-save playwright-core
+          node tools/e2e-win.js dist/win-unpacked/CloudPet.exe gemma4:e2b

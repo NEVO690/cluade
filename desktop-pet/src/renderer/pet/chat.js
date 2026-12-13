@@ -261,6 +261,11 @@
       const r = panel.getBoundingClientRect();
       return r.left + r.width / 2;
     },
-    setTitle: (n) => { titleEl.textContent = n || 'ענני'; },
+    setTitle: (n) => { petTitle = n || 'ענני'; renderTitle(); },
   };
+
+  // Show the running version next to the name, so it is easy to see which build is running.
+  let petTitle = 'ענני', version = '';
+  function renderTitle() { titleEl.textContent = version ? `${petTitle} · ${version}` : petTitle; }
+  if (api.appInfo) api.appInfo().then((i) => { version = (i && i.version) || ''; renderTitle(); }).catch(() => {});
 })();

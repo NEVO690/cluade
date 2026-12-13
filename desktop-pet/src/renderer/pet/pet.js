@@ -253,7 +253,9 @@
   }
 
   // ------------------------------------------------------------------ window events
+  let snapshotCount = 0;
   function onWindowsUpdate(data) {
+    snapshotCount++;
     wins = data.wins || [];
     const wasFull = fullscreen;
     fullscreen = !!data.fullscreen;
@@ -853,6 +855,13 @@
       return map[pet.mode] || `hanging out ${where}`;
     },
     refreshHover: updateHover,
+    // Read-only snapshot for the automated Windows test.
+    debug() {
+      const b = bubbleEl.getBoundingClientRect();
+      return { mode: pet.mode, x: pet.x, y: pet.y, h: petH(), clip: pet.clip, alpha: pet.alpha,
+        wins: wins.length, snapshots: snapshotCount,
+        bubble: bubbleEl.classList.contains('hidden') ? null : { x: b.left + b.width / 2, y: b.bottom, text: bubbleEl.textContent } };
+    },
   };
 
   // ------------------------------------------------------------------ wiring

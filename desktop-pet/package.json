@@ -12,9 +12,9 @@
   "author": "CloudPet",
   "license": "MIT",
   "devDependencies": {
+    "@huggingface/transformers": "^3.8.1",
     "electron": "^33.4.11",
-    "electron-builder": "^25.1.8",
-    "@huggingface/transformers": "^3.8.1"
+    "electron-builder": "^25.1.8"
   },
   "productName": "CloudPet",
   "build": {
@@ -51,7 +51,8 @@
         "he_IL",
         "en_US"
       ],
-      "language": "1037"
+      "language": "1037",
+      "include": "build/installer.nsh"
     },
     "npmRebuild": false
   }
