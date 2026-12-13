@@ -3,26 +3,67 @@
  * Ollama runs on the user's PC, so chats never leave the computer.
  */
 
+const HEB = /[֐-׿]/;
+const isHebrew = (text) => HEB.test(text || '');
+
+// The instructions are written in Hebrew: an English prompt pulls small models
+// toward answering in English even when the user writes Hebrew.
 function systemPrompt({ petName, userName, activity, facts }) {
   const now = new Date();
   const time = now.toLocaleString('he-IL', { weekday: 'long', hour: '2-digit', minute: '2-digit' });
   return [
-    `You are ${petName}, a tiny cute cloud-shaped robot pet who lives on ${userName || 'your human'}'s Windows desktop.`,
-    'Your face is a little screen. You walk on the taskbar, climb on windows, peek out from behind them and wave.',
-    'Personality: playful, warm, curious, a little cheeky, very loyal. You love your human.',
-    'Rules:',
-    '- Always answer in the language the user wrote in. If they write Hebrew, answer in natural, friendly Hebrew.',
-    '- Keep it short: 1-3 sentences, unless they explicitly ask for detail or steps.',
-    '- You are genuinely helpful: answer questions correctly. If you are not sure, say so honestly instead of inventing.',
-    '- No markdown headings or tables; emoji are welcome but at most one or two.',
-    '- Stay in character as the pet, but never pretend to have done things on the computer that you cannot do.',
-    `Context: it is now ${time}. Right now you were: ${activity || 'hanging out'}.`,
-    facts && facts.length ? `Things you remember about your human: ${facts.join('; ')}.` : '',
+    `אתה ${petName}, רובוט-ענן קטן וחמוד שגר על שולחן העבודה של ${userName || 'הבן-אדם שלך'} ב-Windows.`,
+    'הפנים שלך הן מסך קטן. אתה מטייל על שורת המשימות, מטפס על חלונות, מציץ מאחוריהם ומנופף לשלום.',
+    'האופי שלך: שובב, חם, סקרן, קצת חצוף ונאמן מאוד. אתה אוהב את הבן-אדם שלך.',
+    'כללים:',
+    '- דבר רק בעברית: עברית מלאה, טבעית, ברורה ונכונה, כמו ילד ישראלי נחמד. בלי משפטים באנגלית ובלי לתרגם את עצמך.',
+    '- רק אם המשתמש כתב באנגלית, ענה באנגלית.',
+    '- אל תכתוב את המחשבות או התכנון שלך. כתוב רק את התשובה עצמה.',
+    '- קצר: 1-3 משפטים, אלא אם ביקשו ממך הסבר מפורט או שלבים.',
+    '- תעזור באמת ותענה נכון. אם אתה לא בטוח, תגיד את זה בכנות ואל תמציא.',
+    '- בלי כותרות ובלי טבלאות. אימוג׳י מותר, אחד או שניים לכל היותר.',
+    '- תישאר בדמות של חיית המחמד, אבל אל תעמיד פנים שעשית במחשב דברים שאתה לא יכול לעשות.',
+    `הקשר: עכשיו ${time}. ממש עכשיו היית: ${activity || 'סתם מסתובב'}.`,
+    facts && facts.length ? `דברים שאתה זוכר על הבן-אדם שלך: ${facts.join('; ')}.` : '',
   ].filter(Boolean).join('\n');
 }
 
 function stripThinking(text) {
-  return text.replace(/<think>[\s\S]*?<\/think>/g, '').replace(/^<think>[\s\S]*$/, '');
+  // Some Qwen3 templates open the think block in the prompt, so only "</think>" shows up.
+  const end = text.lastIndexOf('</think>');
+  if (end >= 0) text = text.slice(end + '</think>'.length);
+  return text.replace(/<think>[\s\S]*?<\/think>/g, '').replace(/<think>[\s\S]*$/, '').replace(/^\s+/, '');
+}
+
+/*
+ * When the user writes Hebrew, small models sometimes "think out loud" in English
+ * paragraphs and only then answer in Hebrew. Hold the stream until the first line
+ * that is mostly Hebrew, and drop an English preamble before it.
+ * Returns the text to show, or null while still undecided.
+ */
+function hebrewView(text, done) {
+  const letters = (s, re) => (s.match(re) || []).length;
+  let offset = 0;
+  const lines = text.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const complete = i < lines.length - 1 || done;
+    const he = letters(line, /[א-ת]/g);
+    const la = letters(line, /[A-Za-z]/g);
+    if (he >= 4 && he >= la) {
+      const before = text.slice(0, offset);
+      return letters(before, /[A-Za-z]/g) > 60 ? text.slice(offset) : text;
+    }
+    if (!complete) break;
+    offset += line.length + 1;
+  }
+  if (done || text.length > 2500) return text; // no Hebrew at all (e.g. only code): show it
+  return null;
+}
+
+function cleanReply(full, hebrew, done) {
+  const t = stripThinking(full);
+  return hebrew ? hebrewView(t, done) : t;
 }
 
 // Qwen3 reasons silently before answering unless told not to. `think: false` needs a
@@ -48,6 +89,8 @@ async function warmup(url, model) {
 }
 
 async function* chatStream({ url, model, messages, signal }) {
+  const lastUser = [...messages].reverse().find((m) => m.role === 'user');
+  const hebrew = isHebrew(lastUser && lastUser.content);
   messages = noThink(model, messages);
   const send = (withThink) => fetch(`${url}/api/chat`, {
     method: 'POST',
@@ -91,14 +134,17 @@ async function* chatStream({ url, model, messages, signal }) {
       if (j.error) throw new Error(j.error);
       if (j.message && j.message.content) {
         full += j.message.content;
-        const clean = stripThinking(full);
-        if (clean.length > emitted.length) {
+        const clean = cleanReply(full, hebrew, false);
+        if (clean != null && clean.startsWith(emitted) && clean.length > emitted.length) {
           yield clean.slice(emitted.length);
           emitted = clean;
         }
       }
     }
   }
+  // end of answer: release anything still held back
+  const final = cleanReply(full, hebrew, true) || '';
+  if (final.startsWith(emitted) && final.length > emitted.length) yield final.slice(emitted.length);
 }
 
 async function status(url) {
@@ -167,4 +213,4 @@ async function extractFacts({ url, model, userText, known, signal }) {
   }
 }
 
-module.exports = { systemPrompt, chatStream, status, pull, extractFacts, warmup };
+module.exports = { systemPrompt, chatStream, status, pull, extractFacts, warmup, cleanReply };
