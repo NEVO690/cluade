@@ -105,6 +105,39 @@ jobs:
           overwrite_files: true
           make_latest: true
 
+  # the APK in an Android emulator, driven through its WebView
+  test-android:
+    needs: android
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: android
+          path: apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Test tools
+        run: |
+          npm i --prefix pw playwright-core
+          node desktop-pet/tools/mock-ollama.js 8787 &
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: |
+            adb install -r apk/dist-CloudPet.apk
+            adb shell pm grant com.cloudpet.anani android.permission.RECORD_AUDIO || true
+            PW_CORE=$PWD/pw/node_modules/playwright-core node desktop-pet/tools/e2e-android.js
+
   # real-Windows checks (results show up as annotations on this run)
   test:
     needs: windows
