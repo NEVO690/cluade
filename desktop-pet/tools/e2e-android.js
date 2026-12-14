@@ -82,8 +82,11 @@ const adb = (c) => execSync(`adb ${c}`, { encoding: 'utf8' }).trim();
     note('notice', 'Android overlay: moves on its own', trace.join('\n'));
 
     // pick it up and shake it, then let go
+    // bring it out from behind the edge first (it may be peeking), then grab its middle
+    await page.evaluate(() => PhoneOverlay.perform('sit'));
+    await sleep(800);
     let s = await page.evaluate(() => PhoneOverlay.status());
-    const cx = s.x + 120, cy = s.y + 150;
+    const cx = Math.max(5, s.x) + 30, cy = s.y + 45;
     adb(`shell input motionevent DOWN ${cx} ${cy}`);
     for (let i = 0; i < 26; i++) adb(`shell input motionevent MOVE ${cx + (i % 2 ? 140 : -140)} ${cy - 500 - (i % 3) * 20}`);
     const held = await page.evaluate(() => PhoneOverlay.status());
