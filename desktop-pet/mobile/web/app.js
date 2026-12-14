@@ -4,7 +4,7 @@
  * the user's own API key (the key stays on the phone).
  */
 (function () {
-  const VERSION = '1.13';
+  const VERSION = '1.14';
   const $ = (id) => document.getElementById(id);
   const Store = window.PetStore;
   CloudAttach.vendorBase = new URL('vendor/', location.href).href;
@@ -42,6 +42,8 @@
     transcribe: (pcm) => (window.MobileSTT ? MobileSTT.transcribe(pcm, Store.settings.sttLanguage) : Promise.resolve({ error: 'זיהוי הדיבור עוד נטען, נסה שוב עוד רגע' })),
     onSttProgress: (cb) => { window.__sttProgress = cb; },
     onState: (s) => MobilePet.setState(s),
+    commands: MobilePet.commands,
+    runCommand: (cmd) => { if (document.activeElement) document.activeElement.blur(); return MobilePet.perform(cmd); },
     afterReply: (text) => { if (text) MobilePet.say(text.length > 70 ? text.slice(0, 67) + '...' : text, 3500); },
     errorText(code) {
       const pc = Store.settings.mode !== 'cloud';

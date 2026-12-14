@@ -126,3 +126,17 @@
 .cu-rec-time { font-variant-numeric: tabular-nums; font-size: 14px; min-width: 38px; }
 .cu-rec-wave { flex: 1; height: 32px; min-width: 0; }
 .cu-rec-cancel { color: #ff8aa8; }
+
+/* "/" commands: the list of things the pet can do */
+.cu-cmds { margin: 0 10px 6px; max-height: 230px; overflow-y: auto; background: var(--cu-panel); border: 1px solid var(--cu-accent2);
+  border-radius: 14px; padding: 4px; box-shadow: 0 -6px 18px rgba(0, 0, 0, .35); flex-shrink: 0; }
+.cu-cmds::-webkit-scrollbar { width: 6px; }
+.cu-cmds::-webkit-scrollbar-thumb { background: var(--cu-line); border-radius: 3px; }
+.cu-cmds-head { font-size: 11px; color: var(--cu-dim); padding: 4px 8px 2px; }
+.cu-cmd { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; background: transparent; color: var(--cu-text);
+  font: inherit; font-size: 14px; padding: 6px 8px; border-radius: 10px; cursor: pointer; text-align: start; }
+.cu-cmd:hover, .cu-cmd.sel { background: var(--cu-accent); color: #fff; }
+.cu-cmd-icon { font-size: 18px; width: 24px; text-align: center; }
+.cu-cmd-label { flex: 1; }
+.cu-cmd-name { direction: ltr; font: 12px Consolas, monospace; color: var(--cu-glow); opacity: .85; }
+.cu-cmd.sel .cu-cmd-name, .cu-cmd:hover .cu-cmd-name { color: #fff; }

@@ -1,7 +1,8 @@
 /*
  * The pet in the phone app: lives in the sky strip above the chat.
  * Walks, sits, dances, falls asleep when ignored, waves when tapped, gets scared when
- * dragged and falls back down, and shows what the chat is doing (thinking, talking, listening).
+ * dragged and falls back down, gets dizzy and sick when shaken, and shows what the chat is
+ * doing (thinking, talking, listening). MobilePet.perform(cmd) runs an action picked with "/".
  */
 (function () {
   const sky = document.getElementById('sky');
@@ -13,6 +14,7 @@
   const rand = (a, b) => a + Math.random() * (b - a);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const now = () => performance.now() / 1000;
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
   let S = 3, vw = 0, vh = 0, dpr = 1, ground = 0;
   const pet = { x: 80, y: 0, vx: 0, vy: 0, facing: 1, mode: 'idle', t: 0, dur: 2, target: 0, face: 'normal', armL: 0.15, armR: 0.15, legMode: 'stand', legPhase: 0, bob: 0 };
@@ -59,6 +61,8 @@
   }
 
   function hearts(n = 3) { for (let i = 0; i < n; i++) particles.push({ k: '💙', x: pet.x + rand(-30, 30), y: pet.y - H * S * 0.8, vy: -rand(30, 60), life: 1.4, age: 0 }); }
+  function stars(n = 1) { for (let i = 0; i < n; i++) particles.push({ k: '⭐', x: pet.x + rand(-26, 26), y: pet.y - H * S * 0.95, vy: -rand(10, 30), life: 0.8, age: 0 }); }
+  function pains(n = 3) { for (let i = 0; i < n; i++) particles.push({ k: '💢', x: pet.x + rand(-34, 34), y: pet.y - rand(10, H * S * 0.8), vy: -rand(40, 80), life: 0.8, age: 0 }); }
   function zz() { particles.push({ k: 'z', x: pet.x + 20 * pet.facing, y: pet.y - H * S * 0.85, vy: -18, life: 2, age: 0 }); }
 
   // ------------------------------------------------------------------ touch
@@ -68,7 +72,7 @@
     const x = e.clientX - r.left, y = e.clientY - r.top;
     if (Math.abs(x - pet.x) > W * S * 0.55 || y < pet.y - H * S || y > pet.y + 6) return;
     canvas.setPointerCapture(e.pointerId);
-    drag = { id: e.pointerId, sx: x, sy: y, ox: pet.x, oy: pet.y, moved: false, at: now(), hist: [] };
+    drag = { id: e.pointerId, sx: x, sy: y, ox: pet.x, oy: pet.y, moved: false, at: now(), hist: [], shake: { px: x, py: y, dx: 0, dy: 0, flips: [], level: 0, said: 0, saidAt: 0, last: 0 } };
     lastTouch = now();
   });
   canvas.addEventListener('pointermove', (e) => {
@@ -81,8 +85,34 @@
       pet.y = clamp(drag.oy + y - drag.sy, H * S * 0.9, ground);
       drag.hist.push({ t: now(), x: pet.x, y: pet.y });
       drag.hist = drag.hist.filter((p) => now() - p.t < 0.1);
+      shakeCheck(drag.shake, x, y);
     }
   });
+  // Shaking = the finger keeps flipping direction quickly.
+  function shakeCheck(sh, x, y) {
+    const t = now();
+    for (const [k, v, pk] of [['dx', x - sh.px, 'px'], ['dy', y - sh.py, 'py']]) {
+      if (Math.abs(v) > 6) {
+        const dir = Math.sign(v);
+        if (sh[k] && dir !== sh[k]) sh.flips.push(t);
+        sh[k] = dir; sh[pk] = k === 'dx' ? x : y;
+      }
+    }
+    sh.flips = sh.flips.filter((f) => t - f < 1.2);
+    if (sh.flips.length < 4) return;
+    sh.level = Math.min(12, sh.level + 0.1);
+    sh.last = t;
+    if (Math.random() < 0.3) stars(1);
+    const lines = [
+      [0.3, ['היי! מה אתה מטלטל אותי?! 😵', 'וואו וואו וואו!', 'תפסיק לנער!!']],
+      [3, ['אני מרגיש בחילה... 🤢', 'הכל מסתובב לי! 😵‍💫', 'די!! אני לא שייק!']],
+      [7, ['אני הולך להקיא!!! 🤮', 'הצילווו! המוח שלי מתערבב!', 'מספיק!!! 😭']],
+    ];
+    let stage = -1;
+    lines.forEach(([min], i) => { if (sh.level >= min) stage = i; });
+    if (stage >= sh.said && t - sh.saidAt > 0.9) { sh.said = stage + 1; sh.saidAt = t; say(pick(lines[stage][1]), 1600); }
+  }
+
   const release = (e) => {
     if (!drag || e.pointerId !== drag.id) return;
     const d = drag; drag = null;
@@ -90,6 +120,7 @@
       const h = d.hist;
       if (h.length > 1) { const a = h[0], b = h[h.length - 1]; const dt = Math.max(0.016, b.t - a.t); pet.vx = (b.x - a.x) / dt * 0.5; pet.vy = (b.y - a.y) / dt * 0.5; }
       setMode('fall', 9);
+      pet.shaken = d.shake.level;
     } else tapped();
   };
   canvas.addEventListener('pointerup', release);
@@ -155,11 +186,15 @@
         face = 'surprised';
         if (t > pet.dur) setMode('idle', 1);
         break;
-      case 'drag':
-        face = Math.floor(t * 6) % 2 ? 'scared' : 'scared2';
+      case 'drag': {
+        const sh = drag && drag.shake;
+        const shaking = sh && now() - sh.last < 0.35;
+        face = shaking ? 'dizzy' : sh && sh.level > 3 ? 'sad' : Math.floor(t * 6) % 2 ? 'scared' : 'scared2';
+        if (shaking) pet.facing = Math.floor(t * 14) % 2 ? 1 : -1;
         pet.legMode = 'flail'; pet.legPhase += dt * 20;
         pet.armL = pet.armR = 2.6 + Math.sin(t * 20) * 0.3;
         break;
+      }
       case 'fall':
         face = 'scared';
         pet.legMode = 'flail'; pet.legPhase += dt * 20;
@@ -169,17 +204,63 @@
         if (pet.x < W * S / 2 || pet.x > vw - W * S / 2) { pet.vx *= -0.6; pet.x = clamp(pet.x, W * S / 2, vw - W * S / 2); }
         if (pet.y >= ground) {
           pet.y = ground;
-          if (pet.vy > 500) { pet.vy *= -0.35; } else { pet.vy = 0; pet.vx = 0; setMode(Math.random() < 0.5 ? 'dizzy' : 'idle', 1.6); }
+          if (pet.hurtOnLand) {
+            pet.hurtOnLand = false; pet.vy = 0; pet.vx = 0;
+            setMode('hurt', 3); pains(6);
+            say(pick(['אייייי! הרגליים שלי! 😭', 'אאוץ׳!! זה היה גבוה מדי!', 'אני חושב ששברתי משהו 🤕']), 2400);
+          } else if (pet.vy > 500) { pet.vy *= -0.35; } else {
+            pet.vy = 0; pet.vx = 0;
+            const shaken = pet.shaken || 0; pet.shaken = 0;
+            if (shaken >= 1) {
+              setMode('dizzy', Math.min(6, 2 + shaken * 0.5));
+              say(shaken > 6 ? pick(['אני לא מרגיש טוב בכלל... 🤢', 'למה עשית את זה?! 😵‍💫']) : pick(['העולם עוד מסתובב... 😵', 'וואו, איזה סחרחורת', 'אל תעשה את זה שוב!']), 2400);
+            } else setMode(Math.random() < 0.5 ? 'dizzy' : 'idle', 1.6);
+          }
         }
         break;
       case 'dizzy':
         face = 'dizzy';
+        if (Math.random() < dt * 3) stars(1);
+        if (pet.tremble && t < pet.tremble) { pet.facing = Math.floor(t * 16) % 2 ? 1 : -1; pet.legMode = 'flail'; pet.legPhase += dt * 20; }
+        if (t > pet.dur) { pet.tremble = 0; setMode('idle', 1); }
+        break;
+      case 'hurt':
+        face = Math.floor(t * 3) % 2 ? 'pain' : 'pain2';
+        pet.legMode = 'sit'; pet.armL = pet.armR = 0.6;
+        if (Math.random() < dt * 1.5) pains(1);
+        if (t > pet.dur) setMode('idle', 1.5);
+        break;
+      case 'scared':
+        face = Math.floor(t * 8) % 2 ? 'scared' : 'surprised';
+        pet.armL = pet.armR = 2.8; pet.bob = Math.floor(t * 20) % 2;
         if (t > pet.dur) setMode('idle', 1);
         break;
+      case 'mood':
+        face = pet.moodFace; pet.bob = pet.moodFace === 'love' ? Math.floor(t * 6) % 2 : 0;
+        if (pet.moodFace === 'love' && Math.random() < dt * 2) hearts(1);
+        if (t > pet.dur) setMode('idle', 1);
+        break;
+      case 'stretch':
+        face = t < 1.4 ? 'content' : 'normal';
+        pet.armL = pet.armR = Math.min(3, t * 3);
+        if (t > pet.dur) setMode('idle', 1);
+        break;
+      case 'peek': {
+        // hide behind the side of the screen, peek out, wave, then come back
+        const edge = pet.peekSide < 0 ? 0 : vw;
+        const hidden = edge - pet.peekSide * -W * S * 0.7, out = edge - pet.peekSide * W * S * 0.15;
+        pet.facing = -pet.peekSide;
+        if (t < 0.6) { pet.x = hidden; face = 'normal'; }
+        else if (t < 1.2) { pet.x = hidden + (out - hidden) * (t - 0.6) / 0.6; face = 'surprised'; }
+        else if (t < 3.2) { pet.x = out; face = 'happy'; if (t > 2) pet.armR = 2.4 + Math.sin(t * 14) * 0.5; if (!pet.peekSaid) { pet.peekSaid = true; say(pick(['קוקו! 👀', 'מציץ... 👀', 'מצאת אותי! 🙈'])); } }
+        else { pet.x = clamp(out - pet.peekSide * (t - 3.2) * 60, W * S / 2, vw - W * S / 2); pet.legMode = 'walk'; pet.legPhase += dt * 9; }
+        if (t > 4.4) setMode('idle', 1.5);
+        break;
+      }
     }
 
     // the chat decides the face while it is busy
-    if (!['drag', 'fall'].includes(pet.mode)) {
+    if (!['drag', 'fall', 'hurt', 'peek', 'scared'].includes(pet.mode)) {
       if (external === 'thinking') { face = 'thinking'; pet.armR = 2.0; }
       else if (external === 'talking') face = Math.floor(now() * 8) % 2 ? 'talkOpen' : 'talkClosed';
       else if (external === 'recording') { face = 'surprised'; pet.armL = pet.armR = 0.9; }
@@ -246,6 +327,37 @@
       if (s === 'love' || s === 'sad') { external = s; externalUntil = now() + 2; if (s === 'love') hearts(4); return; }
       external = s || 'idle';
     },
+    get state() { return { x: pet.x, y: pet.y, h: H * S, mode: pet.mode, face: pet.face }; },
     greet(name) { setMode('wave', 2); say(name ? `היי ${name}! 👋` : 'היי! 👋', 2500); },
+    commands: [
+      ['wave', '👋', 'מנופף לשלום'], ['dance', '💃', 'רוקד'], ['jump', '🦘', 'קופץ'], ['peek', '👀', 'מציץ מהצד'],
+      ['fall', '🪂', 'נופל מגובה (כואב!)'], ['hurt', '🤕', 'כואב לו'], ['shake', '🫨', 'מטולטל'], ['dizzy', '😵', 'מסוחרר'],
+      ['scared', '😱', 'נבהל'], ['love', '💙', 'מתאהב'], ['sad', '😢', 'עצוב'], ['sit', '🪑', 'יושב'],
+      ['sleep', '😴', 'נרדם'], ['stretch', '🙆', 'מתמתח'], ['walk', '🚶', 'הולך לטייל'],
+    ].map(([cmd, icon, label]) => ({ cmd, icon, label })),
+    perform(cmd) {
+      lastTouch = now();
+      external = 'idle';
+      pet.tremble = 0;
+      switch (cmd) {
+        case 'wave': setMode('wave', 2); say(pick(['היי! 👋', 'שלום שלום!'])); break;
+        case 'dance': setMode('dance', 5); say(pick(['🎶 לה לה לה 🎶', 'תסתכל על המהלכים! 💃'])); break;
+        case 'jump': pet.vy = -420; setMode('fall', 9); say(pick(['יאהו!', 'וווי! ✨']), 1400); break;
+        case 'peek': pet.peekSide = pet.x < vw / 2 ? -1 : 1; pet.peekSaid = false; setMode('peek', 5); break;
+        case 'fall': pet.y = H * S * 0.9; pet.vy = 200; pet.vx = 0; pet.hurtOnLand = true; setMode('fall', 9); say('אוי לא... אני נופל!! 😱', 1300); break;
+        case 'hurt': setMode('hurt', 3); pains(4); say(pick(['איייי! כואב לי! 😭', 'אאוץ׳! הרגל! 🤕', 'אוי אוי אוי...']), 2200); break;
+        case 'shake': pet.tremble = 1.4; setMode('dizzy', 3.5); say(pick(['מישהו טלטל אותי! 😵‍💫', 'הכל מסתובב! 🫨']), 2000); break;
+        case 'dizzy': setMode('dizzy', 3); say('אוי הראש שלי... 😵'); break;
+        case 'scared': setMode('scared', 1.6); say(pick(['אההה! 😱', 'בהלה!! מה זה היה?!'])); break;
+        case 'love': pet.moodFace = 'love'; setMode('mood', 3); hearts(6); say(pick(['אני אוהב אותך! 💙', 'לבבות בשבילך 🥰'])); break;
+        case 'sad': pet.moodFace = 'sad'; setMode('mood', 3); say(pick(['אני קצת עצוב... 😢', 'מישהו יכול לחבק אותי? 🥺'])); break;
+        case 'sit': setMode('sit', 8); break;
+        case 'sleep': setMode('sleep', 999); say('לילה טוב... 😴', 1500); lastTouch = now() - 60; break;
+        case 'stretch': setMode('stretch', 2.4); say('אהההה... 🙆', 1400); break;
+        case 'walk': setMode('walk', 9); break;
+        default: return false;
+      }
+      return true;
+    },
   };
 })();

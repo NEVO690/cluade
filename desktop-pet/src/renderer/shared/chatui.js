@@ -5,7 +5,8 @@
  *   petName(), version, listChats(), getChat(id|null), newChat(), deleteChat(id),
  *   chat({ id, chatId, text, attachments, voice, onChunk }) -> { ok, reply, chatId, title, msgId, code, error }
  *   abort(id), rate({ chatId, msgId, value }), transcribe(Float32Array 16 kHz) -> { text, error },
- *   onSttProgress(cb)?, onState(state)?, afterReply(text)?, headerExtra? (element), errorText(code)?
+ *   onSttProgress(cb)?, onState(state)?, afterReply(text)?, headerExtra? (element), errorText(code)?,
+ *   commands? [{ cmd, icon, label }] + runCommand(cmd)? : typing "/" lists the pet's actions to pick from
  */
 (function (root) {
   const isHebrew = (s) => /[֐-׿]/.test(s || '');
@@ -105,7 +106,7 @@
     const form = el('form', 'cu-input');
     const attachBtn = iconBtn('clip', 'צרף תמונה, סרטון או מסמך');
     const input = el('textarea', 'cu-text');
-    input.rows = 1; input.dir = 'auto'; input.placeholder = 'כתוב הודעה...';
+    input.rows = 1; input.dir = 'auto'; input.placeholder = host.commands && host.commands.length ? 'כתוב הודעה... (או / לפעולות)' : 'כתוב הודעה...';
     const micBtn = iconBtn('mic', 'הקלט הודעה קולית', 'cu-mic');
     const sendBtn = iconBtn('send', 'שלח', 'cu-send cu-hidden');
     sendBtn.type = 'submit';
@@ -114,7 +115,10 @@
     const fileInput = el('input');
     fileInput.type = 'file'; fileInput.multiple = true; fileInput.accept = root.CloudAttach ? CloudAttach.accept : '*/*'; fileInput.hidden = true;
 
-    container.append(head, drawer, msgs, toast, status, pendingBox, recBar, form, fileInput);
+    const cmdBox = el('div', 'cu-cmds cu-hidden');
+    cmdBox.setAttribute('role', 'listbox');
+
+    container.append(head, drawer, msgs, toast, status, pendingBox, cmdBox, recBar, form, fileInput);
 
     const setStatus = (t) => { status.textContent = t || ''; };
     function showToast(t) {
@@ -131,7 +135,8 @@
     const scrollDown = () => { msgs.scrollTop = msgs.scrollHeight; };
 
     async function setTitle() {
-      titleName.textContent = (st.chat && st.chat.messages.length && st.chat.title) || (await host.petName());
+      st.petName = await host.petName();
+      titleName.textContent = (st.chat && st.chat.messages.length && st.chat.title) || st.petName;
       titleSub.textContent = host.version ? `${await host.petName()} · ${host.version}` : '';
       if (!(st.chat && st.chat.messages.length)) titleSub.textContent = host.version ? `גרסה ${host.version}` : '';
     }
@@ -421,9 +426,71 @@
       }
     }
 
-    form.addEventListener('submit', (e) => { e.preventDefault(); send(); });
-    input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
-    input.addEventListener('input', () => { autosize(); refreshButtons(); });
+    // ---------------------------------------------------------------- "/" commands: pick an action for the pet
+    const cmds = { list: [], sel: 0 };
+    const allCommands = () => (host.commands || []);
+    function matchCommands(q) {
+      q = q.toLowerCase();
+      return allCommands().filter((c) => !q || c.cmd.startsWith(q) || c.label.includes(q));
+    }
+    function refreshCommands() {
+      const v = input.value;
+      const m = /^\/(\S*)$/.exec(v.trim());
+      if (!m || !allCommands().length || st.busy) return hideCommands();
+      cmds.list = matchCommands(m[1]);
+      if (!cmds.list.length) return hideCommands();
+      cmds.sel = Math.min(cmds.sel, cmds.list.length - 1);
+      cmdBox.innerHTML = '';
+      cmdBox.appendChild(el('div', 'cu-cmds-head', 'מה ' + (st.petName || 'ענני') + ' יעשה?'));
+      cmds.list.forEach((c, i) => {
+        const row = el('button', 'cu-cmd' + (i === cmds.sel ? ' sel' : ''));
+        row.type = 'button';
+        row.setAttribute('role', 'option');
+        row.append(el('span', 'cu-cmd-icon', c.icon), el('span', 'cu-cmd-label', c.label), el('span', 'cu-cmd-name', '/' + c.cmd));
+        row.onmousedown = (e) => e.preventDefault(); // keep the focus in the text box
+        row.onclick = () => runCommand(c);
+        cmdBox.appendChild(row);
+      });
+      cmdBox.classList.remove('cu-hidden');
+      const selEl = cmdBox.querySelector('.sel');
+      if (selEl && selEl.scrollIntoView) selEl.scrollIntoView({ block: 'nearest' });
+    }
+    function hideCommands() { cmdBox.classList.add('cu-hidden'); cmds.list = []; cmds.sel = 0; }
+    function runCommand(c) {
+      input.value = ''; autosize(); hideCommands(); refreshButtons();
+      showToast(c.icon + ' ' + c.label);
+      if (host.runCommand) host.runCommand(c.cmd);
+    }
+    // a typed "/name" (or "/" + part of the Hebrew label) runs the action instead of asking the brain
+    function typedCommand() {
+      const m = /^\/(\S+)$/.exec(input.value.trim());
+      if (!m || !allCommands().length) return null;
+      const q = m[1].toLowerCase();
+      return allCommands().find((c) => c.cmd === q) || (cmds.list.length ? cmds.list[cmds.sel] : null) || matchCommands(q)[0] || null;
+    }
+    function submit() {
+      const c = typedCommand();
+      if (c) return runCommand(c);
+      if (/^\/\S*$/.test(input.value.trim()) && allCommands().length) { refreshCommands(); return; }
+      send();
+    }
+
+    form.addEventListener('submit', (e) => { e.preventDefault(); submit(); });
+    input.addEventListener('keydown', (e) => {
+      const menu = !cmdBox.classList.contains('cu-hidden') && cmds.list.length;
+      if (menu && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+        e.preventDefault();
+        cmds.sel = (cmds.sel + (e.key === 'ArrowDown' ? 1 : -1) + cmds.list.length) % cmds.list.length;
+        refreshCommands();
+        return;
+      }
+      if (menu && e.key === 'Tab') { e.preventDefault(); input.value = '/' + cmds.list[cmds.sel].cmd; refreshCommands(); return; }
+      if (menu && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); hideCommands(); return; }
+      if (menu && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); runCommand(cmds.list[cmds.sel]); return; }
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); }
+    });
+    input.addEventListener('input', () => { autosize(); refreshButtons(); cmds.sel = 0; refreshCommands(); });
+    input.addEventListener('blur', () => setTimeout(hideCommands, 150));
     stopBtn.onclick = () => { if (st.currentId) host.abort(st.currentId); };
 
     // ---------------------------------------------------------------- voice messages

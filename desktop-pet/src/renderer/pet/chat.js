@@ -29,6 +29,13 @@
     transcribe: (pcm) => api.transcribe(pcm),
     onSttProgress: (cb) => api.onSttProgress(cb),
     headerExtra: closeBtn,
+    get commands() { return (window.PetCore && PetCore.commands) || []; },
+    runCommand(cmd) {
+      // close the panel so the action can be seen; the pet does it after the chat lets go
+      closePanel();
+      setTimeout(() => PetCore.perform(cmd), 120);
+      return true;
+    },
     async chat({ id, chatId, text, attachments, voice, onChunk }) {
       const off = api.onChatChunk((c) => { if (c.id === id) onChunk(c.chunk); });
       try {

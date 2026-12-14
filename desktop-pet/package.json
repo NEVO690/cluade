@@ -1,6 +1,6 @@
 {
   "name": "cloudpet",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "description": "A smart desktop pet for Windows with a local AI brain",
   "main": "src/main/main.js",
   "scripts": {

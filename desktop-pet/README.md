@@ -12,10 +12,10 @@
 |---|---|---|
 | האפליקציה (Electron) | `src/main/` | חלון שקוף מעל המסך, אייקון ליד השעון, קיצור מקלדת, הפעלה עם Windows |
 | מעקב חלונות | `src/main/windowWatcher.js` | PowerShell + Win32 API שמדווח איפה כל חלון פתוח, בלי מודולים נייטיב |
-| החיה | `src/renderer/pet/pet.js` | פיזיקה, גרירה, נפילה, הצצה מחלונות, ליטוף, שינה, ריקוד, תגובות לעכבר |
+| החיה | `src/renderer/pet/pet.js` | פיזיקה, גרירה, טלטול (סחרחורת ובחילה), נפילה, הצצה מחלונות, ליטוף, שינה, ריקוד, תגובות לעכבר. `PetCore.perform(cmd)` מריץ פעולה שנבחרה ב-`/` בצ'אט |
 | הציור | `src/renderer/shared/sprite.js` | הדמות מצוירת בקוד (פיקסל-ארט), כולל 15 הבעות פנים |
-| צ'אט וקול | `src/renderer/pet/chat.js`, `src/renderer/stt/` | הקלטה ← Whisper מקומי (זיהוי דיבור) ← תשובה בטקסט (אפשר גם הקראה) |
-| מוח | `src/main/brain.js` | Qwen דרך Ollama, על המחשב שלך. זוכר עובדות עליך |
+| צ'אט וקול | `src/renderer/shared/chatui.js`, `src/renderer/pet/chat.js`, `src/renderer/stt/` | הקלטה ← Whisper מקומי (זיהוי דיבור) ← תשובה בטקסט (אפשר גם הקראה) |
+| מוח | `src/renderer/shared/brain.js` | Gemma 4 דרך Ollama, על המחשב שלך. זוכר עובדות עליך |
 | חשבון + הגדרות | `src/renderer/settings/`, `src/main/accounts.js` | יצירת חשבון וכניסה, הצג חיה ON/OFF ועוד |
 | אימון המודל | `training/` | Dataset, הרחבה אוטומטית, Fine-tune עם LoRA, ייצוא ל-Ollama |
 | אתר | `website/` | דף נחיתה עם כפתור הורדה וחיה חיה שאפשר לגרור |
