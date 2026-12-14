@@ -1,0 +1,128 @@
+/* Chat screen shared by the Windows pet and the phone app. */
+.cu {
+  --cu-bg: #0d1230; --cu-panel: #141a44; --cu-line: #2f3d96; --cu-accent: #4c6af0; --cu-accent2: #6f8cff;
+  --cu-glow: #8ef6ff; --cu-text: #e8f0ff; --cu-dim: #9fb0e8; --cu-pet: #1d2766; --cu-err: #4a1d3a;
+  position: relative; display: flex; flex-direction: column; min-height: 0;
+  background: var(--cu-bg); color: var(--cu-text);
+  font-family: "Segoe UI", "Rubik", system-ui, Arial, sans-serif; direction: rtl;
+}
+.cu.drop::after {
+  content: "שחרר כאן כדי לצרף 📎"; position: absolute; inset: 8px; display: grid; place-items: center;
+  border: 3px dashed var(--cu-glow); border-radius: 14px; background: rgba(13, 18, 48, .85); font-weight: 700; z-index: 5;
+}
+.cu-hidden { display: none !important; }
+.cu-icon {
+  flex: none; border: 0; background: transparent; color: inherit; cursor: pointer;
+  width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; padding: 0;
+}
+.cu-icon svg { width: 20px; height: 20px; }
+.cu-icon:hover, .cu-icon.on { background: rgba(255, 255, 255, .14); }
+
+.cu-head {
+  display: flex; align-items: center; gap: 4px; padding: 6px 8px;
+  background: linear-gradient(90deg, var(--cu-accent), var(--cu-accent2)); color: #fff;
+}
+.cu-title { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; padding: 0 4px; }
+.cu-title-name { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cu-title-sub { font-size: 11px; opacity: .8; }
+
+.cu-drawer {
+  position: absolute; top: 48px; inset-inline-start: 0; bottom: 0; width: min(280px, 85%); z-index: 4;
+  background: var(--cu-panel); border-inline-end: 1px solid var(--cu-line); overflow-y: auto; padding: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
+}
+.cu-drawer-new {
+  width: 100%; display: flex; align-items: center; gap: 8px; padding: 10px; margin-bottom: 6px;
+  border: 1px dashed var(--cu-accent2); border-radius: 12px; background: transparent; color: var(--cu-text);
+  cursor: pointer; font: inherit; font-weight: 600;
+}
+.cu-drawer-new svg { width: 18px; height: 18px; }
+.cu-chat-item {
+  display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; gap: 0 6px; align-items: center;
+  padding: 8px 10px; border-radius: 12px; cursor: pointer;
+}
+.cu-chat-item:hover { background: rgba(255, 255, 255, .06); }
+.cu-chat-item.active { background: rgba(76, 106, 240, .3); }
+.cu-chat-title { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cu-chat-meta { font-size: 11px; color: var(--cu-dim); grid-row: 2; }
+.cu-chat-del { grid-row: 1 / span 2; grid-column: 2; width: 30px; height: 30px; opacity: .55; }
+.cu-chat-del:hover { opacity: 1; }
+.cu-chat-del.confirm { opacity: 1; color: #ff7aa8; background: rgba(255, 122, 168, .15); }
+.cu-empty { color: var(--cu-dim); text-align: center; padding: 20px 0; font-size: 13px; }
+
+.cu-msgs { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.cu-msgs::-webkit-scrollbar { width: 6px; }
+.cu-msgs::-webkit-scrollbar-thumb { background: var(--cu-line); border-radius: 3px; }
+.cu-row { display: flex; }
+.cu-row.user { justify-content: flex-end; }   /* like Hebrew messengers: mine on the left */
+.cu-row.pet { justify-content: flex-start; }
+.cu-msg {
+  max-width: 85%; padding: 8px 11px; border-radius: 14px; font-size: 14px; line-height: 1.5;
+  white-space: pre-wrap; word-wrap: break-word; overflow-wrap: anywhere; user-select: text;
+}
+.cu-msg.user { background: var(--cu-accent); color: #fff; border-start-end-radius: 4px; }
+.cu-msg.pet { background: var(--cu-pet); border: 1px solid var(--cu-line); border-start-start-radius: 4px; }
+.cu-msg.error { background: var(--cu-err); border-color: #8a3a6a; font-size: 13px; }
+.cu-text-body { unicode-bidi: plaintext; }
+.cu-msg.typing .cu-text-body::after { content: "▍"; animation: cu-blink 1s steps(2) infinite; color: var(--cu-glow); }
+.cu-msg.typing .cu-text-body:empty::after { content: "● ● ●"; letter-spacing: 2px; animation: cu-pulse 1.2s infinite; }
+@keyframes cu-blink { 50% { opacity: 0; } }
+@keyframes cu-pulse { 50% { opacity: .35; } }
+.cu-pre { direction: ltr; text-align: left; background: #070a1f; border: 1px solid var(--cu-line); border-radius: 8px; padding: 8px; overflow-x: auto; font: 12px/1.4 Consolas, monospace; margin: 6px 0; white-space: pre; }
+.cu-code { background: rgba(0, 0, 0, .35); border-radius: 4px; padding: 0 4px; font-family: Consolas, monospace; font-size: 12.5px; }
+
+.cu-actions { display: flex; gap: 2px; margin-top: 6px; margin-inline-start: -6px; opacity: .55; transition: opacity .15s; }
+.cu-msg.pet:hover .cu-actions, .cu-actions:focus-within { opacity: 1; }
+.cu-actions .cu-icon { width: 28px; height: 28px; border-radius: 8px; color: var(--cu-dim); }
+.cu-actions .cu-icon svg { width: 16px; height: 16px; }
+.cu-actions .cu-up.on { color: #6fe3a0; background: rgba(111, 227, 160, .15); }
+.cu-actions .cu-down.on { color: #ff8a8a; background: rgba(255, 138, 138, .15); }
+
+.cu-atts { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; margin-bottom: 6px; }
+.cu-att-media { position: relative; border-radius: 10px; overflow: hidden; max-width: 200px; background: #000; }
+.cu-att-media img { display: block; max-width: 200px; max-height: 160px; }
+.cu-badge { position: absolute; bottom: 4px; inset-inline-end: 4px; background: rgba(0, 0, 0, .65); color: #fff; font-size: 11px; padding: 1px 6px; border-radius: 8px; }
+.cu-att-doc { display: flex; align-items: center; gap: 6px; background: rgba(0, 0, 0, .2); border-radius: 10px; padding: 6px 10px; max-width: 220px; }
+.cu-doc-name { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: ltr; }
+
+.cu-voice { display: flex; align-items: center; gap: 8px; min-width: 190px; }
+.cu-voice .cu-icon { width: 32px; height: 32px; background: rgba(255, 255, 255, .18); border-radius: 50%; }
+.cu-voice-bar { flex: 1; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .3); overflow: hidden; }
+.cu-voice-fill { height: 100%; width: 0; background: #fff; }
+.cu-voice-dur { font-size: 12px; opacity: .85; font-variant-numeric: tabular-nums; }
+.cu-transcript { font-size: 13px; margin-top: 6px; opacity: .92; unicode-bidi: plaintext; }
+.cu-transcript.pending { opacity: .7; font-style: italic; }
+
+.cu-toast {
+  position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%); z-index: 6;
+  background: rgba(20, 26, 68, .97); border: 1px solid var(--cu-accent2); padding: 6px 14px; border-radius: 16px;
+  font-size: 13px; white-space: nowrap; box-shadow: 0 6px 18px rgba(0, 0, 0, .4);
+}
+.cu-status { min-height: 0; padding: 0 12px; font-size: 12px; color: var(--cu-glow); }
+.cu-status:not(:empty) { padding: 2px 12px 6px; }
+
+.cu-pending { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 10px; }
+.cu-pending:not(:empty) { padding: 4px 10px 6px; }
+.cu-chip { display: flex; align-items: center; gap: 6px; background: var(--cu-panel); border: 1px solid var(--cu-line); border-radius: 12px; padding: 3px 4px 3px 8px; max-width: 200px; }
+.cu-chip img { width: 30px; height: 30px; object-fit: cover; border-radius: 6px; }
+.cu-chip-name { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: ltr; }
+.cu-chip .cu-icon { width: 24px; height: 24px; }
+.cu-chip .cu-icon svg { width: 14px; height: 14px; }
+.cu-chip.loading { opacity: .7; }
+
+.cu-input, .cu-rec { display: flex; align-items: flex-end; gap: 4px; padding: 8px; border-top: 1px solid #222b6b; }
+.cu-text {
+  flex: 1; min-width: 0; resize: none; max-height: 120px; padding: 9px 12px; border-radius: 18px;
+  border: 1px solid var(--cu-line); background: #0a0e28; color: var(--cu-text); font: 14px/1.4 inherit; font-family: inherit; outline: none;
+}
+.cu-text:focus { border-color: var(--cu-accent2); }
+.cu-send, .cu-mic, .cu-stop { background: var(--cu-accent); color: #fff; border-radius: 50%; }
+.cu-send:hover, .cu-mic:hover { background: var(--cu-accent2); }
+.cu-stop { background: #c0436f; }
+.cu-send svg { transform: scaleX(-1); } /* points left in RTL */
+
+.cu-rec { align-items: center; }
+.cu-rec-dot { width: 10px; height: 10px; border-radius: 50%; background: #ff4d6d; animation: cu-pulse 1s infinite; flex: none; margin-inline-start: 4px; }
+.cu-rec-time { font-variant-numeric: tabular-nums; font-size: 14px; min-width: 38px; }
+.cu-rec-wave { flex: 1; height: 32px; min-width: 0; }
+.cu-rec-cancel { color: #ff8aa8; }

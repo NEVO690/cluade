@@ -1,6 +1,6 @@
 /* Asks real Ollama models Hebrew questions through the app's brain and prints the answers
  * as GitHub annotations.   node tools/e2e-brain.js gemma4:e2b qwen3:4b */
-const brain = require('../src/main/brain');
+const brain = require('../src/renderer/shared/brain');
 const enc = (s) => String(s).replace(/%/g, '%25').replace(/\r/g, '').replace(/\n/g, '%0A');
 const url = 'http://127.0.0.1:11434';
 (async () => {

@@ -123,6 +123,35 @@
     refreshBrain();
   });
 
+  async function refreshLearned() {
+    const list = await api.listChats();
+    const liked = await api.feedbackStats();
+    $('learned').textContent = `${list.length} שיחות · ${liked.liked} תשובות שאהבת · ${liked.disliked} שלא אהבת`;
+  }
+  $('exportFb').addEventListener('click', async () => {
+    const r = await api.exportFeedback();
+    if (r.ok) $('exportFb').textContent = 'נשמר ✓';
+    setTimeout(() => { $('exportFb').textContent = 'ייצוא נתוני אימון'; }, 2500);
+  });
+
+  async function refreshPhone() {
+    const p = await api.phoneInfo();
+    const addr = p.ips.map((ip) => `http://${ip}:11434`).join('  או  ') || 'לא נמצאה רשת';
+    $('phoneBtn').textContent = p.enabled ? 'החיבור מהטלפון מופעל ✓' : 'אפשר חיבור מהטלפון';
+    $('phoneInfo').innerHTML = '';
+    const t = document.createElement('span');
+    t.textContent = p.enabled
+      ? `באפליקציה בטלפון: ⚙️ ← "המחשב שלי" ← כתובת המחשב: ${addr}`
+      : 'הכפתור מגדיר את Ollama לקבל חיבורים מהרשת הביתית ומפעיל אותו מחדש. ייתכן ש-Windows ישאל אם לאפשר גישה ברשת: לחץ "אפשר" (רשת פרטית בלבד).';
+    $('phoneInfo').appendChild(t);
+  }
+  $('phoneBtn').addEventListener('click', async () => {
+    $('phoneBtn').disabled = true;
+    $('phoneBtn').textContent = 'מגדיר...';
+    await api.phoneEnable();
+    setTimeout(async () => { $('phoneBtn').disabled = false; await refreshPhone(); refreshBrain(); }, 6000);
+  });
+
   $('clearMem').addEventListener('click', async () => {
     await api.clearMemory();
     $('clearMem').textContent = 'נמחק ✓';
@@ -134,6 +163,7 @@
   Promise.all([api.getSettings(), api.appInfo()]).then(([s, info]) => {
     settings = s;
     $('version').textContent = `גרסה ${info.version}`;
+    refreshLearned(); refreshPhone();
     if (info.hasAccounts) setTab('login');
     showView();
     refreshBrain();

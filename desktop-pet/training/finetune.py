@@ -1,11 +1,15 @@
 """
-Fine-tune a small Qwen model into the CloudPet personality with LoRA.
+Fine-tune a small model into the CloudPet personality (Hebrew first) with LoRA.
 
-Needs an NVIDIA GPU (8 GB+ VRAM is enough for 1.7B-4B models with 4-bit),
+Needs an NVIDIA GPU (8 GB+ VRAM is enough for 2B-4B models with 4-bit),
 or run it for free on Google Colab (T4 GPU).
 
+    node build_dataset.js cloudpet-feedback.jsonl   # examples + your 👍 from the app
     pip install -r requirements.txt
-    python finetune.py --base Qwen/Qwen3-1.7B --epochs 3
+    python finetune.py --base google/gemma-4-E2B-it --epochs 3
+
+Gemma models on Hugging Face need you to accept their license first (on the model page,
+with your own Hugging Face account). Check the exact model name there.
 
 The merged model is written to ./cloudpet-merged; see README.md for turning
 it into an Ollama model the app can use.
@@ -20,7 +24,7 @@ from trl import SFTConfig, SFTTrainer
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--base", default="Qwen/Qwen3-1.7B")
+    ap.add_argument("--base", default="google/gemma-4-E2B-it")
     ap.add_argument("--data", default="dataset.jsonl")
     ap.add_argument("--epochs", type=float, default=3)
     ap.add_argument("--lr", type=float, default=2e-4)

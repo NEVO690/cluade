@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#4c6af0">
+  <title>ענני</title>
+  <link rel="stylesheet" href="shared/chatui.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <!-- the pet lives in the sky at the top -->
+  <header id="sky">
+    <canvas id="petCanvas"></canvas>
+    <div id="petBubble" class="pet-bubble hidden"></div>
+    <button id="settingsBtn" class="sky-btn" aria-label="הגדרות" title="הגדרות">
+      <svg viewBox="0 0 24 24"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1L11 21h4l.4-2.7a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+    </button>
+  </header>
+
+  <main id="chat"></main>
+
+  <!-- first run -->
+  <section id="welcome" class="sheet hidden">
+    <div class="card">
+      <img src="pet-256.png" alt="" class="welcome-pet">
+      <h1>היי! אני ענני ☁️</h1>
+      <p>איך קוראים לך?</p>
+      <input id="wName" placeholder="השם שלך" autocomplete="given-name">
+      <button id="wGo" class="primary">יאללה, מתחילים</button>
+    </div>
+  </section>
+
+  <!-- settings -->
+  <section id="settings" class="sheet hidden">
+    <div class="card scroll">
+      <div class="sheet-head">
+        <h2>הגדרות</h2>
+        <button id="sClose" class="sky-btn dark" aria-label="סגור">✕</button>
+      </div>
+
+      <label>השם שלך<input id="sName"></label>
+      <label>שם החיה<input id="sPetName"></label>
+
+      <h3>🧠 המוח של ענני</h3>
+      <div class="seg" id="sMode">
+        <button data-mode="pc">המחשב שלי</button>
+        <button data-mode="cloud">ענן Ollama</button>
+      </div>
+
+      <div id="pcBox">
+        <p class="hint">ענני בטלפון משתמש במוח (Ollama) שרץ על המחשב שלך, דרך הרשת הביתית (Wi-Fi).
+          במחשב: הגדרות CloudPet ← "חיבור לטלפון" ← "אפשר חיבור מהטלפון", ושם תראה את הכתובת.</p>
+        <label>כתובת המחשב<input id="sUrl" dir="ltr" placeholder="http://192.168.1.20:11434" inputmode="url"></label>
+        <label>מודל<input id="sModelPc" dir="ltr" placeholder="gemma4:e2b"></label>
+      </div>
+
+      <div id="cloudBox">
+        <p class="hint">מודלים גדולים שרצים בענן של Ollama, בלי מחשב. צריך חשבון Ollama ומפתח API משלך:
+          צור מפתח ב-<a href="https://ollama.com/settings/keys" target="_blank" rel="noopener">ollama.com/settings/keys</a> והדבק אותו כאן. המפתח נשמר רק בטלפון שלך.</p>
+        <label>מפתח API<input id="sKey" dir="ltr" type="password" autocomplete="off" placeholder="הדבק כאן את המפתח שלך"></label>
+        <label>מודל<input id="sModelCloud" dir="ltr" placeholder="gemma4:31b"></label>
+      </div>
+
+      <button id="sTest" class="secondary">בדוק חיבור</button>
+      <div id="sTestMsg" class="hint"></div>
+
+      <h3>🎤 הודעות קוליות</h3>
+      <label>שפת הדיבור
+        <select id="sLang"><option value="he">עברית</option><option value="en">English</option><option value="auto">זיהוי אוטומטי</option></select>
+      </label>
+
+      <h3>💙 מה ענני למד</h3>
+      <p class="hint" id="sLearned"></p>
+      <button id="sExport" class="secondary">העתק נתוני אימון (לייקים)</button>
+      <button id="sClear" class="danger">מחק את כל השיחות והזיכרון</button>
+
+      <p class="hint center" id="sVersion"></p>
+    </div>
+  </section>
+
+  <script src="shared/sprite.js"></script>
+  <script src="shared/examples-he.js"></script>
+  <script src="shared/brain.js"></script>
+  <script src="shared/attach.js"></script>
+  <script src="shared/chatui.js"></script>
+  <script src="store.js"></script>
+  <script src="pet.js"></script>
+  <script src="app.js"></script>
+  <script type="module" src="stt.js"></script>
+</body>
+</html>

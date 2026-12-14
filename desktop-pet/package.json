@@ -1,6 +1,6 @@
 {
   "name": "cloudpet",
-  "version": "1.0.0",
+  "version": "1.13.0",
   "description": "A smart desktop pet for Windows with a local AI brain",
   "main": "src/main/main.js",
   "scripts": {
@@ -14,7 +14,9 @@
   "devDependencies": {
     "@huggingface/transformers": "^3.8.1",
     "electron": "^33.4.11",
-    "electron-builder": "^25.1.8"
+    "electron-builder": "^25.1.8",
+    "mammoth": "^1.13.1",
+    "pdfjs-dist": "^6.5.438"
   },
   "productName": "CloudPet",
   "build": {

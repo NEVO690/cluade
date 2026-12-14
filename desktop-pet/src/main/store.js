@@ -19,8 +19,9 @@ const DEFAULTS = {
   model: 'gemma4:e2b', // best Hebrew of the small open models
   speakReplies: false,
   // voice
-  sttModel: 'onnx-community/whisper-base',
-  sttLanguage: 'auto',
+  sttModel: 'onnx-community/whisper-small',
+  sttLanguage: 'he',
+  sttUpgraded: false,
   hotkey: 'CommandOrControl+Shift+Space',
   // memory
   history: [],

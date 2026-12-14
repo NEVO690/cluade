@@ -1,9 +1,10 @@
-const { app, BrowserWindow, ipcMain, screen, Tray, Menu, nativeImage, globalShortcut, session, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, screen, Tray, Menu, nativeImage, globalShortcut, session, shell, dialog } = require('electron');
 const path = require('path');
 const { Store } = require('./store');
 const { WindowWatcher } = require('./windowWatcher');
 const accounts = require('./accounts');
-const brain = require('./brain');
+const { Chats } = require('./chats');
+const brain = require('../renderer/shared/brain');
 
 // One copy at a time. If another copy is already running (it lives in the tray even
 // with its window closed), tell it our version: an older copy quits so this one,
@@ -21,6 +22,7 @@ app.setAppUserModelId('com.cloudpet.app');
 const ROOT = path.join(__dirname, '..');
 const ASSETS = path.join(ROOT, '..', 'assets');
 let store;
+let chats;
 let petWin = null;
 let settingsWin = null;
 let sttWin = null;
@@ -187,7 +189,7 @@ function registerIpc() {
     store.set(clean);
     return store.publicView();
   });
-  ipcMain.handle('memory:clear', () => { store.set({ history: [], facts: [] }); return true; });
+  ipcMain.handle('memory:clear', () => { store.set({ history: [], facts: [] }); chats.clear(); return true; });
   ipcMain.handle('app:info', () => ({ version: app.getVersion().replace(/\.0$/, ''), hasAccounts: accounts.hasAccounts(), platform: process.platform }));
   ipcMain.handle('app:openExternal', (_e, url) => {
     if (/^https:\/\//.test(url)) shell.openExternal(url);
@@ -221,7 +223,41 @@ function registerIpc() {
       return { ok: true };
     } catch (err) { return { ok: false, error: err.message }; }
   });
-  ipcMain.handle('brain:history', () => store.get('history').slice(-20));
+  // conversations
+  const latestChat = () => chats.list()[0] || chats.create();
+  ipcMain.handle('chats:list', () => chats.list());
+  ipcMain.handle('chats:get', (_e, id) => chats.get(id) || chats.get(latestChat().id));
+  ipcMain.handle('chats:new', () => chats.create());
+  ipcMain.handle('chats:delete', (_e, id) => { chats.remove(id); return chats.list(); });
+  ipcMain.handle('chats:rate', (_e, { chatId, msgId, value }) => chats.rate(chatId, msgId, value));
+  ipcMain.handle('feedback:stats', () => ({ liked: chats.data.liked.length, disliked: chats.data.disliked.length }));
+  // Let the phone app use this PC's Ollama over the home network.
+  const lanIps = () => Object.values(require('os').networkInterfaces()).flat()
+    .filter((n) => n && n.family === 'IPv4' && !n.internal && /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(n.address)).map((n) => n.address);
+  const phoneEnabled = () => {
+    if (/^0\.0\.0\.0/.test(process.env.OLLAMA_HOST || '')) return true;
+    if (process.platform !== 'win32') return false;
+    try { return /0\.0\.0\.0/.test(require('child_process').execSync('reg query HKCU\\Environment /v OLLAMA_HOST', { encoding: 'utf8', windowsHide: true })); } catch (_) { return false; }
+  };
+  ipcMain.handle('phone:info', () => ({ ips: lanIps(), enabled: phoneEnabled() }));
+  ipcMain.handle('phone:enable', () => {
+    if (process.platform !== 'win32') return { ok: false };
+    const ps = [
+      "[Environment]::SetEnvironmentVariable('OLLAMA_HOST','0.0.0.0:11434','User')",
+      "Get-Process 'ollama*' -ErrorAction SilentlyContinue | Stop-Process -Force",
+      'Start-Sleep 1',
+      "$app = Join-Path $env:LOCALAPPDATA 'Programs\\Ollama\\ollama app.exe'",
+      "if (Test-Path $app) { $env:OLLAMA_HOST='0.0.0.0:11434'; Start-Process $app } else { $env:OLLAMA_HOST='0.0.0.0:11434'; Start-Process ollama -ArgumentList serve -WindowStyle Hidden }",
+    ].join('; ');
+    require('child_process').spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', ps], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+    return { ok: true };
+  });
+  ipcMain.handle('feedback:export', async () => {
+    const r = await dialog.showSaveDialog({ defaultPath: path.join(app.getPath('documents'), 'cloudpet-feedback.jsonl'), filters: [{ name: 'JSONL', extensions: ['jsonl'] }] });
+    if (r.canceled || !r.filePath) return { ok: false };
+    require('fs').writeFileSync(r.filePath, chats.exportFeedback());
+    return { ok: true, path: r.filePath, liked: chats.liked().length };
+  });
   ipcMain.on('brain:abort', (_e, id) => { const c = chatAborts.get(id); if (c) c.abort(); });
   // background fact-learning must never make the next question wait for the model
   let factsCtrl = null;
@@ -247,13 +283,15 @@ function registerIpc() {
   setTimeout(warm, 4000);
   store.onChange((patch) => { if ('model' in patch || 'user' in patch) { lastWarm = 0; warm(); } });
 
-  ipcMain.handle('brain:chat', async (e, { id, text, activity }) => {
+  ipcMain.handle('brain:chat', async (e, { id, chatId, text, attachments, voice, activity }) => {
     if (factsCtrl) { factsCtrl.abort(); factsCtrl = null; }
     lastWarm = Date.now();
     const s = store.get();
     const user = s.user || {};
+    let chat = chats.get(chatId) || chats.create();
     const messages = brain.buildMessages({
-      petName: s.petName, userName: (user.name || '').split(' ')[0], activity, facts: s.facts, history: s.history, text,
+      petName: s.petName, userName: (user.name || '').split(' ')[0], activity, facts: s.facts,
+      history: chat.messages, text, attachments, liked: chats.liked(),
     });
     const ctrl = new AbortController();
     chatAborts.set(id, ctrl);
@@ -264,15 +302,17 @@ function registerIpc() {
         e.sender.send('brain:chunk', { id, chunk });
       }
       reply = reply.trim();
-      const newHistory = [...s.history, { role: 'user', content: text }, { role: 'assistant', content: reply }].slice(-40);
-      store.set({ history: newHistory });
+      if (!chat.messages.length) chats.rename(chat.id, brain.chatTitle(text, attachments));
+      const [userMsg, petMsg] = chats.add(chat.id,
+        { role: 'user', content: text || '', ...(attachments && attachments.length ? { attachments } : {}), ...(voice ? { voice } : {}) },
+        { role: 'assistant', content: reply, rating: 0 });
       // learn about the user in the background
       factsCtrl = new AbortController();
-      brain.extractFacts({ url: s.ollamaUrl, model: s.model, userText: text, known: s.facts, signal: factsCtrl.signal }).then((facts) => {
+      brain.extractFacts({ url: s.ollamaUrl, model: s.model, userText: text || '', known: s.facts, signal: factsCtrl.signal }).then((facts) => {
         const merged = [...new Set([...store.get('facts'), ...facts])].slice(-30);
         if (merged.length !== store.get('facts').length) store.set({ facts: merged });
       });
-      return { ok: true, reply };
+      return { ok: true, reply, chatId: chat.id, title: chats.get(chat.id).title, userMsgId: userMsg.id, msgId: petMsg.id };
     } catch (err) {
       const msg = String(err.message || err);
       let code = 'ERROR';
@@ -306,6 +346,10 @@ function registerIpc() {
 app.whenReady().then(() => {
   if (!gotLock) return;
   store = new Store();
+  chats = new Chats();
+  chats.migrate(store.get('history'));
+  // better voice messages in Hebrew: the larger Whisper model and Hebrew instead of guessing
+  if (!store.get('sttUpgraded')) store.set({ sttUpgraded: true, sttModel: 'onnx-community/whisper-small', ...(store.get('sttLanguage') === 'auto' ? { sttLanguage: 'he' } : {}) });
   // Qwen keeps "thinking out loud" in English; move existing users to Gemma 4 once (better Hebrew).
   if (!store.get('heMigrated')) store.set({ heMigrated: true, ...(/^qwen/i.test(store.get('model')) ? { model: 'gemma4:e2b' } : {}) });
 

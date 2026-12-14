@@ -1,8 +1,10 @@
 name: CloudPet - build Windows installer
 
+# Builds the Windows installer and the Android APK on every push to the branch.
+# A release (GitHub Releases + "latest" download links) is published when the commit
+# message contains [release], or when run by hand. The version comes from desktop-pet/package.json.
 on:
   push:
-    tags: ['pet-v*']
     branches: ['claude/vibrant-einstein-vmqxjg']
     paths: ['desktop-pet/**', '.github/workflows/cloudpet-release.yml']
   workflow_dispatch:
@@ -11,52 +13,116 @@ permissions:
   contents: write
 
 jobs:
-  build:
+  windows:
     runs-on: windows-latest
     defaults:
       run:
         working-directory: desktop-pet
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: desktop-pet/package-lock.json
-
       - run: npm ci
-
-      - name: Give every build its own version (shown in the app's settings)
-        run: npm pkg set version=1.${{ github.run_number }}.0
-
       - name: Build installer
         run: npx electron-builder --win nsis --x64 --publish never
-
       - uses: actions/upload-artifact@v4
         with:
-          name: CloudPet-Setup
+          name: windows
           path: desktop-pet/dist/CloudPet-Setup.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win-unpacked
+          path: desktop-pet/dist/win-unpacked
 
-      - name: Read version
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            desktop-pet/package-lock.json
+            desktop-pet/mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Shared files (vendor)
+        working-directory: desktop-pet
+        run: npm ci --ignore-scripts && node tools/vendor.js
+      - name: Android project
+        working-directory: desktop-pet/mobile
+        run: |
+          npm ci
+          npm run android:prepare
+      - name: Build APK
+        working-directory: desktop-pet/mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../../dist-CloudPet.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: desktop-pet/dist-CloudPet.apk
+
+  release:
+    needs: [windows, android]
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[release]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+      - name: Files and version
         id: ver
-        shell: pwsh
-        run: echo "v=$((Get-Content package.json | ConvertFrom-Json).version)" >> $env:GITHUB_OUTPUT
-
+        run: |
+          mkdir rel
+          cp out/windows/CloudPet-Setup.exe rel/
+          cp out/android/dist-CloudPet.apk rel/CloudPet.apk
+          v=$(node -p "require('./desktop-pet/package.json').version")
+          echo "v=$v" >> $GITHUB_OUTPUT
+          echo "short=${v%.0}" >> $GITHUB_OUTPUT
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: pet-v${{ steps.ver.outputs.v }}
           target_commitish: ${{ github.sha }}
-          name: CloudPet ${{ steps.ver.outputs.v }}
-          body: "חיית המחמד CloudPet ל-Windows. הורידו את CloudPet-Setup.exe והתקינו."
-          files: desktop-pet/dist/CloudPet-Setup.exe
+          name: ענני ${{ steps.ver.outputs.short }}
+          body: |
+            ענני ${{ steps.ver.outputs.short }} — חיית המחמד CloudPet.
+            • Windows: הורידו את CloudPet-Setup.exe והתקינו.
+            • Android: הורידו את CloudPet.apk בטלפון, פתחו אותו ואשרו התקנה ממקור לא ידוע.
+          files: |
+            rel/CloudPet-Setup.exe
+            rel/CloudPet.apk
           overwrite_files: true
           make_latest: true
 
-      # ---------- real-Windows checks (results show up as annotations on this run)
-      - name: Install Ollama and models for the tests
-        continue-on-error: true
+  # real-Windows checks (results show up as annotations on this run)
+  test:
+    needs: windows
+    runs-on: windows-latest
+    continue-on-error: true
+    defaults:
+      run:
+        working-directory: desktop-pet
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: win-unpacked
+          path: desktop-pet/dist/win-unpacked
+      - name: Install Ollama and a model
         shell: pwsh
         run: |
           irm https://ollama.com/install.ps1 | iex
@@ -66,16 +132,13 @@ jobs:
           Start-Process $ollama -ArgumentList serve -WindowStyle Hidden
           Start-Sleep 5
           & $ollama pull gemma4:e2b
-          & $ollama list
-
       - name: Test the brain in Hebrew
-        continue-on-error: true
-        timeout-minutes: 25
-        run: node tools/e2e-brain.js gemma4:e2b
-
-      - name: Test the app on Windows (peek, bubbles, Hebrew chat)
-        continue-on-error: true
         timeout-minutes: 20
+        run: node tools/e2e-brain.js gemma4:e2b
+      - name: Test the app on Windows (peek, bubbles, chats, Hebrew)
+        timeout-minutes: 20
+        shell: pwsh
         run: |
-          npm i --no-save playwright-core
+          npm i --prefix ..\pw playwright-core
+          $env:PW_CORE = (Resolve-Path ..\pw\node_modules\playwright-core).Path
           node tools/e2e-win.js dist/win-unpacked/CloudPet.exe gemma4:e2b

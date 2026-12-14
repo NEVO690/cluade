@@ -6,7 +6,7 @@
  *
  *   node tools/e2e-win.js dist/win-unpacked/CloudPet.exe [model]
  */
-const { _electron } = require('playwright-core');
+const { _electron } = require(process.env.PW_CORE || 'playwright-core');
 const { spawn, execSync } = require('child_process');
 
 const exe = process.argv[2];
@@ -87,27 +87,33 @@ async function main() {
   // ---- chat in Hebrew through the real app
   if (model) {
     await pet.evaluate(() => PetChat.open());
-    const title = await pet.evaluate(() => document.getElementById('chatTitle').textContent);
+    await sleep(1000);
+    const title = await pet.evaluate(() => document.querySelector('#chat .cu-title').textContent);
     note('notice', 'Chat title', title);
     for (const q of ['היי, מה שלומך היום?', 'ספר לי בדיחה קצרה', 'מה אתה יודע לעשות?']) {
-      const n = await pet.evaluate(() => document.querySelectorAll('#msgs .msg').length);
+      const n = await pet.evaluate(() => document.querySelectorAll('#chat .cu-msg').length);
       const t0 = Date.now();
-      await pet.fill('#chatInput', q);
-      await pet.evaluate(() => document.getElementById('chatForm').requestSubmit());
+      await pet.fill('#chat .cu-text', q);
+      await pet.press('#chat .cu-text', 'Enter');
       // wait until the answer stops growing
       let last = '', stable = 0;
       while (Date.now() - t0 < 240000 && stable < 4) {
         await sleep(1000);
-        const cur = await pet.evaluate((k) => [...document.querySelectorAll('#msgs .msg')].slice(k + 1).map((e) => e.textContent).join(' | '), n);
-        const typing = await pet.evaluate(() => !!document.querySelector('#msgs .msg.typing'));
+        const cur = await pet.evaluate((k) => [...document.querySelectorAll('#chat .cu-msg.pet .cu-text-body')].slice(-1).map((e) => e.textContent).join(' | '), n);
+        const typing = await pet.evaluate(() => !!document.querySelector('#chat .cu-msg.typing'));
         stable = cur && cur === last && !typing ? stable + 1 : 0;
         last = cur;
       }
       const heb = (last.match(/[֐-׿]/g) || []).length, lat = (last.match(/[A-Za-z]/g) || []).length;
+      await pet.locator('#chat .cu-msg.pet').last().locator('.cu-up').click().catch(() => {});
       note(heb > lat * 3 ? 'notice' : 'warning', `Chat (${model})`, `Q: ${q}\nA (${Math.round((Date.now() - t0) / 1000)}s, hebrew=${heb} latin=${lat}): ${last}`);
     }
   }
 
+  if (model) {
+    const chats = await pet.evaluate(() => window.cloudpet.listChats());
+    note('notice', 'Chats', chats.map((c) => `${c.title} (${c.count})`).join('\n'));
+  }
   await app.close().catch(() => {});
 }
 
