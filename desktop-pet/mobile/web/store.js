@@ -7,6 +7,7 @@
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
   const DEFAULTS = {
+    overlay: false, overlaySize: '2.5',
     userName: '', petName: 'ענני',
     mode: 'pc', ollamaUrl: '', modelPc: 'gemma4:e2b',
     apiKey: '', modelCloud: 'gemma4:31b',

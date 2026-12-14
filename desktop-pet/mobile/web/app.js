@@ -4,7 +4,7 @@
  * the user's own API key (the key stays on the phone).
  */
 (function () {
-  const VERSION = '1.14';
+  const VERSION = '1.15';
   const $ = (id) => document.getElementById(id);
   const Store = window.PetStore;
   CloudAttach.vendorBase = new URL('vendor/', location.href).href;
@@ -30,7 +30,15 @@
   // ------------------------------------------------------------------ chat
   const aborts = new Map();
   let factsCtrl = null;
+  // the pet is either in the app's sky or on the phone screen (PhoneOverlay)
+  const Overlay = window.PhoneOverlay || { supported: false, running: false, onChange() {}, say() {}, setState() {}, perform() {}, async start() { return 'unsupported'; }, async stop() {}, async status() { return {}; } };
+  const petSay = (text, ms) => (Overlay.running ? Overlay.say(text, ms) : MobilePet.say(text, ms));
+  const gear = document.createElement('button');
+  gear.type = 'button'; gear.id = 'settingsBtn'; gear.className = 'cu-icon'; gear.title = 'הגדרות'; gear.setAttribute('aria-label', 'הגדרות');
+  gear.innerHTML = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1L11 21h4l.4-2.7a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>';
+
   const host = {
+    headerExtra: gear,
     petName: () => Store.settings.petName || 'ענני',
     version: VERSION,
     listChats: () => Store.list(),
@@ -41,10 +49,14 @@
     abort: (id) => { const c = aborts.get(id); if (c) c.abort(); },
     transcribe: (pcm) => (window.MobileSTT ? MobileSTT.transcribe(pcm, Store.settings.sttLanguage) : Promise.resolve({ error: 'זיהוי הדיבור עוד נטען, נסה שוב עוד רגע' })),
     onSttProgress: (cb) => { window.__sttProgress = cb; },
-    onState: (s) => MobilePet.setState(s),
+    onState: (s) => { MobilePet.setState(s); Overlay.setState(s); },
     commands: MobilePet.commands,
-    runCommand: (cmd) => { if (document.activeElement) document.activeElement.blur(); return MobilePet.perform(cmd); },
-    afterReply: (text) => { if (text) MobilePet.say(text.length > 70 ? text.slice(0, 67) + '...' : text, 3500); },
+    runCommand: (cmd) => {
+      if (document.activeElement) document.activeElement.blur();
+      if (Overlay.running) { Overlay.perform(cmd); return true; }
+      return MobilePet.perform(cmd);
+    },
+    afterReply: (text) => { if (text) petSay(text.length > 70 ? text.slice(0, 67) + '...' : text, 3500); },
     errorText(code) {
       const pc = Store.settings.mode !== 'cloud';
       return {
@@ -107,6 +119,9 @@
     $('sLearned').textContent = `${st.liked} תשובות שאהבת (ענני לומד מהן) · ${st.disliked} שלא אהבת · ${st.chats} שיחות`;
     $('sVersion').textContent = `ענני לאנדרואיד · גרסה ${VERSION}`;
     $('sTestMsg').textContent = '';
+    $('sOverlay').checked = !!s.overlay;
+    $('sOverlaySize').value = s.overlaySize || '2.5';
+    $('sOverlayMsg').textContent = Overlay.supported ? (Overlay.running ? `✅ ${s.petName || 'ענני'} מסתובב על המסך. הקשה כפולה עליו פותחת את הצ'אט.` : '') : 'זמין באפליקציית האנדרואיד.';
   }
   function showMode(mode) {
     for (const b of $('sMode').querySelectorAll('button')) b.classList.toggle('on', b.dataset.mode === mode);
@@ -129,7 +144,7 @@
     showMode(b.dataset.mode);
   });
   for (const id of Object.keys(fields)) $(id).addEventListener('change', saveSettings);
-  $('settingsBtn').onclick = () => { fillSettings(); $('settings').classList.remove('hidden'); };
+  gear.onclick = () => { fillSettings(); $('settings').classList.remove('hidden'); };
   $('sClose').onclick = () => { saveSettings(); $('settings').classList.add('hidden'); ui.setTitle(); };
   $('sTest').onclick = async () => {
     saveSettings();
@@ -143,6 +158,38 @@
     const has = st.models.some((m) => m === want || m === b.model);
     msg.textContent = has || Store.settings.mode === 'cloud' ? `✅ מחובר! המודל: ${b.model}` : `⚠️ מחובר, אבל המודל "${b.model}" לא מותקן. מותקנים: ${st.models.slice(0, 5).join(', ') || 'אין'}`;
   };
+  // ------------------------------------------------------------------ the pet on the phone screen
+  async function startOverlay(askPermission) {
+    const s = Store.settings;
+    const res = await Overlay.start({ scale: Number(s.overlaySize) || 2.5, name: s.petName || 'ענני', askPermission });
+    const msg = $('sOverlayMsg');
+    if (res === 'on') msg.textContent = `✅ ${s.petName || 'ענני'} על המסך! הקשה כפולה עליו פותחת את הצ'אט.`;
+    else if (res === 'need-permission') msg.textContent = 'צריך לאשר "הצגה מעל אפליקציות אחרות" לענני, ואז לחזור לכאן. ⬅️';
+    else if (res === 'unsupported') { msg.textContent = 'זמין באפליקציית האנדרואיד.'; $('sOverlay').checked = false; Store.setSettings({ overlay: false }); }
+    else msg.textContent = 'משהו השתבש, נסה שוב.';
+    return res;
+  }
+  $('sOverlay').addEventListener('change', async () => {
+    const on = $('sOverlay').checked;
+    Store.setSettings({ overlay: on });
+    if (on) await startOverlay(true);
+    else { await Overlay.stop(); $('sOverlayMsg').textContent = 'ענני חזר לגור בתוך האפליקציה ☁️'; }
+  });
+  $('sOverlaySize').addEventListener('change', () => {
+    Store.setSettings({ overlaySize: $('sOverlaySize').value });
+    if (Store.settings.overlay && Overlay.running) startOverlay(false);
+  });
+  Overlay.onChange((on) => {
+    document.body.classList.toggle('overlay-on', on);
+    window.dispatchEvent(new Event('resize'));
+  });
+  // back from the permission screen (or the app was reopened): put the pet back on the screen
+  document.addEventListener('visibilitychange', async () => {
+    if (document.visibilityState !== 'visible' || !Store.settings.overlay || !Overlay.supported) return;
+    const st = await Overlay.status();
+    if (!st.running && st.granted) startOverlay(false);
+  });
+
   $('sExport').onclick = async () => {
     const text = Store.exportFeedback();
     if (!text) { $('sTestMsg').textContent = 'עוד אין לייקים לייצא.'; return; }
@@ -158,11 +205,12 @@
   // ------------------------------------------------------------------ start
   const ui = ChatUI.mount($('chat'), host);
   MobilePet.start();
+  if (Store.settings.overlay && Overlay.supported) startOverlay(false);
 
   function afterWelcome() {
-    MobilePet.greet(Store.settings.userName);
+    if (!Overlay.running) MobilePet.greet(Store.settings.userName);
     const s = Store.settings;
-    if ((s.mode === 'pc' && !s.ollamaUrl) || (s.mode === 'cloud' && !s.apiKey)) setTimeout(() => MobilePet.say('בוא נחבר לי מוח: גלגל השיניים למעלה ⚙️', 4000), 2600);
+    if ((s.mode === 'pc' && !s.ollamaUrl) || (s.mode === 'cloud' && !s.apiKey)) setTimeout(() => petSay('בוא נחבר לי מוח: גלגל השיניים למעלה ⚙️', 4000), 2600);
   }
   if (!Store.settings.userName) {
     $('welcome').classList.remove('hidden');

@@ -64,6 +64,63 @@ const adb = (c) => execSync(`adb ${c}`, { encoding: 'utf8' }).trim();
   });
   note(/ERR/.test(JSON.stringify(att)) ? 'warning' : 'notice', 'Android: attachments', JSON.stringify(att));
 
+  // 1.15: the pet on the phone screen (over other apps)
+  try {
+    adb('shell appops set com.cloudpet.anani SYSTEM_ALERT_WINDOW allow');
+    await page.click('#settingsBtn');
+    await page.locator('#sOverlay').scrollIntoViewIfNeeded();
+    await page.click('#sOverlay');
+    await sleep(3500);
+    const msg = await page.locator('#sOverlayMsg').innerText();
+    const st0 = await page.evaluate(() => PhoneOverlay.status());
+    const win = adb('shell dumpsys window windows').split('\n').filter((l) => /CloudPet (overlay|bubble)/.test(l)).map((l) => l.trim()).slice(0, 4);
+    note(st0.running && win.length ? 'notice' : 'warning', 'Android: pet on the phone screen', `${msg}\nstatus ${JSON.stringify(st0)}\nwindows:\n${win.join('\n')}\nsky hidden: ${await page.evaluate(() => document.body.classList.contains('overlay-on'))}`);
+    await page.click('#sClose');
+
+    const trace = [];
+    for (let i = 0; i < 8; i++) { const s = await page.evaluate(() => PhoneOverlay.status()); trace.push(`${s.mode} ${s.x},${s.y}`); await sleep(1000); }
+    note('notice', 'Android overlay: moves on its own', trace.join('\n'));
+
+    // pick it up and shake it, then let go
+    let s = await page.evaluate(() => PhoneOverlay.status());
+    const cx = s.x + 120, cy = s.y + 150;
+    adb(`shell input motionevent DOWN ${cx} ${cy}`);
+    for (let i = 0; i < 26; i++) adb(`shell input motionevent MOVE ${cx + (i % 2 ? 140 : -140)} ${cy - 500 - (i % 3) * 20}`);
+    const held = await page.evaluate(() => PhoneOverlay.status());
+    adb(`shell input motionevent UP ${cx} ${cy - 500}`);
+    await sleep(1500);
+    const after = await page.evaluate(() => PhoneOverlay.status());
+    note(held.mode === 'drag' && /dizzy|hurt|fall/.test(after.mode) ? 'notice' : 'warning', 'Android overlay: shaken', `while held: ${held.mode} ${held.x},${held.y}\nafter: ${after.mode} ${after.x},${after.y}`);
+
+    // "/" command goes to the pet on the screen
+    await sleep(5000);
+    await page.fill('.cu-text', '/');
+    await page.locator('.cu-cmd', { hasText: 'כואב' }).first().click();
+    await sleep(600);
+    const cmd = await page.evaluate(() => PhoneOverlay.status());
+    note(cmd.mode === 'hurt' ? 'notice' : 'warning', 'Android overlay: / command', `mode after /hurt: ${cmd.mode}`);
+
+    // stays on the screen when you leave the app
+    adb('shell input keyevent 3');
+    await sleep(3000);
+    const homeWin = adb('shell dumpsys window windows').split('\n').filter((l) => /CloudPet overlay/.test(l)).length;
+    const svc = /PetOverlayService/.test(adb('shell dumpsys activity services com.cloudpet.anani'));
+    execSync('adb exec-out screencap -p > overlay-home.png');
+    note(homeWin && svc ? 'notice' : 'warning', 'Android overlay: on the home screen', `overlay window: ${homeWin}, service running: ${svc}`);
+    adb('shell am start -n com.cloudpet.anani/.MainActivity');
+    await sleep(2500);
+
+    // and goes away when turned off
+    await page.click('#settingsBtn');
+    await page.locator('#sOverlay').scrollIntoViewIfNeeded();
+    await page.click('#sOverlay');
+    await sleep(1500);
+    const off = await page.evaluate(() => PhoneOverlay.status());
+    const offWin = adb('shell dumpsys window windows').split('\n').filter((l) => /CloudPet overlay/.test(l)).length;
+    note(!off.running && !offWin ? 'notice' : 'warning', 'Android overlay: turned off', `running: ${off.running}, windows: ${offWin}, sky back: ${!(await page.evaluate(() => document.body.classList.contains('overlay-on')))}`);
+    await page.click('#sClose');
+  } catch (e) { note('warning', 'Android overlay test failed', e.stack || String(e)); }
+
   const chats = await page.evaluate(() => PetStore.list().map((c) => `${c.title} (${c.count})`));
   note('notice', 'Android: chats', chats.join('\n'));
   note(errors.length ? 'warning' : 'notice', 'Android: console errors', errors.join('\n') || 'none');

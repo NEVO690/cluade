@@ -10,13 +10,10 @@
   <link rel="stylesheet" href="app.css">
 </head>
 <body>
-  <!-- the pet lives in the sky at the top -->
+  <!-- the pet lives in the sky at the top (or on the whole phone screen: overlay.js) -->
   <header id="sky">
     <canvas id="petCanvas"></canvas>
     <div id="petBubble" class="pet-bubble hidden"></div>
-    <button id="settingsBtn" class="sky-btn" aria-label="הגדרות" title="הגדרות">
-      <svg viewBox="0 0 24 24"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1L11 21h4l.4-2.7a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
-    </button>
   </header>
 
   <main id="chat"></main>
@@ -66,6 +63,15 @@
       <button id="sTest" class="secondary">בדוק חיבור</button>
       <div id="sTestMsg" class="hint"></div>
 
+      <h3>🐾 ענני על מסך הטלפון</h3>
+      <p class="hint">ענני יוצא מהאפליקציה ומסתובב לך על כל המסך, גם מעל אפליקציות אחרות: מטייל, מציץ מהצדדים,
+        נבהל כשמרימים אותו ומסתחרר כשמטלטלים אותו. הקשה כפולה עליו פותחת את הצ'אט.</p>
+      <label class="switch-row"><span>הצג את ענני על המסך</span><input type="checkbox" id="sOverlay" role="switch"></label>
+      <label>גודל
+        <select id="sOverlaySize"><option value="2">קטן</option><option value="2.5">רגיל</option><option value="3.2">גדול</option></select>
+      </label>
+      <div id="sOverlayMsg" class="hint"></div>
+
       <h3>🎤 הודעות קוליות</h3>
       <label>שפת הדיבור
         <select id="sLang"><option value="he">עברית</option><option value="en">English</option><option value="auto">זיהוי אוטומטי</option></select>
@@ -87,6 +93,7 @@
   <script src="shared/chatui.js"></script>
   <script src="store.js"></script>
   <script src="pet.js"></script>
+  <script src="overlay.js"></script>
   <script src="app.js"></script>
   <script type="module" src="stt.js"></script>
 </body>
