@@ -120,6 +120,6 @@ fetch('https://api.github.com/repos/nevo690/cluade/releases/latest')
   .then((j) => {
     const v = String(j.tag_name || '').replace(/^pet-v/, '').replace(/\.0$/, '');
     const el = document.getElementById('ver');
-    if (v && el) el.textContent = `גרסה ${v}`;
+    if (v && el) el.textContent = `גרסה ${v} · Windows ו-Android`;
   })
   .catch(() => {});

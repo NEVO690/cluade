@@ -19,15 +19,19 @@
 
   <header class="hero">
     <div class="hero-text">
-      <span class="badge">חינם · Windows 10/11</span>
+      <span class="badge">חינם · Windows ו-Android · גרסה 1.13</span>
       <h1>תכיר את <span class="glow">ענני</span><br>חיית המחמד שגרה לך על המסך</h1>
-      <p>ענן-רובוט קטן שמטייל על שורת המשימות, מציץ מאחורי חלונות חדשים ומנופף לשלום, נבהל כשמרימים אותו — ועונה על כל שאלה שתשאל אותו בקול.</p>
+      <p>ענן-רובוט קטן שמטייל על שורת המשימות, מציץ מאחורי חלונות חדשים ומנופף לשלום, נבהל כשמרימים אותו — ומדבר איתך בעברית: בכתב, בהודעות קוליות, ואפילו מסתכל על תמונות, סרטונים ומסמכים ששולחים לו. עכשיו גם בטלפון!</p>
       <div class="cta" id="download">
         <a class="dl-btn" id="dlBtn" href="https://github.com/nevo690/cluade/releases/latest/download/CloudPet-Setup.exe">
           <svg width="22" height="22" viewBox="0 0 24 24"><path fill="currentColor" d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg>
           הורד ל-Windows
         </a>
-        <span class="small">CloudPet-Setup.exe · <span id="ver">גרסה 1.12</span></span>
+        <a class="dl-btn android" id="apkBtn" href="https://github.com/nevo690/cluade/releases/latest/download/CloudPet.apk">
+          <svg width="22" height="22" viewBox="0 0 24 24"><path fill="currentColor" d="M17.6 9.5 19.4 6.4a.4.4 0 0 0-.7-.4l-1.8 3.1a11 11 0 0 0-9.8 0L5.3 6a.4.4 0 0 0-.7.4l1.8 3.1A10.4 10.4 0 0 0 1 18h22a10.4 10.4 0 0 0-5.4-8.5ZM7 15.3a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2Zm10 0a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2Z"/></svg>
+          הורד לאנדרואיד (APK)
+        </a>
+        <span class="small" id="ver">גרסה 1.13</span>
       </div>
     </div>
     <div class="stage" id="stage">
@@ -40,8 +44,12 @@
   <section class="features">
     <div class="f"><div class="ico">👀</div><h3>מציץ מחלונות</h3><p>פתחת חלון? ענני רץ אליו, מציץ מאחוריו עם הראש, מנופף "היי!" ויוצא החוצה — או קופץ לשבת עליו.</p></div>
     <div class="f"><div class="ico">😱</div><h3>חי באמת</h3><p>תרים אותו — הוא יפחד ויתנופף. תזרוק — הוא יסתחרר. תלטף עם העכבר — יופיעו לבבות. בלילה הוא נרדם.</p></div>
-    <div class="f"><div class="ico">🎤</div><h3>שואלים בקול</h3><p>לוחצים על ענני (או Ctrl+Shift+Space), שואלים בקול, והוא עונה בטקסט בבועה. עברית ואנגלית.</p></div>
-    <div class="f"><div class="ico">🧠</div><h3>AI חינמי ומקומי</h3><p>המוח הוא מודל Qwen פתוח שרץ על המחשב שלך דרך Ollama. בלי מנויים, והשיחות לא יוצאות מהמחשב.</p></div>
+    <div class="f"><div class="ico">🎤</div><h3>הודעות קוליות</h3><p>מקליטים הודעה קולית (או Ctrl+Shift+Space), רואים את התמלול, אפשר לשמוע אותה שוב — וענני עונה. זיהוי דיבור משופר לעברית.</p></div>
+    <div class="f"><div class="ico">📎</div><h3>תמונות, סרטונים ומסמכים</h3><p>מצרפים תמונה, סרטון, PDF או Word — ענני מסתכל, קורא ועונה עליהם. אפשר גם לגרור קבצים לצ'אט.</p></div>
+    <div class="f"><div class="ico">💬</div><h3>כמה שיחות</h3><p>פותחים שיחה חדשה לכל נושא וחוזרים לשיחות קודמות מהרשימה. כפתור העתקה לכל תשובה.</p></div>
+    <div class="f"><div class="ico">👍</div><h3>לומד ממך</h3><p>לייק או דיסלייק על כל תשובה — ענני זוכר מה אהבת ועונה יותר כמו שאתה אוהב.</p></div>
+    <div class="f"><div class="ico">📱</div><h3>גם בטלפון</h3><p>אפליקציית אנדרואיד עם ענני חי בראש המסך. משתמשת במוח שעל המחשב שלך (דרך ה-Wi-Fi) או בענן של Ollama.</p></div>
+    <div class="f"><div class="ico">🧠</div><h3>AI חינמי ומקומי</h3><p>המוח הוא Gemma 4 — מודל פתוח עם עברית מעולה שרץ על המחשב שלך דרך Ollama. בלי מנויים, והשיחות לא יוצאות מהמחשב.</p></div>
     <div class="f"><div class="ico">🔐</div><h3>חשבון משלך</h3><p>יוצרים חשבון בשנייה ומקבלים הגדרות אישיות: הצג חיה ON/OFF, שם, גודל ועוד.</p></div>
     <div class="f"><div class="ico">💾</div><h3>זוכר אותך</h3><p>ענני זוכר דברים שסיפרת לו (מה אתה אוהב, איך קוראים לך) ומשתמש בהם בשיחות הבאות.</p></div>
   </section>
@@ -54,15 +62,22 @@
         <div class="cmd"><code id="ollamaCmd" dir="ltr">irm https://ollama.com/install.ps1 | iex</code><button type="button" id="copyCmd">העתק</button></div>
         <span class="small">או: לוחצים "התקן את Ollama" בהגדרות של CloudPet, או מורידים את <a href="https://ollama.com/download/windows">ההתקנה הרגילה</a>.</span>
       </li>
-      <li><b>יוצרים חשבון</b>, לוחצים "הורד את המודל" בהגדרות — וזהו! ענני כבר על המסך.</li>
+      <li><b>יוצרים חשבון</b> — המודל יורד לבד, וזהו! ענני כבר על המסך.</li>
+    </ol>
+    <h2>ענני בטלפון (Android)</h2>
+    <ol>
+      <li><b>מורידים בטלפון</b> את <a href="https://github.com/nevo690/cluade/releases/latest/download/CloudPet.apk">CloudPet.apk</a>, פותחים אותו ומאשרים "התקנה ממקור לא ידוע".</li>
+      <li><b>במחשב:</b> הגדרות CloudPet ← "חיבור לטלפון" ← "אפשר חיבור מהטלפון". תופיע הכתובת של המחשב.</li>
+      <li><b>בטלפון:</b> גלגל השיניים ⚙️ ← "המחשב שלי" ← מדביקים את הכתובת. (בלי מחשב? בוחרים "ענן Ollama" ומדביקים מפתח API משלכם מ-<a href="https://ollama.com/settings/keys">ollama.com/settings/keys</a>.)</li>
     </ol>
   </section>
 
   <section class="faq">
     <h2>שאלות נפוצות</h2>
-    <details><summary>זה באמת חינם?</summary><p>כן. האפליקציה חינמית והמודל (Qwen) פתוח וחינמי. הכל רץ על המחשב שלך.</p></details>
-    <details><summary>איזה מחשב צריך?</summary><p>Windows 10 או 11 ו-8GB זיכרון. במחשב חלש אפשר לבחור בהגדרות את המודל הקטן (Qwen3 1.7B).</p></details>
+    <details><summary>זה באמת חינם?</summary><p>כן. האפליקציות חינמיות והמודל (Gemma 4) פתוח וחינמי. הכל רץ על המחשב שלך. רק הענן של Ollama (אופציונלי, לטלפון) דורש חשבון Ollama.</p></details>
+    <details><summary>איזה מחשב צריך?</summary><p>Windows 10 או 11 ו-8GB זיכרון. המודל Gemma 4 E2B קטן ועובד טוב גם בלי כרטיס מסך.</p></details>
     <details><summary>Windows מציג אזהרה בהתקנה?</summary><p>זה קורה בתוכנות חדשות שעוד לא חתומות. לוחצים "מידע נוסף" ← "הפעל בכל זאת".</p></details>
+    <details><summary>Android מזהיר בהתקנת ה-APK?</summary><p>האפליקציה לא מהחנות, אז צריך לאשר פעם אחת "התקנה ממקור לא ידוע" לדפדפן או למנהל הקבצים.</p></details>
     <details><summary>איך מסתירים את החיה?</summary><p>בהגדרות מכבים את "הצג חיית מחמד", או קליק ימני על האייקון ליד השעון. במשחקים במסך מלא הוא מתחבא לבד.</p></details>
   </section>
 
