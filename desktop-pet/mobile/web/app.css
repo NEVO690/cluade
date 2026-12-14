@@ -85,3 +85,12 @@ button.danger { background: transparent; color: #ff8aa8; border: 1px solid #6a2a
 
 /* when the pet lives on the phone screen, the chat gets the whole app */
 body.overlay-on #sky { display: none; }
+
+/* new version banner */
+.update-bar {
+  display: flex; align-items: center; gap: 10px; flex: none; padding: 8px 12px;
+  background: linear-gradient(90deg, #2fbf71, #29a3c9); color: #fff; font-size: 14px; font-weight: 600;
+}
+.update-bar span { flex: 1; }
+.update-bar a { background: #fff; color: #145a3a; border-radius: 14px; padding: 5px 14px; text-decoration: none; font-weight: 700; }
+.update-bar button { background: transparent; border: 0; color: #fff; font-size: 16px; padding: 4px; }

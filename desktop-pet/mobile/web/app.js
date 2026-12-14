@@ -4,7 +4,7 @@
  * the user's own API key (the key stays on the phone).
  */
 (function () {
-  const VERSION = '1.15';
+  const VERSION = '1.16';
   const $ = (id) => document.getElementById(id);
   const Store = window.PetStore;
   CloudAttach.vendorBase = new URL('vendor/', location.href).href;
@@ -118,6 +118,7 @@
     const st = Store.stats();
     $('sLearned').textContent = `${st.liked} תשובות שאהבת (ענני לומד מהן) · ${st.disliked} שלא אהבת · ${st.chats} שיחות`;
     $('sVersion').textContent = `ענני לאנדרואיד · גרסה ${VERSION}`;
+    $('sUpdateMsg').textContent = '';
     $('sTestMsg').textContent = '';
     $('sOverlay').checked = !!s.overlay;
     $('sOverlaySize').value = s.overlaySize || '2.5';
@@ -189,6 +190,42 @@
     const st = await Overlay.status();
     if (!st.running && st.granted) startOverlay(false);
   });
+
+  // ------------------------------------------------------------------ updates
+  const RELEASES = 'https://api.github.com/repos/nevo690/cluade/releases/latest';
+  const APK_URL = 'https://github.com/nevo690/cluade/releases/latest/download/CloudPet.apk';
+  const newer = (a, b) => { // is version a newer than b? ("1.16" vs "1.15.0")
+    const pa = a.split('.').map(Number), pb = b.split('.').map(Number);
+    for (let i = 0; i < 3; i++) { if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0); }
+    return false;
+  };
+  async function checkUpdate() {
+    const r = await nativeFetch(RELEASES, { headers: { Accept: 'application/vnd.github+json' } });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const rel = await r.json();
+    const latest = String(rel.tag_name || '').replace(/^pet-v/, '').replace(/\.0$/, '');
+    const apk = (rel.assets || []).find((a) => /\.apk$/i.test(a.name));
+    return { latest, url: (apk && apk.browser_download_url) || APK_URL, isNew: !!latest && newer(latest, VERSION) };
+  }
+  function showUpdate(u) {
+    $('updateText').textContent = `🎉 יש גרסה חדשה של ענני: ${u.latest}`;
+    $('updateLink').href = u.url;
+    $('updateBar').classList.remove('hidden');
+  }
+  $('updateClose').onclick = () => { $('updateBar').classList.add('hidden'); Store.setSettings({ skipUpdate: $('updateText').textContent }); };
+  $('sUpdate').onclick = async () => {
+    const msg = $('sUpdateMsg');
+    msg.textContent = 'בודק...';
+    try {
+      const u = await checkUpdate();
+      if (u.isNew) { msg.innerHTML = ''; const a = document.createElement('a'); a.href = u.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = `⬇️ הורד את גרסה ${u.latest}`; msg.appendChild(a); showUpdate(u); }
+      else msg.textContent = `✅ יש לך את הגרסה האחרונה (${VERSION})`;
+    } catch (e) { msg.textContent = 'לא הצלחתי לבדוק עכשיו. בדוק את האינטרנט.'; }
+  };
+  // quietly on start: a banner if there is a newer version
+  setTimeout(() => checkUpdate().then((u) => {
+    if (u.isNew && Store.settings.skipUpdate !== `🎉 יש גרסה חדשה של ענני: ${u.latest}`) showUpdate(u);
+  }).catch(() => {}), 4000);
 
   $('sExport').onclick = async () => {
     const text = Store.exportFeedback();

@@ -16,6 +16,13 @@
     <div id="petBubble" class="pet-bubble hidden"></div>
   </header>
 
+  <!-- a new version of the app is out -->
+  <div id="updateBar" class="update-bar hidden" role="status">
+    <span id="updateText"></span>
+    <a id="updateLink" target="_blank" rel="noopener">הורד</a>
+    <button id="updateClose" aria-label="סגור">✕</button>
+  </div>
+
   <main id="chat"></main>
 
   <!-- first run -->
@@ -83,6 +90,8 @@
       <button id="sClear" class="danger">מחק את כל השיחות והזיכרון</button>
 
       <p class="hint center" id="sVersion"></p>
+      <button id="sUpdate" class="secondary">בדוק אם יש גרסה חדשה</button>
+      <div id="sUpdateMsg" class="hint center"></div>
     </div>
   </section>
 

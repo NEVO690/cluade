@@ -60,6 +60,24 @@ jobs:
         run: |
           npm ci
           npm run android:prepare
+      # Every APK must be signed with the same key, or phones refuse to update the app.
+      # The key comes from the ANDROID_KEYSTORE_B64 secret (base64 of a PKCS12 keystore,
+      # alias androiddebugkey, password android), or from desktop-pet/mobile/signing/.
+      - name: Signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          mkdir -p ~/.android
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+            echo "::notice title=Android signing::fixed key from secret"
+          elif [ -f desktop-pet/mobile/signing/cloudpet.keystore ]; then
+            cp desktop-pet/mobile/signing/cloudpet.keystore ~/.android/debug.keystore
+            echo "::notice title=Android signing::fixed key from the repository"
+          else
+            echo "::error title=Android signing::no fixed signing key: phones could not update the app"
+            exit 1
+          fi
       - name: Build APK
         working-directory: desktop-pet/mobile/android
         run: |
