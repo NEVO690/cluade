@@ -30,32 +30,36 @@ npm start
 
 (מעקב החלונות עובד רק ב-Windows. במערכות אחרות החיה חיה רק על "הרצפה".)
 
-## המוח: Ollama + Qwen (חינמי)
+## המוח: Ollama + Gemma 4 (חינמי)
 
 1. מתקינים את [Ollama](https://ollama.com/download/windows).
-2. באפליקציה: הגדרות ← "מוח" ← **הורד את המודל** (ברירת מחדל `qwen3:4b`, בערך 2.5GB).
+2. באפליקציה המודל `gemma4:e2b` יורד לבד (אפשר גם: הגדרות ← "מוח" ← **הורד את המודל**).
 
-כדי לתת לחיה אישיות קבועה גם בלי אימון:
-```bash
-ollama create cloudpet -f training/Modelfile.quick
-```
-ואז בוחרים בהגדרות את המודל `cloudpet`.
+המוח (`src/renderer/shared/brain.js`) משותף למחשב ולטלפון:
+- לכל שאלה הוא בוחר את הדוגמאות הכי דומות מתוך בנק דוגמאות בעברית (`examples-he.js`).
+- תשובות שקיבלו 👍 הופכות לדוגמאות, ותשובות שקיבלו 👎 לא נשלחות שוב למודל.
+- תמונות, וגם כמה תמונות מתוך סרטונים, נשלחות למודל הראייה. טקסט מקבצי PDF, Word וטקסט נקרא ונשלח יחד עם השאלה.
 
-## אימון המודל שיהיה ממש טוב
+## אימון
 
 ```bash
 cd training
+node build_dataset.js cloudpet-feedback.jsonl   # הדוגמאות + הדירוגים שייצאת מההגדרות
+ollama create cloudpet -f Modelfile.quick       # בלי GPU: Gemma 4 עם האישיות והדוגמאות
+# אימון אמיתי (LoRA) צריך כרטיס NVIDIA או Google Colab חינמי:
 pip install -r requirements.txt
-# 1) מגדילים את ה-dataset עם מודל "מורה" גדול (בודקים את התוצאה ידנית!)
-python expand_dataset.py --teacher qwen3:14b --count 300
-# 2) מאמנים LoRA (צריך כרטיס NVIDIA, או Google Colab חינמי עם T4)
-python finetune.py --base Qwen/Qwen3-1.7B --epochs 3
-# 3) ממירים ל-GGUF עם llama.cpp ומכווצים
-python llama.cpp/convert_hf_to_gguf.py cloudpet-merged --outfile cloudpet-f16.gguf
-llama.cpp/build/bin/llama-quantize cloudpet-f16.gguf cloudpet-q4_k_m.gguf Q4_K_M
-# 4) יוצרים מודל Ollama ובוחרים "cloudpet" בהגדרות
-ollama create cloudpet -f Modelfile
+python finetune.py --base google/gemma-4-E2B-it --epochs 3
 ```
+`dpo.jsonl` מכיל זוגות של תשובה טובה מול תשובה לא טובה, מתוך הלייקים והדיסלייקים, לאימון העדפות.
+
+## ענני לאנדרואיד (`mobile/`)
+
+אפליקציית Capacitor: ענני חי בראש המסך, והצ'אט מתחתיו. הצ'אט הוא אותו מסך כמו במחשב.
+המוח הוא אחד משניים:
+- Ollama שרץ על המחשב, דרך ה-Wi-Fi. במחשב: הגדרות ← "חיבור לטלפון".
+- הענן של Ollama, עם מפתח API של המשתמש עצמו.
+
+ה-APK נבנה ב-GitHub Actions ונבדק באמולטור.
 
 ## חשבון
 
@@ -65,9 +69,12 @@ ollama create cloudpet -f Modelfile
 
 ## בניית ה-EXE ופרסום
 
-כל push לתיקייה `desktop-pet/` בענף `claude/vibrant-einstein-vmqxjg` בונה את ההתקנה ב-GitHub Actions
-(על מחשב Windows) ומעדכן את ה-Release `pet-v<version>` עם `CloudPet-Setup.exe`.
-כדי לצאת בגרסה חדשה מעלים את `version` ב-`package.json`.
+כל push לתיקייה `desktop-pet/` בענף `claude/vibrant-einstein-vmqxjg` עושה שלושה דברים ב-GitHub Actions:
+- בונה את ההתקנה ל-Windows ואת ה-APK.
+- מריץ בדיקות על Windows אמיתי ועל אמולטור Android.
+- אם בהודעת ה-commit כתוב `[release]`, מפרסם Release בשם `pet-v<version>` עם `CloudPet-Setup.exe` ו-`CloudPet.apk`.
+
+כדי לצאת בגרסה חדשה מעלים את `version` ב-`package.json` וב-`mobile/package.json`.
 
 ## האתר
 
