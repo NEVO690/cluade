@@ -2,7 +2,7 @@
  * Drives the installed Android app through its WebView (Chrome DevTools protocol over adb).
  * Results are printed as GitHub annotations.   node tools/e2e-android.js
  */
-const { chromium } = require(process.env.PW_CORE || 'playwright-core');
+const { _android } = require(process.env.PW_CORE || 'playwright-core');
 const { execSync } = require('child_process');
 const enc = (s) => String(s).replace(/%/g, '%25').replace(/\r/g, '').replace(/\n/g, '%0A');
 const note = (level, title, msg) => console.log(`::${level} title=${title}::${enc(msg)}`);
@@ -10,12 +10,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const adb = (c) => execSync(`adb ${c}`, { encoding: 'utf8' }).trim();
 
 (async () => {
-  adb('shell am start -n com.cloudpet.anani/.MainActivity');
-  await sleep(8000);
-  const pid = adb('shell pidof com.cloudpet.anani');
-  adb(`forward tcp:9222 localabstract:webview_devtools_remote_${pid}`);
-  const browser = await chromium.connectOverCDP('http://127.0.0.1:9222');
-  const page = browser.contexts()[0].pages()[0];
+  const [device] = await _android.devices();
+  await device.shell('am start -n com.cloudpet.anani/.MainActivity');
+  const webview = await device.webView({ pkg: 'com.cloudpet.anani' }, { timeout: 60000 });
+  const page = await webview.page();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -53,7 +51,6 @@ const adb = (c) => execSync(`adb ${c}`, { encoding: 'utf8' }).trim();
   const att = await page.evaluate(async () => {
     const out = {};
     try {
-      const pdf = await fetch('data:application/pdf;base64,' + window.__testPdf).then((r) => r.blob()).catch(() => null);
       out.pdfModule = typeof (await import(CloudAttach.vendorBase + 'pdf.min.mjs')).getDocument;
     } catch (e) { out.pdfModule = 'ERR ' + e.message; }
     try {
@@ -70,5 +67,6 @@ const adb = (c) => execSync(`adb ${c}`, { encoding: 'utf8' }).trim();
   const chats = await page.evaluate(() => PetStore.list().map((c) => `${c.title} (${c.count})`));
   note('notice', 'Android: chats', chats.join('\n'));
   note(errors.length ? 'warning' : 'notice', 'Android: console errors', errors.join('\n') || 'none');
-  await browser.close();
+  await device.screenshot({ path: 'android-screen.png' }).catch(() => {});
+  await device.close();
 })().catch((e) => { note('warning', 'Android E2E failed', e.stack || String(e)); });
