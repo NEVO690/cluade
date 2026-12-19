@@ -73,8 +73,26 @@ function WorldBuilder.BuildLobby()
 	local blue = Color3.fromRGB(64, 156, 255)
 	local red = Color3.fromRGB(255, 71, 87)
 
+	-- The place file already contains a floor and a spawn pad (so there is always
+	-- somewhere to stand); blend them into the plaza
+	local floor = workspace:FindFirstChild("LobbyFloor")
+	if floor then
+		floor.Color = dark
+		floor.Material = Enum.Material.Slate
+	end
+	local pad = workspace:FindFirstChild("LobbySpawn")
+	if pad then
+		pad.Transparency = 1
+		pad.CanCollide = false
+		for _, child in ipairs(pad:GetChildren()) do
+			if child:IsA("Decal") then
+				child:Destroy()
+			end
+		end
+	end
+
 	-- Floor: round plaza with a glowing ring, half hero-blue / half villain-red trim
-	part(lobby, Vector3.new(4, 150, 150), o * CFrame.Angles(0, 0, math.rad(90)), dark, Enum.Material.Slate, { Shape = Enum.PartType.Cylinder })
+	part(lobby, Vector3.new(4.1, 150, 150), o * CFrame.Angles(0, 0, math.rad(90)), dark, Enum.Material.Slate, { Shape = Enum.PartType.Cylinder })
 	part(lobby, Vector3.new(4.2, 60, 60), o * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(40, 44, 62), Enum.Material.Marble, { Shape = Enum.PartType.Cylinder })
 	part(lobby, Vector3.new(4.4, 20, 20), o * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(255, 211, 42), Enum.Material.Neon, { Shape = Enum.PartType.Cylinder })
 

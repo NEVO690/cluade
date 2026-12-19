@@ -21,8 +21,11 @@ Access to API Services* (without it the game still runs, data just isn't saved).
 
 - A red box at the bottom of the screen shows the first script error (client or
   server). The same text is in *View → Output*. Send that line and it can be fixed.
-- If a costume cannot be applied the game falls back to the plain avatar instead
-  of leaving you without a character, and a broken round restarts the lobby.
+- Characters spawn the standard Roblox way on a spawn pad that is part of the
+  place file, so there is always a character and a floor even if a script
+  fails; the costume is applied on top. A broken round restarts the lobby.
+- "Loading CAPEFALL..." stays on screen until the client has started; if the
+  server script never starts the box says so after about 20 seconds.
 
 ## What is in the game
 

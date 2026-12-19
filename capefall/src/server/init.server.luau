@@ -2,10 +2,24 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-Players.CharacterAutoLoads = false
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared.Remotes)
+
+-- Show server script errors on every player's screen (also to players who join
+-- later) so problems are easy to report. Connected first, before anything else.
+local firstError
+game:GetService("ScriptContext").Error:Connect(function(message, _, source)
+	local text = "SERVER ERROR: " .. tostring(message) .. "  (" .. (source and source.Name or "?") .. ")"
+	firstError = firstError or text
+	Remotes.Notify:FireAllClients(text)
+end)
+Players.PlayerAdded:Connect(function(player)
+	task.wait(5)
+	if firstError and player.Parent then
+		Remotes.Notify:FireClient(player, firstError)
+	end
+end)
 local Characters = require(Shared.Characters)
 local Crates = require(Shared.Crates)
 local Rarities = require(Shared.Rarities)
@@ -15,9 +29,17 @@ local Combat = require(script.CombatService)
 local WorldBuilder = require(script.WorldBuilder)
 local RoundService = require(script.RoundService)
 
+local CharacterService = require(script.CharacterService)
+local Config = require(Shared.Config)
+
 local rng = Random.new()
 
-WorldBuilder.BuildLobby()
+Players.RespawnTime = Config.RespawnTime
+
+local okLobby, lobbyError = pcall(WorldBuilder.BuildLobby)
+if not okLobby then
+	warn("[Capefall] Lobby failed to build:", lobbyError)
+end
 Combat.SetWorld(WorldBuilder.Folder)
 
 -- ------------------------------------------------------------------ crates
@@ -63,11 +85,8 @@ Remotes.Equip.OnServerInvoke = function(player, charId)
 	-- Show the new hero right away while standing in the lobby
 	local def = Characters.Get(charId)
 	if ok and def.Category == "Hero" and player.Character and player.Character:GetAttribute("Team") == "Lobby" then
-		local pivot = player.Character:GetPivot()
-		task.spawn(function()
-			local CharacterService = require(script.CharacterService)
-			CharacterService.SpawnPlayer(player, charId, pivot, "Lobby")
-		end)
+		RoundService.KeepPosition[player] = player.Character:GetPivot()
+		task.spawn(CharacterService.Respawn, player)
 	end
 	return ok
 end
@@ -79,14 +98,13 @@ end
 -- ----------------------------------------------------------------- players
 
 local function onPlayer(player)
-	DataService.Load(player)
-	RoundService.SpawnInLobby(player)
+	local ok, err = pcall(DataService.Load, player)
+	if not ok then
+		warn("[Capefall] Profile failed to load:", err)
+	end
+	-- The character has already spawned on the lobby pad; dress it as the hero
+	CharacterService.Track(player)
 end
-
--- Show server script errors on every player's screen so problems are easy to report
-game:GetService("ScriptContext").Error:Connect(function(message, _, source)
-	Remotes.Notify:FireAllClients("SERVER ERROR: " .. tostring(message) .. "  (" .. (source and source.Name or "?") .. ")")
-end)
 
 Players.PlayerAdded:Connect(onPlayer)
 for _, player in ipairs(Players:GetPlayers()) do

@@ -28,16 +28,50 @@
         "Client": {
           "$path": "src/client"
         }
-      }
-    },
-    "Players": {
+      },
       "$properties": {
-        "CharacterAutoLoads": false
+        "LoadCharacterAppearance": false
       }
     },
     "Workspace": {
       "$properties": {
         "FallenPartsDestroyHeight": -500
+      },
+      "LobbyFloor": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            160,
+            4,
+            160
+          ],
+          "Position": [
+            0,
+            400,
+            0
+          ],
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth"
+        }
+      },
+      "LobbySpawn": {
+        "$className": "SpawnLocation",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            12,
+            1,
+            12
+          ],
+          "Position": [
+            0,
+            402.5,
+            0
+          ],
+          "Neutral": true,
+          "Duration": 0
+        }
       }
     },
     "Lighting": {

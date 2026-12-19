@@ -1,6 +1,9 @@
 -- Spawns fighters (players and bots) and dresses the rig as the chosen character.
 --
--- Default look: a blank R15 rig recoloured and fitted with costume parts.
+-- Players spawn the normal Roblox way (automatic spawning on a SpawnLocation),
+-- so there is always a character even if a costume fails. Each new character
+-- is then turned into the equipped hero: a blocky avatar recoloured and fitted
+-- with hair, a face and costume parts.
 -- To use your own Blender model instead, import the FBX into Studio and put the
 -- rigged Model (needs a Humanoid + HumanoidRootPart) in
 -- ServerStorage.CharacterModels, named after the character id (e.g. "VoltKid").
@@ -14,8 +17,10 @@ local Rarities = require(Shared.Rarities)
 
 local CharacterService = {}
 
--- Set by the round system: function(model, player?)
-CharacterService.OnDeath = nil
+-- Set by the round system:
+CharacterService.OnDeath = nil -- function(model, player?)
+CharacterService.Resolve = nil -- function(player) -> charId, team, cframe
+CharacterService.OnSpawned = nil -- function(model, player, team)
 
 -- Characters are classic blocky Roblox avatars; builds only nudge the scale.
 local BUILD_SCALE = {
@@ -39,10 +44,24 @@ local function describe(def)
 	return d
 end
 
+-- R6 avatars have fewer limbs; map the R15 names onto them.
+local R6_LIMB = {
+	UpperTorso = "Torso", LowerTorso = "Torso",
+	RightUpperArm = "Right Arm", RightLowerArm = "Right Arm", RightHand = "Right Arm",
+	LeftUpperArm = "Left Arm", LeftLowerArm = "Left Arm", LeftHand = "Left Arm",
+	RightUpperLeg = "Right Leg", RightLowerLeg = "Right Leg", RightFoot = "Right Leg",
+	LeftUpperLeg = "Left Leg", LeftLowerLeg = "Left Leg", LeftFoot = "Left Leg",
+}
+
 local function piece(model, limbName, size, offset, color, opts)
 	local limb = model:FindFirstChild(limbName)
 	if not limb then
-		return nil
+		if model:FindFirstChild("Torso") and R6_LIMB[limbName] and limbName ~= "LowerTorso" and not string.find(limbName, "Lower") then
+			limb = model:FindFirstChild(R6_LIMB[limbName])
+		end
+		if not limb then
+			return nil
+		end
 	end
 	opts = opts or {}
 	local p = Instance.new("Part")
@@ -292,56 +311,134 @@ local function customModel(def)
 	return nil
 end
 
-local function loadWithDescription(player, description)
-	-- Newer engine versions rename the yielding call with an Async suffix.
-	local ok, err = pcall(function()
-		player:LoadCharacterWithHumanoidDescriptionAsync(description)
-	end)
-	if not ok then
-		ok, err = pcall(function()
-			player:LoadCharacterWithHumanoidDescription(description)
-		end)
+local AVATAR_CLUTTER = { "Accessory", "Shirt", "Pants", "ShirtGraphic", "CharacterMesh" }
+
+local function isClutter(inst)
+	for _, class in ipairs(AVATAR_CLUTTER) do
+		if inst:IsA(class) then
+			return true
+		end
 	end
-	if not ok then
-		warn("[Capefall] Could not spawn with a costume, using the plain avatar:", err)
-		ok, err = pcall(function()
-			player:LoadCharacter()
-		end)
-	end
-	return ok, err
+	return false
 end
 
--- Spawns `player` as character `charId`. Yields. Returns the character model.
-function CharacterService.SpawnPlayer(player, charId, cframe, team)
+local function limbColor(def, name)
+	if name == "Head" then
+		return def.Skin
+	elseif string.find(name, "Leg") or string.find(name, "Foot") then
+		return def.Secondary
+	end
+	return def.Primary
+end
+
+-- Turns whatever avatar spawned into a plain blocky body in the hero's colours.
+local function reskin(model, def)
+	for _, child in ipairs(model:GetChildren()) do
+		if isClutter(child) then
+			child:Destroy()
+		elseif child:IsA("BasePart") and child.Name ~= "HumanoidRootPart" then
+			child.Color = limbColor(def, child.Name)
+			child.Material = Enum.Material.SmoothPlastic
+		end
+	end
+	local colors = model:FindFirstChildOfClass("BodyColors")
+	if colors then
+		colors.HeadColor3 = def.Skin
+		colors.TorsoColor3 = def.Primary
+		colors.LeftArmColor3 = def.Primary
+		colors.RightArmColor3 = def.Primary
+		colors.LeftLegColor3 = def.Secondary
+		colors.RightLegColor3 = def.Secondary
+	end
+	local hum = model:FindFirstChildOfClass("Humanoid")
+	local s = BUILD_SCALE[def.Build] or BUILD_SCALE.Normal
+	for name, value in pairs({ BodyWidthScale = s.Width, BodyDepthScale = s.Depth, BodyHeightScale = s.Height }) do
+		local scale = hum and hum:FindFirstChild(name)
+		if scale and scale:IsA("NumberValue") then
+			scale.Value = value
+		end
+	end
+end
+
+local function setup(player, model)
+	local hum = model:WaitForChild("Humanoid", 10)
+	local root = model:WaitForChild("HumanoidRootPart", 10)
+	if not hum or not root then
+		return
+	end
+	if not model:IsDescendantOf(workspace) then
+		model.AncestryChanged:Wait()
+	end
+	if model:GetAttribute("CharId") or player.Character ~= model then
+		return
+	end
+
+	local charId, team, cframe
+	if CharacterService.Resolve then
+		charId, team, cframe = CharacterService.Resolve(player)
+	end
 	local def = Characters.Get(charId) or Characters.List[1]
-	local custom = customModel(def)
-	if custom then
-		local old = player.Character
-		custom.Name = player.Name
-		player.Character = custom
-		custom.Parent = workspace
-		if old then
-			old:Destroy()
+	team = team or "Lobby"
+
+	-- Optional custom Blender model replaces the avatar entirely
+	if not model:GetAttribute("CustomModel") then
+		local custom = customModel(def)
+		if custom then
+			custom.Name = player.Name
+			player.Character = custom
+			custom.Parent = workspace
+			model:Destroy()
+			return -- CharacterAdded fires again for the custom model
 		end
-	else
-		local ok, err = loadWithDescription(player, describe(def))
+		local ok, err = pcall(reskin, model, def)
 		if not ok then
-			warn("[Capefall] Spawn failed:", err)
-			return nil
+			warn("[Capefall] Skin error:", err)
 		end
-	end
-	local model = player.Character
-	if not model or not player.Parent then
-		return nil
-	end
-	local ok, err = pcall(finish, model, def, cframe, team, player.DisplayName, player)
-	if not ok then
-		warn("[Capefall] Costume error:", err)
-		pcall(function()
-			model:PivotTo(cframe)
+		-- The player's own avatar items can arrive a moment later: keep them off
+		local conn = model.ChildAdded:Connect(function(child)
+			if isClutter(child) then
+				task.defer(function()
+					child:Destroy()
+				end)
+			end
+		end)
+		task.delay(8, function()
+			conn:Disconnect()
 		end)
 	end
-	return model
+
+	local ok, err = pcall(finish, model, def, cframe or model:GetPivot(), team, player.DisplayName, player)
+	if not ok then
+		warn("[Capefall] Costume error:", err)
+		model:SetAttribute("CharId", def.Id)
+		model:SetAttribute("Team", team)
+	end
+	if CharacterService.OnSpawned then
+		CharacterService.OnSpawned(model, player, team)
+	end
+end
+
+-- Starts turning every character this player spawns into their equipped hero.
+function CharacterService.Track(player)
+	player.CharacterAdded:Connect(function(model)
+		setup(player, model)
+	end)
+	if player.Character then
+		task.spawn(setup, player, player.Character)
+	end
+end
+
+-- Respawns the player; the new character is dressed by Track. Yields.
+function CharacterService.Respawn(player)
+	if not player.Parent then
+		return
+	end
+	local ok, err = pcall(function()
+		player:LoadCharacter()
+	end)
+	if not ok then
+		warn("[Capefall] Respawn failed:", err)
+	end
 end
 
 -- Spawns an AI fighter. Yields. Returns the model.

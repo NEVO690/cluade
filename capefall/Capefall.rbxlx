@@ -12,31 +12,25 @@
       <token name="Technology">3</token>
     </Properties>
   </Item>
-  <Item class="Players" referent="2">
-    <Properties>
-      <string name="Name">Players</string>
-      <bool name="CharacterAutoLoads">false</bool>
-    </Properties>
-  </Item>
-  <Item class="ReplicatedStorage" referent="3">
+  <Item class="ReplicatedStorage" referent="2">
     <Properties>
       <string name="Name">ReplicatedStorage</string>
     </Properties>
-    <Item class="Folder" referent="4">
+    <Item class="Folder" referent="3">
       <Properties>
         <string name="Name">Assets</string>
       </Properties>
-      <Item class="Folder" referent="5">
+      <Item class="Folder" referent="4">
         <Properties>
           <string name="Name">VFX</string>
         </Properties>
       </Item>
     </Item>
-    <Item class="Folder" referent="6">
+    <Item class="Folder" referent="5">
       <Properties>
         <string name="Name">Shared</string>
       </Properties>
-      <Item class="ModuleScript" referent="7">
+      <Item class="ModuleScript" referent="6">
         <Properties>
           <string name="Name">CharacterLooks</string>
           <string name="Source">return {{
@@ -336,7 +330,7 @@
 }}</string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="8">
+      <Item class="ModuleScript" referent="7">
         <Properties>
           <string name="Name">Characters</string>
           <string name="Source"><![CDATA[-- Character roster: looks come from CharacterLooks.json (shared with the
@@ -593,7 +587,7 @@ return Characters
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="9">
+      <Item class="ModuleScript" referent="8">
         <Properties>
           <string name="Name">Config</string>
           <string name="Source"><![CDATA[-- Global tuning values for Capefall.
@@ -647,7 +641,7 @@ return {
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="10">
+      <Item class="ModuleScript" referent="9">
         <Properties>
           <string name="Name">Crates</string>
           <string name="Source"><![CDATA[-- Crates sold in the lobby. Weights are relative chances per rarity.
@@ -718,7 +712,7 @@ return Crates
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="11">
+      <Item class="ModuleScript" referent="10">
         <Properties>
           <string name="Name">Maps</string>
           <string name="Source"><![CDATA[-- The five battle maps. Three are offered for voting each intermission.
@@ -784,7 +778,7 @@ return Maps
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="12">
+      <Item class="ModuleScript" referent="11">
         <Properties>
           <string name="Name">Rarities</string>
           <string name="Source"><![CDATA[-- Rarity ladder, lowest to highest.
@@ -822,7 +816,7 @@ return Rarities
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="13">
+      <Item class="ModuleScript" referent="12">
         <Properties>
           <string name="Name">Remotes</string>
           <string name="Source"><![CDATA[-- Creates (server) or waits for (client) all RemoteEvents / RemoteFunctions.
@@ -865,12 +859,18 @@ if RunService:IsServer() then
 	end
 	folder.Parent = ReplicatedStorage
 else
-	local folder = ReplicatedStorage:WaitForChild("Remotes")
-	for _, name in ipairs(EVENTS) do
-		Remotes[name] = folder:WaitForChild(name)
+	local folder = ReplicatedStorage:WaitForChild("Remotes", 20)
+	if not folder then
+		error("The Capefall server script did not start (no Remotes folder). Check the Output window for a red server error.")
 	end
-	for _, name in ipairs(FUNCTIONS) do
-		Remotes[name] = folder:WaitForChild(name)
+	for _, list in ipairs({ EVENTS, FUNCTIONS }) do
+		for _, name in ipairs(list) do
+			local remote = folder:WaitForChild(name, 10)
+			if not remote then
+				error("Missing remote: " .. name)
+			end
+			Remotes[name] = remote
+		end
 	end
 end
 
@@ -880,11 +880,11 @@ return Remotes
       </Item>
     </Item>
   </Item>
-  <Item class="ServerScriptService" referent="14">
+  <Item class="ServerScriptService" referent="13">
     <Properties>
       <string name="Name">ServerScriptService</string>
     </Properties>
-    <Item class="Script" referent="15">
+    <Item class="Script" referent="14">
       <Properties>
         <string name="Name">Server</string>
         <token name="RunContext">0</token>
@@ -892,10 +892,24 @@ return Remotes
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-Players.CharacterAutoLoads = false
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared.Remotes)
+
+-- Show server script errors on every player's screen (also to players who join
+-- later) so problems are easy to report. Connected first, before anything else.
+local firstError
+game:GetService("ScriptContext").Error:Connect(function(message, _, source)
+	local text = "SERVER ERROR: " .. tostring(message) .. "  (" .. (source and source.Name or "?") .. ")"
+	firstError = firstError or text
+	Remotes.Notify:FireAllClients(text)
+end)
+Players.PlayerAdded:Connect(function(player)
+	task.wait(5)
+	if firstError and player.Parent then
+		Remotes.Notify:FireClient(player, firstError)
+	end
+end)
 local Characters = require(Shared.Characters)
 local Crates = require(Shared.Crates)
 local Rarities = require(Shared.Rarities)
@@ -905,9 +919,17 @@ local Combat = require(script.CombatService)
 local WorldBuilder = require(script.WorldBuilder)
 local RoundService = require(script.RoundService)
 
+local CharacterService = require(script.CharacterService)
+local Config = require(Shared.Config)
+
 local rng = Random.new()
 
-WorldBuilder.BuildLobby()
+Players.RespawnTime = Config.RespawnTime
+
+local okLobby, lobbyError = pcall(WorldBuilder.BuildLobby)
+if not okLobby then
+	warn("[Capefall] Lobby failed to build:", lobbyError)
+end
 Combat.SetWorld(WorldBuilder.Folder)
 
 -- ------------------------------------------------------------------ crates
@@ -953,11 +975,8 @@ Remotes.Equip.OnServerInvoke = function(player, charId)
 	-- Show the new hero right away while standing in the lobby
 	local def = Characters.Get(charId)
 	if ok and def.Category == "Hero" and player.Character and player.Character:GetAttribute("Team") == "Lobby" then
-		local pivot = player.Character:GetPivot()
-		task.spawn(function()
-			local CharacterService = require(script.CharacterService)
-			CharacterService.SpawnPlayer(player, charId, pivot, "Lobby")
-		end)
+		RoundService.KeepPosition[player] = player.Character:GetPivot()
+		task.spawn(CharacterService.Respawn, player)
 	end
 	return ok
 end
@@ -969,14 +988,13 @@ end
 -- ----------------------------------------------------------------- players
 
 local function onPlayer(player)
-	DataService.Load(player)
-	RoundService.SpawnInLobby(player)
+	local ok, err = pcall(DataService.Load, player)
+	if not ok then
+		warn("[Capefall] Profile failed to load:", err)
+	end
+	-- The character has already spawned on the lobby pad; dress it as the hero
+	CharacterService.Track(player)
 end
-
--- Show server script errors on every player's screen so problems are easy to report
-game:GetService("ScriptContext").Error:Connect(function(message, _, source)
-	Remotes.Notify:FireAllClients("SERVER ERROR: " .. tostring(message) .. "  (" .. (source and source.Name or "?") .. ")")
-end)
 
 Players.PlayerAdded:Connect(onPlayer)
 for _, player in ipairs(Players:GetPlayers()) do
@@ -1025,12 +1043,15 @@ end)
 RoundService.Run()
 ]]></string>
       </Properties>
-      <Item class="ModuleScript" referent="16">
+      <Item class="ModuleScript" referent="15">
         <Properties>
           <string name="Name">CharacterService</string>
           <string name="Source"><![CDATA[-- Spawns fighters (players and bots) and dresses the rig as the chosen character.
 --
--- Default look: a blank R15 rig recoloured and fitted with costume parts.
+-- Players spawn the normal Roblox way (automatic spawning on a SpawnLocation),
+-- so there is always a character even if a costume fails. Each new character
+-- is then turned into the equipped hero: a blocky avatar recoloured and fitted
+-- with hair, a face and costume parts.
 -- To use your own Blender model instead, import the FBX into Studio and put the
 -- rigged Model (needs a Humanoid + HumanoidRootPart) in
 -- ServerStorage.CharacterModels, named after the character id (e.g. "VoltKid").
@@ -1044,8 +1065,10 @@ local Rarities = require(Shared.Rarities)
 
 local CharacterService = {}
 
--- Set by the round system: function(model, player?)
-CharacterService.OnDeath = nil
+-- Set by the round system:
+CharacterService.OnDeath = nil -- function(model, player?)
+CharacterService.Resolve = nil -- function(player) -> charId, team, cframe
+CharacterService.OnSpawned = nil -- function(model, player, team)
 
 -- Characters are classic blocky Roblox avatars; builds only nudge the scale.
 local BUILD_SCALE = {
@@ -1069,10 +1092,24 @@ local function describe(def)
 	return d
 end
 
+-- R6 avatars have fewer limbs; map the R15 names onto them.
+local R6_LIMB = {
+	UpperTorso = "Torso", LowerTorso = "Torso",
+	RightUpperArm = "Right Arm", RightLowerArm = "Right Arm", RightHand = "Right Arm",
+	LeftUpperArm = "Left Arm", LeftLowerArm = "Left Arm", LeftHand = "Left Arm",
+	RightUpperLeg = "Right Leg", RightLowerLeg = "Right Leg", RightFoot = "Right Leg",
+	LeftUpperLeg = "Left Leg", LeftLowerLeg = "Left Leg", LeftFoot = "Left Leg",
+}
+
 local function piece(model, limbName, size, offset, color, opts)
 	local limb = model:FindFirstChild(limbName)
 	if not limb then
-		return nil
+		if model:FindFirstChild("Torso") and R6_LIMB[limbName] and limbName ~= "LowerTorso" and not string.find(limbName, "Lower") then
+			limb = model:FindFirstChild(R6_LIMB[limbName])
+		end
+		if not limb then
+			return nil
+		end
 	end
 	opts = opts or {}
 	local p = Instance.new("Part")
@@ -1322,56 +1359,134 @@ local function customModel(def)
 	return nil
 end
 
-local function loadWithDescription(player, description)
-	-- Newer engine versions rename the yielding call with an Async suffix.
-	local ok, err = pcall(function()
-		player:LoadCharacterWithHumanoidDescriptionAsync(description)
-	end)
-	if not ok then
-		ok, err = pcall(function()
-			player:LoadCharacterWithHumanoidDescription(description)
-		end)
+local AVATAR_CLUTTER = { "Accessory", "Shirt", "Pants", "ShirtGraphic", "CharacterMesh" }
+
+local function isClutter(inst)
+	for _, class in ipairs(AVATAR_CLUTTER) do
+		if inst:IsA(class) then
+			return true
+		end
 	end
-	if not ok then
-		warn("[Capefall] Could not spawn with a costume, using the plain avatar:", err)
-		ok, err = pcall(function()
-			player:LoadCharacter()
-		end)
-	end
-	return ok, err
+	return false
 end
 
--- Spawns `player` as character `charId`. Yields. Returns the character model.
-function CharacterService.SpawnPlayer(player, charId, cframe, team)
+local function limbColor(def, name)
+	if name == "Head" then
+		return def.Skin
+	elseif string.find(name, "Leg") or string.find(name, "Foot") then
+		return def.Secondary
+	end
+	return def.Primary
+end
+
+-- Turns whatever avatar spawned into a plain blocky body in the hero's colours.
+local function reskin(model, def)
+	for _, child in ipairs(model:GetChildren()) do
+		if isClutter(child) then
+			child:Destroy()
+		elseif child:IsA("BasePart") and child.Name ~= "HumanoidRootPart" then
+			child.Color = limbColor(def, child.Name)
+			child.Material = Enum.Material.SmoothPlastic
+		end
+	end
+	local colors = model:FindFirstChildOfClass("BodyColors")
+	if colors then
+		colors.HeadColor3 = def.Skin
+		colors.TorsoColor3 = def.Primary
+		colors.LeftArmColor3 = def.Primary
+		colors.RightArmColor3 = def.Primary
+		colors.LeftLegColor3 = def.Secondary
+		colors.RightLegColor3 = def.Secondary
+	end
+	local hum = model:FindFirstChildOfClass("Humanoid")
+	local s = BUILD_SCALE[def.Build] or BUILD_SCALE.Normal
+	for name, value in pairs({ BodyWidthScale = s.Width, BodyDepthScale = s.Depth, BodyHeightScale = s.Height }) do
+		local scale = hum and hum:FindFirstChild(name)
+		if scale and scale:IsA("NumberValue") then
+			scale.Value = value
+		end
+	end
+end
+
+local function setup(player, model)
+	local hum = model:WaitForChild("Humanoid", 10)
+	local root = model:WaitForChild("HumanoidRootPart", 10)
+	if not hum or not root then
+		return
+	end
+	if not model:IsDescendantOf(workspace) then
+		model.AncestryChanged:Wait()
+	end
+	if model:GetAttribute("CharId") or player.Character ~= model then
+		return
+	end
+
+	local charId, team, cframe
+	if CharacterService.Resolve then
+		charId, team, cframe = CharacterService.Resolve(player)
+	end
 	local def = Characters.Get(charId) or Characters.List[1]
-	local custom = customModel(def)
-	if custom then
-		local old = player.Character
-		custom.Name = player.Name
-		player.Character = custom
-		custom.Parent = workspace
-		if old then
-			old:Destroy()
+	team = team or "Lobby"
+
+	-- Optional custom Blender model replaces the avatar entirely
+	if not model:GetAttribute("CustomModel") then
+		local custom = customModel(def)
+		if custom then
+			custom.Name = player.Name
+			player.Character = custom
+			custom.Parent = workspace
+			model:Destroy()
+			return -- CharacterAdded fires again for the custom model
 		end
-	else
-		local ok, err = loadWithDescription(player, describe(def))
+		local ok, err = pcall(reskin, model, def)
 		if not ok then
-			warn("[Capefall] Spawn failed:", err)
-			return nil
+			warn("[Capefall] Skin error:", err)
 		end
-	end
-	local model = player.Character
-	if not model or not player.Parent then
-		return nil
-	end
-	local ok, err = pcall(finish, model, def, cframe, team, player.DisplayName, player)
-	if not ok then
-		warn("[Capefall] Costume error:", err)
-		pcall(function()
-			model:PivotTo(cframe)
+		-- The player's own avatar items can arrive a moment later: keep them off
+		local conn = model.ChildAdded:Connect(function(child)
+			if isClutter(child) then
+				task.defer(function()
+					child:Destroy()
+				end)
+			end
+		end)
+		task.delay(8, function()
+			conn:Disconnect()
 		end)
 	end
-	return model
+
+	local ok, err = pcall(finish, model, def, cframe or model:GetPivot(), team, player.DisplayName, player)
+	if not ok then
+		warn("[Capefall] Costume error:", err)
+		model:SetAttribute("CharId", def.Id)
+		model:SetAttribute("Team", team)
+	end
+	if CharacterService.OnSpawned then
+		CharacterService.OnSpawned(model, player, team)
+	end
+end
+
+-- Starts turning every character this player spawns into their equipped hero.
+function CharacterService.Track(player)
+	player.CharacterAdded:Connect(function(model)
+		setup(player, model)
+	end)
+	if player.Character then
+		task.spawn(setup, player, player.Character)
+	end
+end
+
+-- Respawns the player; the new character is dressed by Track. Yields.
+function CharacterService.Respawn(player)
+	if not player.Parent then
+		return
+	end
+	local ok, err = pcall(function()
+		player:LoadCharacter()
+	end)
+	if not ok then
+		warn("[Capefall] Respawn failed:", err)
+	end
 end
 
 -- Spawns an AI fighter. Yields. Returns the model.
@@ -1409,7 +1524,7 @@ return CharacterService
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="17">
+      <Item class="ModuleScript" referent="16">
         <Properties>
           <string name="Name">CombatService</string>
           <string name="Source"><![CDATA[-- Server-authoritative abilities, damage, status effects and ultimate charge.
@@ -1834,7 +1949,7 @@ return Combat
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="18">
+      <Item class="ModuleScript" referent="17">
         <Properties>
           <string name="Name">DataService</string>
           <string name="Source"><![CDATA[-- Player profiles: coins, owned characters, equipped hero / villain.
@@ -1848,6 +1963,7 @@ local Remotes = require(Shared.Remotes)
 
 local DataService = {}
 local profiles = {}
+local loaded = {} -- [player] = true once the stored profile was read (never save over it before that)
 
 local store
 pcall(function()
@@ -1888,25 +2004,41 @@ local function sanitize(data)
 end
 
 function DataService.Load(player)
+	-- Start with defaults right away so the game never waits on the data store
+	profiles[player] = defaults()
+	DataService.Push(player)
 	local data
-	if store then
-		local ok, result = pcall(function()
-			return store:GetAsync("u_" .. player.UserId)
+	if store and player.UserId > 0 then
+		local done = false
+		task.spawn(function()
+			local ok, result = pcall(function()
+				return store:GetAsync("u_" .. player.UserId)
+			end)
+			if ok then
+				data = result
+			else
+				warn("[Capefall] Could not load data (using defaults):", result)
+			end
+			done = true
 		end)
-		if ok then
-			data = result
-		else
-			warn("[Capefall] Could not load data (using defaults):", result)
+		local waited = 0
+		while not done and waited < 6 do
+			waited += task.wait(0.1)
 		end
 	end
+	if not player.Parent then
+		profiles[player] = nil
+		return nil
+	end
 	profiles[player] = sanitize(data)
+	loaded[player] = true
 	DataService.Push(player)
 	return profiles[player]
 end
 
 function DataService.Save(player)
 	local data = profiles[player]
-	if not data or not store then
+	if not data or not store or not loaded[player] then
 		return
 	end
 	local ok, err = pcall(function()
@@ -1920,6 +2052,7 @@ end
 function DataService.Release(player)
 	DataService.Save(player)
 	profiles[player] = nil
+	loaded[player] = nil
 end
 
 function DataService.Get(player)
@@ -1969,7 +2102,7 @@ return DataService
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="19">
+      <Item class="ModuleScript" referent="18">
         <Properties>
           <string name="Name">RoundService</string>
           <string name="Source"><![CDATA[-- Game loop: lobby intermission + map vote -> team battle -> results.
@@ -2054,26 +2187,39 @@ end)
 
 -- ---------------------------------------------------------------- spawning
 
-function RoundService.SpawnInLobby(player)
+RoundService.KeepPosition = {} -- [player] = CFrame to respawn at once (used when equipping in the lobby)
+
+-- Decides who a freshly spawned character should be and where it goes.
+CharacterService.Resolve = function(player)
 	local profile = DataService.Get(player)
-	if not profile or not player.Parent then
+	local team = state.Phase == "Round" and playerTeam[player] or nil
+	if team then
+		local list = spawns[team]
+		local charId = profile and (team == "Heroes" and profile.EquippedHero or profile.EquippedVillain)
+		return charId or (team == "Heroes" and Config.StarterHero or Config.StarterVillain), team, list[rng:NextInteger(1, #list)]
+	end
+	local cframe = RoundService.KeepPosition[player] or WorldBuilder.LobbySpawn()
+	RoundService.KeepPosition[player] = nil
+	return profile and profile.EquippedHero or Config.StarterHero, "Lobby", cframe
+end
+
+CharacterService.OnSpawned = function(model, player, team)
+	if state.Phase == "Round" and (team == "Heroes" or team == "Villains") then
+		Combat.Register(model, team, player)
+	end
+end
+
+function RoundService.SpawnInLobby(player)
+	if not player.Parent then
 		return
 	end
 	player.Team = lobbyTeam
-	CharacterService.SpawnPlayer(player, profile.EquippedHero, WorldBuilder.LobbySpawn(), "Lobby")
+	CharacterService.Respawn(player)
 end
 
 local function spawnInRound(player)
-	local team = playerTeam[player]
-	local profile = DataService.Get(player)
-	if not team or not profile or not player.Parent then
-		return
-	end
-	local charId = team == "Heroes" and profile.EquippedHero or profile.EquippedVillain
-	local list = spawns[team]
-	local model = CharacterService.SpawnPlayer(player, charId, list[rng:NextInteger(1, #list)], team)
-	if model and state.Phase == "Round" then
-		Combat.Register(model, team, player)
+	if playerTeam[player] and player.Parent then
+		CharacterService.Respawn(player)
 	end
 end
 
@@ -2152,24 +2298,16 @@ CharacterService.OnDeath = function(model, player)
 		end
 		broadcast()
 	end
-	task.delay(Config.RespawnTime, function()
-		if player then
-			if not player.Parent then
-				return
-			end
-			if state.Phase == "Round" and playerTeam[player] then
-				spawnInRound(player)
-			else
-				RoundService.SpawnInLobby(player)
-			end
-		else
+	-- Players respawn automatically (Players.RespawnTime); bots are respawned here
+	if not player then
+		task.delay(Config.RespawnTime, function()
 			local team = info and info.Team
 			model:Destroy()
 			if team and state.Phase == "Round" then
 				spawnBot(team)
 			end
-		end
-	end)
+		end)
+	end
 end
 
 -- -------------------------------------------------------------- game loop
@@ -2350,13 +2488,14 @@ end
 function RoundService.PlayerRemoving(player)
 	playerVotes[player] = nil
 	playerTeam[player] = nil
+	RoundService.KeepPosition[player] = nil
 end
 
 return RoundService
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="20">
+      <Item class="ModuleScript" referent="19">
         <Properties>
           <string name="Name">WorldBuilder</string>
           <string name="Source"><![CDATA[-- Builds the lobby and the five battle maps out of parts at runtime.
@@ -2434,8 +2573,26 @@ function WorldBuilder.BuildLobby()
 	local blue = Color3.fromRGB(64, 156, 255)
 	local red = Color3.fromRGB(255, 71, 87)
 
+	-- The place file already contains a floor and a spawn pad (so there is always
+	-- somewhere to stand); blend them into the plaza
+	local floor = workspace:FindFirstChild("LobbyFloor")
+	if floor then
+		floor.Color = dark
+		floor.Material = Enum.Material.Slate
+	end
+	local pad = workspace:FindFirstChild("LobbySpawn")
+	if pad then
+		pad.Transparency = 1
+		pad.CanCollide = false
+		for _, child in ipairs(pad:GetChildren()) do
+			if child:IsA("Decal") then
+				child:Destroy()
+			end
+		end
+	end
+
 	-- Floor: round plaza with a glowing ring, half hero-blue / half villain-red trim
-	part(lobby, Vector3.new(4, 150, 150), o * CFrame.Angles(0, 0, math.rad(90)), dark, Enum.Material.Slate, { Shape = Enum.PartType.Cylinder })
+	part(lobby, Vector3.new(4.1, 150, 150), o * CFrame.Angles(0, 0, math.rad(90)), dark, Enum.Material.Slate, { Shape = Enum.PartType.Cylinder })
 	part(lobby, Vector3.new(4.2, 60, 60), o * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(40, 44, 62), Enum.Material.Marble, { Shape = Enum.PartType.Cylinder })
 	part(lobby, Vector3.new(4.4, 20, 20), o * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(255, 211, 42), Enum.Material.Neon, { Shape = Enum.PartType.Cylinder })
 
@@ -2678,36 +2835,37 @@ return WorldBuilder
       </Item>
     </Item>
   </Item>
-  <Item class="ServerStorage" referent="21">
+  <Item class="ServerStorage" referent="20">
     <Properties>
       <string name="Name">ServerStorage</string>
     </Properties>
-    <Item class="Folder" referent="22">
+    <Item class="Folder" referent="21">
       <Properties>
         <string name="Name">CharacterModels</string>
       </Properties>
     </Item>
   </Item>
-  <Item class="SoundService" referent="23">
+  <Item class="SoundService" referent="22">
     <Properties>
       <string name="Name">SoundService</string>
       <bool name="RespectFilteringEnabled">true</bool>
     </Properties>
   </Item>
-  <Item class="StarterGui" referent="24">
+  <Item class="StarterGui" referent="23">
     <Properties>
       <string name="Name">StarterGui</string>
     </Properties>
   </Item>
-  <Item class="StarterPlayer" referent="25">
+  <Item class="StarterPlayer" referent="24">
     <Properties>
       <string name="Name">StarterPlayer</string>
+      <bool name="LoadCharacterAppearance">false</bool>
     </Properties>
-    <Item class="StarterPlayerScripts" referent="26">
+    <Item class="StarterPlayerScripts" referent="25">
       <Properties>
         <string name="Name">StarterPlayerScripts</string>
       </Properties>
-      <Item class="LocalScript" referent="27">
+      <Item class="LocalScript" referent="26">
         <Properties>
           <string name="Name">Client</string>
           <string name="Source"><![CDATA[-- Capefall client entry point.
@@ -2717,16 +2875,6 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local StarterGui = game:GetService("StarterGui")
-
-local Shared = ReplicatedStorage:WaitForChild("Shared")
-local Characters = require(Shared.Characters)
-local Remotes = require(Shared.Remotes)
-
-local Ui = require(script.Ui)
-local Fx = require(script.Fx)
-local Hud = require(script.Hud)
-local Collection = require(script.Collection)
-local CrateShop = require(script.CrateShop)
 
 local player = Players.LocalPlayer
 local mouse = player:GetMouse()
@@ -2765,185 +2913,219 @@ game:GetService("ScriptContext").Error:Connect(function(message, _, source)
 	showError("CLIENT ERROR: " .. tostring(message) .. "  (" .. (source and source.Name or "?") .. ")")
 end)
 
-for name, build in pairs({ Hud = Hud.Build, Collection = Collection.Build, CrateShop = CrateShop.Build }) do
-	local ok, err = pcall(build, screen)
-	if not ok then
-		showError(name .. " failed to build: " .. tostring(err))
-	end
-end
+-- Shown until the game has finished starting, so the screen is never just empty
+local loading = Instance.new("TextLabel")
+loading.Name = "Loading"
+loading.AnchorPoint = Vector2.new(0.5, 0.5)
+loading.Position = UDim2.fromScale(0.5, 0.5)
+loading.Size = UDim2.fromOffset(360, 50)
+loading.BackgroundColor3 = Color3.fromRGB(16, 18, 28)
+loading.TextColor3 = Color3.new(1, 1, 1)
+loading.Font = Enum.Font.GothamBold
+loading.TextSize = 20
+loading.Text = "Loading CAPEFALL..."
+loading.Parent = screen
 
-pcall(function()
-	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
-end)
+local function main()
+	local Shared = ReplicatedStorage:WaitForChild("Shared")
+	local Characters = require(Shared.Characters)
+	local Remotes = require(Shared.Remotes)
 
--- ---------------------------------------------------------------- windows
+	local Ui = require(script.Ui)
+	local Fx = require(script.Fx)
+	local Hud = require(script.Hud)
+	local Collection = require(script.Collection)
+	local CrateShop = require(script.CrateShop)
 
-local function open(name)
-	if name == "Collection" then
-		CrateShop.Toggle(false)
-		Collection.Toggle()
-	elseif name == "Crates" then
-		Collection.Toggle(false)
-		CrateShop.Toggle()
-	end
-end
-Hud.OnOpen = open
-
-ProximityPromptService.PromptTriggered:Connect(function(prompt)
-	if prompt:GetAttribute("CrateId") then
-		Collection.Toggle(false)
-		CrateShop.Toggle(true)
-	elseif prompt:GetAttribute("OpenUI") == "Collection" then
-		CrateShop.Toggle(false)
-		Collection.Toggle(true)
-	end
-end)
-
--- ------------------------------------------------------------------ state
-
-local function setProfile(profile)
-	if profile then
-		Hud.SetProfile(profile)
-		Collection.SetProfile(profile)
-		CrateShop.SetProfile(profile)
-	end
-end
-
-Remotes.Profile.OnClientEvent:Connect(setProfile)
-Remotes.RoundState.OnClientEvent:Connect(Hud.SetState)
-Remotes.Notify.OnClientEvent:Connect(function(text)
-	if string.sub(text, 1, 12) == "SERVER ERROR" then
-		showError(text)
-	else
-		Hud.Toast(text)
-	end
-end)
-
-task.spawn(function()
-	local profile, state
-	repeat
-		local ok, p, s = pcall(function()
-			return Remotes.GetState:InvokeServer()
-		end)
-		if ok then
-			profile, state = p, s
-		end
-		if not profile then
-			task.wait(0.5)
-		end
-	until profile
-	setProfile(profile)
-	if state then
-		Hud.SetState(state)
-	end
-end)
-
--- ---------------------------------------------------------------- combat
-
-local KEYS = {
-	[Enum.KeyCode.Q] = "Ability1",
-	[Enum.KeyCode.E] = "Ability2",
-	[Enum.KeyCode.R] = "Ability3",
-	[Enum.KeyCode.G] = "Ultimate",
-	[Enum.KeyCode.ButtonX] = "Ability1",
-	[Enum.KeyCode.ButtonY] = "Ability2",
-	[Enum.KeyCode.ButtonB] = "Ability3",
-	[Enum.KeyCode.ButtonL2] = "Ultimate",
-	[Enum.KeyCode.ButtonR2] = "Punch",
-}
-
-local function useAbility(slot)
-	local model = player.Character
-	local root = model and model:FindFirstChild("HumanoidRootPart")
-	local team = model and model:GetAttribute("Team")
-	if not root or (team ~= "Heroes" and team ~= "Villains") then
-		return
-	end
-	if Collection.IsOpen() or CrateShop.IsOpen() then
-		return
-	end
-	local aim
-	if UserInputService.MouseEnabled then
-		-- Aim ray from the camera through the cursor, ignoring ourselves and effects
-		local camera = workspace.CurrentCamera
-		local ray = camera:ViewportPointToRay(mouse.X, mouse.Y + game:GetService("GuiService"):GetGuiInset().Y)
-		local params = RaycastParams.new()
-		params.FilterType = Enum.RaycastFilterType.Exclude
-		params.FilterDescendantsInstances = { model, workspace:FindFirstChild("Fx") }
-		local hit = workspace:Raycast(ray.Origin, ray.Direction * 600, params)
-		aim = hit and hit.Position or (ray.Origin + ray.Direction * 600)
-	else
-		aim = root.Position + root.CFrame.LookVector * 40
-	end
-	-- Face where we are aiming
-	local flat = (aim - root.Position) * Vector3.new(1, 0, 1)
-	if flat.Magnitude > 0.5 then
-		root.CFrame = CFrame.lookAt(root.Position, root.Position + flat)
-	end
-	Remotes.UseAbility:FireServer(slot, aim)
-end
-Hud.OnAbility = useAbility
-
-UserInputService.InputBegan:Connect(function(input, processed)
-	if processed then
-		return
-	end
-	if input.UserInputType == Enum.UserInputType.MouseButton1 then
-		useAbility("Punch")
-	else
-		local slot = KEYS[input.KeyCode]
-		if slot then
-			useAbility(slot)
+	for name, build in pairs({ Hud = Hud.Build, Collection = Collection.Build, CrateShop = CrateShop.Build }) do
+		local ok, err = pcall(build, screen)
+		if not ok then
+			showError(name .. " failed to build: " .. tostring(err))
 		end
 	end
-end)
 
-Remotes.AbilityFx.OnClientEvent:Connect(function(model, charId, slot, origin, dir, target)
-	Fx.Ability(model, charId, slot, origin, dir, target)
-	if model and model == player.Character then
+	pcall(function()
+		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
+	end)
+
+	-- ---------------------------------------------------------------- windows
+
+	local function open(name)
+		if name == "Collection" then
+			CrateShop.Toggle(false)
+			Collection.Toggle()
+		elseif name == "Crates" then
+			Collection.Toggle(false)
+			CrateShop.Toggle()
+		end
+	end
+	Hud.OnOpen = open
+
+	ProximityPromptService.PromptTriggered:Connect(function(prompt)
+		if prompt:GetAttribute("CrateId") then
+			Collection.Toggle(false)
+			CrateShop.Toggle(true)
+		elseif prompt:GetAttribute("OpenUI") == "Collection" then
+			CrateShop.Toggle(false)
+			Collection.Toggle(true)
+		end
+	end)
+
+	-- ------------------------------------------------------------------ state
+
+	local function setProfile(profile)
+		if profile then
+			Hud.SetProfile(profile)
+			Collection.SetProfile(profile)
+			CrateShop.SetProfile(profile)
+		end
+	end
+
+	Remotes.Profile.OnClientEvent:Connect(setProfile)
+	Remotes.RoundState.OnClientEvent:Connect(Hud.SetState)
+	Remotes.Notify.OnClientEvent:Connect(function(text)
+		if string.sub(text, 1, 12) == "SERVER ERROR" then
+			showError(text)
+		else
+			Hud.Toast(text)
+		end
+	end)
+
+	task.spawn(function()
+		local profile, state
+		repeat
+			local ok, p, s = pcall(function()
+				return Remotes.GetState:InvokeServer()
+			end)
+			if ok then
+				profile, state = p, s
+			end
+			if not profile then
+				task.wait(0.5)
+			end
+		until profile
+		setProfile(profile)
+		if state then
+			Hud.SetState(state)
+		end
+	end)
+
+	-- ---------------------------------------------------------------- combat
+
+	local KEYS = {
+		[Enum.KeyCode.Q] = "Ability1",
+		[Enum.KeyCode.E] = "Ability2",
+		[Enum.KeyCode.R] = "Ability3",
+		[Enum.KeyCode.G] = "Ultimate",
+		[Enum.KeyCode.ButtonX] = "Ability1",
+		[Enum.KeyCode.ButtonY] = "Ability2",
+		[Enum.KeyCode.ButtonB] = "Ability3",
+		[Enum.KeyCode.ButtonL2] = "Ultimate",
+		[Enum.KeyCode.ButtonR2] = "Punch",
+	}
+
+	local function useAbility(slot)
+		local model = player.Character
+		local root = model and model:FindFirstChild("HumanoidRootPart")
+		local team = model and model:GetAttribute("Team")
+		if not root or (team ~= "Heroes" and team ~= "Villains") then
+			return
+		end
+		if Collection.IsOpen() or CrateShop.IsOpen() then
+			return
+		end
+		local aim
+		if UserInputService.MouseEnabled then
+			-- Aim ray from the camera through the cursor, ignoring ourselves and effects
+			local camera = workspace.CurrentCamera
+			local ray = camera:ViewportPointToRay(mouse.X, mouse.Y + game:GetService("GuiService"):GetGuiInset().Y)
+			local params = RaycastParams.new()
+			params.FilterType = Enum.RaycastFilterType.Exclude
+			params.FilterDescendantsInstances = { model, workspace:FindFirstChild("Fx") }
+			local hit = workspace:Raycast(ray.Origin, ray.Direction * 600, params)
+			aim = hit and hit.Position or (ray.Origin + ray.Direction * 600)
+		else
+			aim = root.Position + root.CFrame.LookVector * 40
+		end
+		-- Face where we are aiming
+		local flat = (aim - root.Position) * Vector3.new(1, 0, 1)
+		if flat.Magnitude > 0.5 then
+			root.CFrame = CFrame.lookAt(root.Position, root.Position + flat)
+		end
+		Remotes.UseAbility:FireServer(slot, aim)
+	end
+	Hud.OnAbility = useAbility
+
+	UserInputService.InputBegan:Connect(function(input, processed)
+		if processed then
+			return
+		end
+		if input.UserInputType == Enum.UserInputType.MouseButton1 then
+			useAbility("Punch")
+		else
+			local slot = KEYS[input.KeyCode]
+			if slot then
+				useAbility(slot)
+			end
+		end
+	end)
+
+	Remotes.AbilityFx.OnClientEvent:Connect(function(model, charId, slot, origin, dir, target)
+		Fx.Ability(model, charId, slot, origin, dir, target)
+		if model and model == player.Character then
+			local def = Characters.Get(charId)
+			local ab = def and def.Abilities[slot]
+			if ab then
+				Hud.StartCooldown(slot, ab.Cooldown)
+			end
+		end
+	end)
+
+	Remotes.BurstFx.OnClientEvent:Connect(function(position, radius, charId)
 		local def = Characters.Get(charId)
-		local ab = def and def.Abilities[slot]
-		if ab then
-			Hud.StartCooldown(slot, ab.Cooldown)
+		if def then
+			Fx.Burst(position, radius, def)
 		end
-	end
+	end)
+
+	Remotes.HitFx.OnClientEvent:Connect(function(position, amount, charId)
+		local def = Characters.Get(charId)
+		if def then
+			Fx.DamageNumber(position, amount, def)
+		end
+	end)
+
+	Remotes.Knockback.OnClientEvent:Connect(function(velocity)
+		local model = player.Character
+		local root = model and model:FindFirstChild("HumanoidRootPart")
+		if root then
+			root.AssemblyLinearVelocity = velocity
+		end
+	end)
+
+	player.CharacterAdded:Connect(function()
+		Hud.ResetCooldowns()
+		Collection.Toggle(false)
+		CrateShop.Toggle(false)
+	end)
+
+	RunService.RenderStepped:Connect(Hud.Update)
+
+	-- Keep Ui required so the module is available to future screens.
+	local _ = Ui
+	loading:Destroy()
+end
+
+local ok, err = xpcall(main, function(message)
+	return tostring(message) .. "\n" .. debug.traceback()
 end)
-
-Remotes.BurstFx.OnClientEvent:Connect(function(position, radius, charId)
-	local def = Characters.Get(charId)
-	if def then
-		Fx.Burst(position, radius, def)
-	end
-end)
-
-Remotes.HitFx.OnClientEvent:Connect(function(position, amount, charId)
-	local def = Characters.Get(charId)
-	if def then
-		Fx.DamageNumber(position, amount, def)
-	end
-end)
-
-Remotes.Knockback.OnClientEvent:Connect(function(velocity)
-	local model = player.Character
-	local root = model and model:FindFirstChild("HumanoidRootPart")
-	if root then
-		root.AssemblyLinearVelocity = velocity
-	end
-end)
-
-player.CharacterAdded:Connect(function()
-	Hud.ResetCooldowns()
-	Collection.Toggle(false)
-	CrateShop.Toggle(false)
-end)
-
-RunService.RenderStepped:Connect(Hud.Update)
-
--- Keep Ui required so the module is available to future screens.
-local _ = Ui
+if not ok then
+	loading.Text = "CAPEFALL failed to start"
+	showError("STARTUP ERROR: " .. tostring(err))
+end
 ]]></string>
         </Properties>
-        <Item class="ModuleScript" referent="28">
+        <Item class="ModuleScript" referent="27">
           <Properties>
             <string name="Name">Collection</string>
             <string name="Source"><![CDATA[-- Collection screen: HEROES / VILLAINS tabs, a grid of square character cards,
@@ -3224,7 +3406,7 @@ return Collection
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="29">
+        <Item class="ModuleScript" referent="28">
           <Properties>
             <string name="Name">CrateShop</string>
             <string name="Source"><![CDATA[-- Crate shop: three crates with their odds, plus the reveal animation.
@@ -3433,7 +3615,7 @@ return CrateShop
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="30">
+        <Item class="ModuleScript" referent="29">
           <Properties>
             <string name="Name">Fx</string>
             <string name="Source"><![CDATA[-- Client-side visual effects for abilities.
@@ -3828,7 +4010,7 @@ return Fx
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="31">
+        <Item class="ModuleScript" referent="30">
           <Properties>
             <string name="Name">Hud</string>
             <string name="Source"><![CDATA[-- Always-on HUD: round banner, coins, lobby buttons, map vote squares,
@@ -4094,7 +4276,7 @@ return Hud
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="32">
+        <Item class="ModuleScript" referent="31">
           <Properties>
             <string name="Name">Ui</string>
             <string name="Source"><![CDATA[-- Small helpers for building the interface in code.
@@ -4246,16 +4428,52 @@ return Ui
       </Item>
     </Item>
   </Item>
-  <Item class="Teams" referent="33">
+  <Item class="Teams" referent="32">
     <Properties>
       <string name="Name">Teams</string>
     </Properties>
   </Item>
-  <Item class="Workspace" referent="34">
+  <Item class="Workspace" referent="33">
     <Properties>
       <string name="Name">Workspace</string>
       <float name="FallenPartsDestroyHeight">-500</float>
       <bool name="NeedsPivotMigration">false</bool>
     </Properties>
+    <Item class="Part" referent="34">
+      <Properties>
+        <string name="Name">LobbyFloor</string>
+        <bool name="Anchored">true</bool>
+        <token name="BottomSurface">0</token>
+        <Vector3 name="Position">
+          <X>0</X>
+          <Y>400</Y>
+          <Z>0</Z>
+        </Vector3>
+        <Vector3 name="size">
+          <X>160</X>
+          <Y>4</Y>
+          <Z>160</Z>
+        </Vector3>
+        <token name="TopSurface">0</token>
+      </Properties>
+    </Item>
+    <Item class="SpawnLocation" referent="35">
+      <Properties>
+        <string name="Name">LobbySpawn</string>
+        <bool name="Anchored">true</bool>
+        <int name="Duration">0</int>
+        <bool name="Neutral">true</bool>
+        <Vector3 name="Position">
+          <X>0</X>
+          <Y>402.5</Y>
+          <Z>0</Z>
+        </Vector3>
+        <Vector3 name="size">
+          <X>12</X>
+          <Y>1</Y>
+          <Z>12</Z>
+        </Vector3>
+      </Properties>
+    </Item>
   </Item>
 </roblox>

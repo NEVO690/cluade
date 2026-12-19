@@ -9,6 +9,7 @@ local Remotes = require(Shared.Remotes)
 
 local DataService = {}
 local profiles = {}
+local loaded = {} -- [player] = true once the stored profile was read (never save over it before that)
 
 local store
 pcall(function()
@@ -49,25 +50,41 @@ local function sanitize(data)
 end
 
 function DataService.Load(player)
+	-- Start with defaults right away so the game never waits on the data store
+	profiles[player] = defaults()
+	DataService.Push(player)
 	local data
-	if store then
-		local ok, result = pcall(function()
-			return store:GetAsync("u_" .. player.UserId)
+	if store and player.UserId > 0 then
+		local done = false
+		task.spawn(function()
+			local ok, result = pcall(function()
+				return store:GetAsync("u_" .. player.UserId)
+			end)
+			if ok then
+				data = result
+			else
+				warn("[Capefall] Could not load data (using defaults):", result)
+			end
+			done = true
 		end)
-		if ok then
-			data = result
-		else
-			warn("[Capefall] Could not load data (using defaults):", result)
+		local waited = 0
+		while not done and waited < 6 do
+			waited += task.wait(0.1)
 		end
 	end
+	if not player.Parent then
+		profiles[player] = nil
+		return nil
+	end
 	profiles[player] = sanitize(data)
+	loaded[player] = true
 	DataService.Push(player)
 	return profiles[player]
 end
 
 function DataService.Save(player)
 	local data = profiles[player]
-	if not data or not store then
+	if not data or not store or not loaded[player] then
 		return
 	end
 	local ok, err = pcall(function()
@@ -81,6 +98,7 @@ end
 function DataService.Release(player)
 	DataService.Save(player)
 	profiles[player] = nil
+	loaded[player] = nil
 end
 
 function DataService.Get(player)

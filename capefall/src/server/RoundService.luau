@@ -80,26 +80,39 @@ end)
 
 -- ---------------------------------------------------------------- spawning
 
-function RoundService.SpawnInLobby(player)
+RoundService.KeepPosition = {} -- [player] = CFrame to respawn at once (used when equipping in the lobby)
+
+-- Decides who a freshly spawned character should be and where it goes.
+CharacterService.Resolve = function(player)
 	local profile = DataService.Get(player)
-	if not profile or not player.Parent then
+	local team = state.Phase == "Round" and playerTeam[player] or nil
+	if team then
+		local list = spawns[team]
+		local charId = profile and (team == "Heroes" and profile.EquippedHero or profile.EquippedVillain)
+		return charId or (team == "Heroes" and Config.StarterHero or Config.StarterVillain), team, list[rng:NextInteger(1, #list)]
+	end
+	local cframe = RoundService.KeepPosition[player] or WorldBuilder.LobbySpawn()
+	RoundService.KeepPosition[player] = nil
+	return profile and profile.EquippedHero or Config.StarterHero, "Lobby", cframe
+end
+
+CharacterService.OnSpawned = function(model, player, team)
+	if state.Phase == "Round" and (team == "Heroes" or team == "Villains") then
+		Combat.Register(model, team, player)
+	end
+end
+
+function RoundService.SpawnInLobby(player)
+	if not player.Parent then
 		return
 	end
 	player.Team = lobbyTeam
-	CharacterService.SpawnPlayer(player, profile.EquippedHero, WorldBuilder.LobbySpawn(), "Lobby")
+	CharacterService.Respawn(player)
 end
 
 local function spawnInRound(player)
-	local team = playerTeam[player]
-	local profile = DataService.Get(player)
-	if not team or not profile or not player.Parent then
-		return
-	end
-	local charId = team == "Heroes" and profile.EquippedHero or profile.EquippedVillain
-	local list = spawns[team]
-	local model = CharacterService.SpawnPlayer(player, charId, list[rng:NextInteger(1, #list)], team)
-	if model and state.Phase == "Round" then
-		Combat.Register(model, team, player)
+	if playerTeam[player] and player.Parent then
+		CharacterService.Respawn(player)
 	end
 end
 
@@ -178,24 +191,16 @@ CharacterService.OnDeath = function(model, player)
 		end
 		broadcast()
 	end
-	task.delay(Config.RespawnTime, function()
-		if player then
-			if not player.Parent then
-				return
-			end
-			if state.Phase == "Round" and playerTeam[player] then
-				spawnInRound(player)
-			else
-				RoundService.SpawnInLobby(player)
-			end
-		else
+	-- Players respawn automatically (Players.RespawnTime); bots are respawned here
+	if not player then
+		task.delay(Config.RespawnTime, function()
 			local team = info and info.Team
 			model:Destroy()
 			if team and state.Phase == "Round" then
 				spawnBot(team)
 			end
-		end
-	end)
+		end)
+	end
 end
 
 -- -------------------------------------------------------------- game loop
@@ -376,6 +381,7 @@ end
 function RoundService.PlayerRemoving(player)
 	playerVotes[player] = nil
 	playerTeam[player] = nil
+	RoundService.KeepPosition[player] = nil
 end
 
 return RoundService

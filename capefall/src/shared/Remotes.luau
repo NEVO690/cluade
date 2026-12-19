@@ -38,12 +38,18 @@ if RunService:IsServer() then
 	end
 	folder.Parent = ReplicatedStorage
 else
-	local folder = ReplicatedStorage:WaitForChild("Remotes")
-	for _, name in ipairs(EVENTS) do
-		Remotes[name] = folder:WaitForChild(name)
+	local folder = ReplicatedStorage:WaitForChild("Remotes", 20)
+	if not folder then
+		error("The Capefall server script did not start (no Remotes folder). Check the Output window for a red server error.")
 	end
-	for _, name in ipairs(FUNCTIONS) do
-		Remotes[name] = folder:WaitForChild(name)
+	for _, list in ipairs({ EVENTS, FUNCTIONS }) do
+		for _, name in ipairs(list) do
+			local remote = folder:WaitForChild(name, 10)
+			if not remote then
+				error("Missing remote: " .. name)
+			end
+			Remotes[name] = remote
+		end
 	end
 end
 
