@@ -47,53 +47,38 @@ def band(draw, region, top, height, color):
 
 
 def shirt(look):
-    primary, secondary, glow, skin = (rgb(look[k]) for k in ("Primary", "Secondary", "Glow", "Skin"))
+    """Top in the primary colour with the chest emblem; arms stay bare, gloves on the hands."""
+    primary, secondary, glow = (rgb(look[k]) for k in ("Primary", "Secondary", "Glow"))
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     for region in TORSO.values():
         fill(d, region, primary)
     for name in ("front", "back", "right", "left"):
-        band(d, TORSO[name], 0, 12, secondary)  # collar
-        band(d, TORSO[name], 108, 14, secondary)  # belt
-        band(d, TORSO[name], 122, 6, shade(primary, 0.8))
+        band(d, TORSO[name], 0, 8, shade(primary, 0.8))  # neckline
     x, y, w, h = TORSO["front"]
-    # side panels + chest emblem (a diamond) + buckle
-    d.rectangle([x, y + 12, x + 16, y + 107], fill=shade(primary, 0.82) + (255,))
-    d.rectangle([x + w - 17, y + 12, x + w - 1, y + 107], fill=shade(primary, 0.82) + (255,))
-    cx, cy = x + w // 2, y + 52
+    cx, cy = x + w // 2, y + 56
     d.polygon([(cx, cy - 26), (cx + 22, cy), (cx, cy + 26), (cx - 22, cy)], fill=glow + (255,))
-    d.polygon([(cx, cy - 14), (cx + 12, cy), (cx, cy + 14), (cx - 12, cy)], fill=secondary + (255,))
-    d.rectangle([cx - 10, y + 108, cx + 10, y + 121], fill=glow + (255,))
-    # back: spine stripe
-    bx, by, bw, _ = TORSO["back"]
-    d.rectangle([bx + bw // 2 - 6, by + 12, bx + bw // 2 + 6, by + 107], fill=secondary + (255,))
     for limb in (RIGHT_LIMB, LEFT_LIMB):
-        for name, region in limb.items():
-            fill(d, region, primary)
         for name in ("front", "back", "right", "left"):
-            band(d, limb[name], 0, 18, secondary)  # shoulder
-            band(d, limb[name], 60, 8, glow)  # arm stripe
-            band(d, limb[name], 92, 36, secondary)  # glove
-            band(d, limb[name], 88, 4, glow)
-        fill(d, limb["up"], secondary)
+            band(d, limb[name], 96, 32, secondary)  # glove
         fill(d, limb["down"], secondary)
     return img
 
 
 def pants(look):
+    """Shorts in the secondary colour and boots in the primary colour; shins stay bare."""
     primary, secondary, glow = (rgb(look[k]) for k in ("Primary", "Secondary", "Glow"))
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     for name in ("front", "back", "right", "left"):
-        band(d, TORSO[name], 108, 20, secondary)  # hips
+        band(d, TORSO[name], 100, 28, secondary)  # waistband
     fill(d, TORSO["down"], secondary)
     for limb in (RIGHT_LIMB, LEFT_LIMB):
-        for name, region in limb.items():
-            fill(d, region, secondary)
+        fill(d, limb["up"], secondary)
         for name in ("front", "back", "right", "left"):
-            band(d, limb[name], 56, 6, glow)  # knee stripe
-            band(d, limb[name], 86, 42, primary)  # boot
-            band(d, limb[name], 82, 4, glow)
+            band(d, limb[name], 0, 56, secondary)  # shorts
+            band(d, limb[name], 52, 4, glow)
+            band(d, limb[name], 100, 28, primary)  # boot
         fill(d, limb["down"], shade(primary, 0.7))
     return img
 

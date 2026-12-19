@@ -202,21 +202,8 @@ local function dress(model, def)
 		pants.PantsTemplate = def.Pants
 		pants.Parent = model
 	end
-	-- Suit details: stripe down the chest, collar, sleeve and leg trims
-	piece(model, "UpperTorso", Vector3.new(2.04, 0.3, 1.04), CFrame.new(0, 0.62, 0), def.Secondary)
-	piece(model, "UpperTorso", Vector3.new(0.34, 1.5, 0.08), CFrame.new(-0.72, 0, -0.5), def.Secondary)
-	piece(model, "UpperTorso", Vector3.new(0.34, 1.5, 0.08), CFrame.new(0.72, 0, -0.5), def.Secondary)
-	piece(model, "RightUpperArm", Vector3.new(1.06, 0.22, 1.06), CFrame.new(0, -0.3, 0), def.Glow, NEON)
-	piece(model, "LeftUpperArm", Vector3.new(1.06, 0.22, 1.06), CFrame.new(0, -0.3, 0), def.Glow, NEON)
-	piece(model, "RightLowerLeg", Vector3.new(1.06, 0.2, 1.06), CFrame.new(0, 0.35, 0), def.Primary)
-	piece(model, "LeftLowerLeg", Vector3.new(1.06, 0.2, 1.06), CFrame.new(0, 0.35, 0), def.Primary)
-	-- Always: chest emblem, belt, gloves, boots
-	piece(model, "UpperTorso", Vector3.new(0.7, 0.7, 0.12), CFrame.new(0, 0.15, -0.52) * CFrame.Angles(0, 0, rad(45)), def.Glow, NEON)
-	piece(model, "LowerTorso", Vector3.new(2.08, 0.32, 1.08), CFrame.new(0, 0.1, 0), def.Secondary)
-	piece(model, "RightHand", Vector3.new(1.08, 0.5, 1.08), CFrame.new(), def.Secondary)
-	piece(model, "LeftHand", Vector3.new(1.08, 0.5, 1.08), CFrame.new(), def.Secondary)
-	piece(model, "RightFoot", Vector3.new(1.1, 0.5, 1.15), CFrame.new(), def.Primary)
-	piece(model, "LeftFoot", Vector3.new(1.1, 0.5, 1.15), CFrame.new(), def.Primary)
+	-- Chest emblem in the hero's glow colour
+	piece(model, "UpperTorso", Vector3.new(0.7, 0.7, 0.1), CFrame.new(0, 0.15, -0.5) * CFrame.Angles(0, 0, rad(45)), def.Glow, NEON)
 	for _, acc in ipairs(def.Acc) do
 		local build = ACCESSORY[acc]
 		if build then
@@ -322,13 +309,21 @@ local function isClutter(inst)
 	return false
 end
 
+-- Avatar-style skin: skin-coloured head, arms and shins, a top in the hero's
+-- primary colour, shorts and gloves in the secondary colour, primary boots.
 local function limbColor(def, name)
 	if name == "Head" then
 		return def.Skin
-	elseif string.find(name, "Leg") or string.find(name, "Foot") then
+	elseif name == "UpperTorso" or name == "Torso" then
+		return def.Primary
+	elseif name == "LowerTorso" or string.find(name, "UpperLeg") or name == "Left Leg" or name == "Right Leg" then
 		return def.Secondary
+	elseif string.find(name, "Hand") then
+		return def.Secondary
+	elseif string.find(name, "Foot") then
+		return def.Primary
 	end
-	return def.Primary
+	return def.Skin -- arms and lower legs
 end
 
 -- Turns whatever avatar spawned into a plain blocky body in the hero's colours.
@@ -459,6 +454,9 @@ function CharacterService.SpawnBot(charId, cframe, team, parent)
 			return nil
 		end
 		model = result
+	end
+	if not model:GetAttribute("CustomModel") then
+		pcall(reskin, model, def)
 	end
 	model.Name = "[BOT] " .. def.Name
 	model:SetAttribute("Bot", true)

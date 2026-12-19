@@ -217,16 +217,10 @@ def build_body(look):
     front = -S / 2  # y of the front of the body
     head_z, head_r = 1.39, 0.2
 
-    # Torso + skin details (collar, side panels, belt, emblem)
-    mb.box((0, 0, 0.99), (tw, S, 0.42), "Chest", MAT_PRIMARY)
-    mb.box((0, 0, 0.69), (tw, S, 0.18), "Hips", MAT_PRIMARY)
-    mb.box((0, 0, 1.175), (tw * 1.01, S * 1.02, 0.05), "Chest", MAT_SECONDARY)  # collar
-    mb.box((0, 0, 0.79), (tw * 1.02, S * 1.04, 0.06), "Hips", MAT_SECONDARY)  # belt
-    mb.box((0, front - 0.012, 0.79), (0.09, 0.02, 0.07), "Hips", MAT_GLOW)  # buckle
-    for side in (-1, 1):
-        mb.box((side * (tw / 2 - 0.04), front - 0.004, 0.99), (0.07, 0.012, 0.32), "Chest", MAT_SECONDARY)
+    # Torso: a top in the primary colour, shorts in the secondary colour, chest emblem
+    mb.box((0, 0, 0.99), (tw, S, 0.42), "Chest", MAT_PRIMARY, top=1.0, bottom=0.9)
+    mb.box((0, 0, 0.69), (tw * 0.9, S, 0.18), "Hips", MAT_SECONDARY, top=1.0, bottom=0.96)
     mb.box((0, front - 0.008, 1.0), (0.15, 0.016, 0.15), "Chest", MAT_GLOW, rot=Matrix.Rotation(math.radians(45), 3, "Y"))
-    mb.box((0, front - 0.014, 1.0), (0.08, 0.016, 0.08), "Chest", MAT_SECONDARY, rot=Matrix.Rotation(math.radians(45), 3, "Y"))
 
     # Head: rounded block with a friendly face
     mb.prism((0, 0, head_z), head_r, 0.36, "Head", MAT_SKIN)
@@ -240,19 +234,17 @@ def build_body(look):
     for side in (-1, 1):
         mb.box((side * 0.062, fy, head_z - 0.06), (0.04, 0.012, 0.022), "Head", MAT_DARK, rot=Matrix.Rotation(math.radians(side * -28), 3, "Y"))
 
+    # Rounded limbs: bare arms with gloves, shorts over bare shins, boots
+    r = lw / 2
     for side, tag in ((-1, "R"), (1, "L")):
         x = side * sx
-        mb.box((x, 0, 1.05), (lw, S, 0.3), f"UpperArm.{tag}", MAT_PRIMARY)
-        mb.box((x, 0, 1.17), (lw * 1.02, S * 1.02, 0.06), f"UpperArm.{tag}", MAT_SECONDARY)  # shoulder trim
-        mb.box((x, 0, 0.94), (lw * 1.03, S * 1.03, 0.04), f"UpperArm.{tag}", MAT_GLOW)  # arm stripe
-        mb.box((x, 0, 0.8), (lw, S, 0.2), f"LowerArm.{tag}", MAT_PRIMARY)
-        mb.box((x, 0, 0.65), (lw * 1.04, S * 1.04, 0.1), f"Hand.{tag}", MAT_SECONDARY)  # glove
+        mb.prism((x, 0, 1.05), r, 0.3, f"UpperArm.{tag}", MAT_SKIN, segments=10, chamfer=0.035)
+        mb.prism((x, 0, 0.8), r * 0.95, 0.22, f"LowerArm.{tag}", MAT_SKIN, segments=10, chamfer=0.03)
+        mb.prism((x, 0, 0.65), r * 1.02, 0.12, f"Hand.{tag}", MAT_SECONDARY, segments=10, chamfer=0.035)
         lx = side * hx
-        mb.box((lx, 0, 0.45), (lw * 0.98, S, 0.3), f"UpperLeg.{tag}", MAT_SECONDARY)
-        mb.box((lx, 0, 0.31), (lw * 1.01, S * 1.03, 0.035), f"UpperLeg.{tag}", MAT_GLOW)  # knee stripe
-        mb.box((lx, 0, 0.21), (lw * 0.98, S, 0.18), f"LowerLeg.{tag}", MAT_SECONDARY)
-        mb.box((lx, 0, 0.115), (lw * 1.03, S * 1.04, 0.07), f"LowerLeg.{tag}", MAT_PRIMARY)  # boot cuff
-        mb.box((lx, -0.015, 0.04), (lw * 1.0, S * 1.12, 0.08), f"Foot.{tag}", MAT_PRIMARY)
+        mb.prism((lx, 0, 0.45), r * 0.98, 0.3, f"UpperLeg.{tag}", MAT_SECONDARY, segments=10, chamfer=0.03)
+        mb.prism((lx, 0, 0.2), r * 0.92, 0.22, f"LowerLeg.{tag}", MAT_SKIN, segments=10, chamfer=0.03)
+        mb.box((lx, -0.02, 0.045), (lw * 0.98, S * 1.15, 0.09), f"Foot.{tag}", MAT_PRIMARY, top=0.9)
 
     # ---- hair (blocky, like avatar hair accessories) ----------------------
     hair = look.get("Hair", "None")

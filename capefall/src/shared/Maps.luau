@@ -16,7 +16,7 @@ Maps.Info = {
 	FrozenHarbor = {
 		Id = "FrozenHarbor", Name = "Frozen Harbor", Image = "",
 		Floor = Color3.fromRGB(200, 226, 240), FloorMaterial = Enum.Material.Ice,
-		Cover = Color3.fromRGB(52, 96, 140), CoverMaterial = Enum.Material.CorrugatedMetal,
+		Cover = Color3.fromRGB(52, 96, 140), CoverMaterial = Enum.Material.Metal,
 		Accent = Color3.fromRGB(160, 230, 255), Accent2 = Color3.fromRGB(255, 120, 60),
 		ClockTime = 8, Ambient = Color3.fromRGB(140, 160, 190), Fog = Color3.fromRGB(190, 215, 235), FogEnd = 500,
 		Style = "Harbor",
