@@ -1,0 +1,4003 @@
+<roblox version="4">
+  <Item class="Players" referent="0">
+    <Properties>
+      <string name="Name">Players</string>
+      <bool name="CharacterAutoLoads">false</bool>
+    </Properties>
+  </Item>
+  <Item class="ReplicatedStorage" referent="1">
+    <Properties>
+      <string name="Name">ReplicatedStorage</string>
+    </Properties>
+    <Item class="Folder" referent="2">
+      <Properties>
+        <string name="Name">Assets</string>
+      </Properties>
+      <Item class="Folder" referent="3">
+        <Properties>
+          <string name="Name">VFX</string>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Folder" referent="4">
+      <Properties>
+        <string name="Name">Shared</string>
+      </Properties>
+      <Item class="ModuleScript" referent="5">
+        <Properties>
+          <string name="Name">CharacterLooks</string>
+          <string name="Source">return {{
+	Acc = {"Visor", "Antenna"},
+	Build = "Normal",
+	Category = "Hero",
+	Element = "Lightning",
+	Glow = "#FFF275",
+	Id = "VoltKid",
+	Name = "Volt Kid",
+	Primary = "#FFD23F",
+	Rarity = "Common",
+	Secondary = "#1E3A8A",
+	Skin = "#E8B894",
+}, {
+	Acc = {"Shoulders"},
+	Build = "Bulk",
+	Category = "Hero",
+	Element = "Earth",
+	Glow = "#D9A066",
+	Id = "Stonewall",
+	Name = "Stonewall",
+	Primary = "#8B6B4A",
+	Rarity = "Common",
+	Secondary = "#4A3B2A",
+	Skin = "#B58A64",
+}, {
+	Acc = {"Hood"},
+	Build = "Slim",
+	Category = "Hero",
+	Element = "Ice",
+	Glow = "#C9F2FF",
+	Id = "Frostbyte",
+	Name = "Frostbyte",
+	Primary = "#7FD6FF",
+	Rarity = "Rare",
+	Secondary = "#1B4F72",
+	Skin = "#DDE9F2",
+}, {
+	Acc = {"Shoulders", "Mask"},
+	Build = "Bulk",
+	Category = "Hero",
+	Element = "Fire",
+	Glow = "#FF9F1C",
+	Id = "Emberfist",
+	Name = "Emberfist",
+	Primary = "#E4572E",
+	Rarity = "Rare",
+	Secondary = "#2B2B2B",
+	Skin = "#C98A5E",
+}, {
+	Acc = {"Visor", "Cape"},
+	Build = "Slim",
+	Category = "Hero",
+	Element = "Wind",
+	Glow = "#B8FFE0",
+	Id = "GaleRunner",
+	Name = "Gale Runner",
+	Primary = "#3DDC97",
+	Rarity = "SuperRare",
+	Secondary = "#F4F4F4",
+	Skin = "#E0AC88",
+}, {
+	Acc = {"Halo", "Cape"},
+	Build = "Slim",
+	Category = "Hero",
+	Element = "Light",
+	Glow = "#FFFFFF",
+	Id = "Lumina",
+	Name = "Lumina",
+	Primary = "#FFF1C1",
+	Rarity = "Epic",
+	Secondary = "#E0A100",
+	Skin = "#F2D2B6",
+}, {
+	Acc = {"Shoulders", "Visor"},
+	Build = "Bulk",
+	Category = "Hero",
+	Element = "Metal",
+	Glow = "#FF5E5B",
+	Id = "Ironhowl",
+	Name = "Ironhowl",
+	Primary = "#9AA5B1",
+	Rarity = "Epic",
+	Secondary = "#C0392B",
+	Skin = "#8D99A6",
+}, {
+	Acc = {"Crown", "Cape", "Shoulders"},
+	Build = "Normal",
+	Category = "Hero",
+	Element = "Time",
+	Glow = "#7DF9FF",
+	Id = "ChronoKnight",
+	Name = "Chrono Knight",
+	Primary = "#B08D57",
+	Rarity = "Mythic",
+	Secondary = "#1F2A44",
+	Skin = "#D8B090",
+}, {
+	Acc = {"Halo", "Shoulders", "Cape"},
+	Build = "Bulk",
+	Category = "Hero",
+	Element = "Solar",
+	Glow = "#FFD000",
+	Id = "SolarTitan",
+	Name = "Solar Titan",
+	Primary = "#FF8C00",
+	Rarity = "Legendary",
+	Secondary = "#FFE066",
+	Skin = "#C9895A",
+}, {
+	Acc = {"Hood", "Spikes"},
+	Build = "Slim",
+	Category = "Hero",
+	Element = "Rift",
+	Glow = "#FF4FD8",
+	Id = "Riftwalker",
+	Name = "Riftwalker",
+	Primary = "#C2185B",
+	Rarity = "Chaos",
+	Secondary = "#12121F",
+	Skin = "#CDB4DB",
+}, {
+	Acc = {"Crown", "Wings", "Cape"},
+	Build = "Normal",
+	Category = "Hero",
+	Element = "Cosmic",
+	Glow = "#9AE6FF",
+	Id = "AstralSovereign",
+	Name = "Astral Sovereign",
+	Primary = "#5B2A86",
+	Rarity = "Cosmo",
+	Secondary = "#0B0B2B",
+	Skin = "#B9C6F2",
+}, {
+	Acc = {"Mask"},
+	Build = "Normal",
+	Category = "Villain",
+	Element = "Shadow",
+	Glow = "#FF3B3B",
+	Id = "Grimjack",
+	Name = "Grimjack",
+	Primary = "#5A5A66",
+	Rarity = "Common",
+	Secondary = "#B22222",
+	Skin = "#C9A183",
+}, {
+	Acc = {"Mask", "Spikes"},
+	Build = "Slim",
+	Category = "Villain",
+	Element = "Toxic",
+	Glow = "#B6FF3B",
+	Id = "Toxin",
+	Name = "Toxin",
+	Primary = "#6BBF3B",
+	Rarity = "Common",
+	Secondary = "#2E2E2E",
+	Skin = "#A9C98A",
+}, {
+	Acc = {"Hood"},
+	Build = "Slim",
+	Category = "Villain",
+	Element = "Hex",
+	Glow = "#D58CFF",
+	Id = "Hexa",
+	Name = "Hexa",
+	Primary = "#8E44AD",
+	Rarity = "Rare",
+	Secondary = "#1C1C2E",
+	Skin = "#D9C2E8",
+}, {
+	Acc = {"Shoulders", "Spikes"},
+	Build = "Bulk",
+	Category = "Villain",
+	Element = "Metal",
+	Glow = "#FFB347",
+	Id = "Scrapjaw",
+	Name = "Scrapjaw",
+	Primary = "#B7410E",
+	Rarity = "Rare",
+	Secondary = "#4D4D4D",
+	Skin = "#8A8A8A",
+}, {
+	Acc = {"Hood", "Cape"},
+	Build = "Slim",
+	Category = "Villain",
+	Element = "Shadow",
+	Glow = "#7F5AF0",
+	Id = "Nightshade",
+	Name = "Nightshade",
+	Primary = "#2C2C54",
+	Rarity = "SuperRare",
+	Secondary = "#0F0F1A",
+	Skin = "#BDB2D6",
+}, {
+	Acc = {"Horns", "Cape"},
+	Build = "Bulk",
+	Category = "Villain",
+	Element = "Fire",
+	Glow = "#FF4500",
+	Id = "PyreLord",
+	Name = "Pyre Lord",
+	Primary = "#8B0000",
+	Rarity = "Epic",
+	Secondary = "#1A1A1A",
+	Skin = "#7A2E2E",
+}, {
+	Acc = {"Crown", "Cape", "Shoulders"},
+	Build = "Normal",
+	Category = "Villain",
+	Element = "Blood",
+	Glow = "#FF1744",
+	Id = "DreadBaron",
+	Name = "Dread Baron",
+	Primary = "#4A0E0E",
+	Rarity = "Mythic",
+	Secondary = "#C9A227",
+	Skin = "#D6CFC7",
+}, {
+	Acc = {"Horns", "Spikes"},
+	Build = "Bulk",
+	Category = "Villain",
+	Element = "Void",
+	Glow = "#8A2BE2",
+	Id = "Voidmaw",
+	Name = "Voidmaw",
+	Primary = "#1B1035",
+	Rarity = "Legendary",
+	Secondary = "#000000",
+	Skin = "#3A2A5E",
+}, {
+	Acc = {"Horns", "Wings"},
+	Build = "Slim",
+	Category = "Villain",
+	Element = "Chaos",
+	Glow = "#00FFD1",
+	Id = "Entropy",
+	Name = "Entropy",
+	Primary = "#111111",
+	Rarity = "Chaos",
+	Secondary = "#E6007E",
+	Skin = "#9A9A9A",
+}, {
+	Acc = {"Crown", "Wings", "Cape", "Horns"},
+	Build = "Normal",
+	Category = "Villain",
+	Element = "Null",
+	Glow = "#FF2E63",
+	Id = "NullKing",
+	Name = "Null King",
+	Primary = "#F5F5F5",
+	Rarity = "Cosmo",
+	Secondary = "#0A0A0A",
+	Skin = "#EDEDED",
+}}</string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="6">
+        <Properties>
+          <string name="Name">Characters</string>
+          <string name="Source"><![CDATA[-- Character roster: looks come from CharacterLooks.json (shared with the
+-- Blender asset script), gameplay kits are defined here.
+--
+-- Every character has 5 ability slots: Punch, Ability1, Ability2, Ability3, Ultimate.
+-- A slot left out of a kit shows as "Coming Soon" in game (planned for a later update).
+--
+-- Icon: paste a decal id ("rbxassetid://123") per character in ICONS below.
+local Looks = require(script.Parent.CharacterLooks)
+
+local ICONS = {
+	-- VoltKid = "rbxassetid://0000000",
+}
+
+local function ab(kind, name, cooldown, t)
+	t = t or {}
+	t.Kind = kind
+	t.Name = name
+	t.Cooldown = cooldown
+	return t
+end
+
+local function punch(name, damage, extra)
+	local t = extra or {}
+	t.Damage = damage
+	t.Range = t.Range or 7
+	t.Knockback = t.Knockback or 10
+	return ab("Melee", name, t.Cooldown or 0.45, t)
+end
+
+-- Ability kinds:
+--   Melee      Damage, Range
+--   Projectile Damage, Speed, Range, Radius, Count, Spread, Explode(radius), Pierce
+--   Beam       Damage, Range, Radius
+--   Dash       Damage, Range, Radius
+--   AoE        Damage, Radius           (around the user)
+--   Leap       Damage, Range, Radius    (jump to the aimed spot, then slam)
+--   Heal       Heal, Radius             (self + nearby allies)
+--   Buff       Duration, Shield(damage multiplier), Haste(true)
+-- Optional on any damaging ability: Knockback, Stun, Slow, Burn (seconds)
+local KITS = {
+	-- ===================== HEROES =====================
+	VoltKid = {
+		Punch = punch("Jolt Jab", 8),
+		Ability1 = ab("Projectile", "Spark Shot", 5, { Damage = 18, Speed = 110, Range = 90, Radius = 1.5 }),
+		Ability2 = ab("Dash", "Static Dash", 7, { Damage = 14, Range = 28 }),
+		Ability3 = ab("AoE", "Thunder Clap", 10, { Damage = 22, Radius = 14, Stun = 0.8, Knockback = 25 }),
+		Ultimate = ab("Beam", "Megavolt Cannon", 2, { Damage = 70, Range = 110, Radius = 5, Stun = 1 }),
+	},
+	Stonewall = {
+		Punch = punch("Boulder Fist", 11, { Knockback = 18 }),
+		Ability1 = ab("Buff", "Rock Skin", 12, { Duration = 4, Shield = 0.4 }),
+		Ultimate = ab("Leap", "Avalanche Drop", 2, { Damage = 65, Range = 45, Radius = 18, Stun = 1.2, Knockback = 40 }),
+	},
+	Frostbyte = {
+		Punch = punch("Frost Jab", 8),
+		Ability1 = ab("Projectile", "Ice Shards", 5, { Damage = 9, Speed = 120, Range = 80, Count = 3, Spread = 10, Slow = 2 }),
+		Ability2 = ab("AoE", "Frozen Ring", 9, { Damage = 16, Radius = 16, Slow = 3 }),
+		Ability3 = ab("Buff", "Ice Armor", 14, { Duration = 4, Shield = 0.5 }),
+		Ultimate = ab("AoE", "Absolute Zero", 2, { Damage = 55, Radius = 30, Stun = 2 }),
+	},
+	Emberfist = {
+		Punch = punch("Cinder Hook", 10, { Burn = 2 }),
+		Ability1 = ab("Projectile", "Fireball", 6, { Damage = 24, Speed = 90, Range = 90, Radius = 2, Explode = 9, Burn = 3 }),
+		Ability2 = ab("Dash", "Blaze Rush", 8, { Damage = 18, Range = 30, Burn = 2 }),
+		Ultimate = ab("Leap", "Meteor Smash", 2, { Damage = 75, Range = 55, Radius = 20, Burn = 4, Knockback = 45 }),
+	},
+	GaleRunner = {
+		Punch = punch("Quick Strike", 7, { Cooldown = 0.35 }),
+		Ability1 = ab("Dash", "Slipstream", 4, { Damage = 12, Range = 35 }),
+		Ability2 = ab("Projectile", "Air Cutter", 6, { Damage = 16, Speed = 140, Range = 100, Radius = 3, Pierce = true }),
+		Ability3 = ab("Buff", "Tailwind", 12, { Duration = 5, Haste = true }),
+		Ultimate = ab("AoE", "Cyclone", 2, { Damage = 50, Radius = 26, Knockback = 70 }),
+	},
+	Lumina = {
+		Punch = punch("Glint Palm", 8),
+		Ability1 = ab("Beam", "Light Lance", 6, { Damage = 22, Range = 80, Radius = 2.5 }),
+		Ability2 = ab("Heal", "Radiance", 14, { Heal = 35, Radius = 18 }),
+		Ability3 = ab("Projectile", "Prism Orbs", 8, { Damage = 8, Speed = 100, Range = 80, Count = 5, Spread = 9 }),
+		Ultimate = ab("Beam", "Dawnbreaker", 2, { Damage = 85, Range = 130, Radius = 7 }),
+	},
+	Ironhowl = {
+		Punch = punch("Steel Claw", 12),
+		Ability1 = ab("AoE", "War Howl", 10, { Damage = 15, Radius = 15, Stun = 1 }),
+		Ultimate = ab("Dash", "Iron Stampede", 2, { Damage = 70, Range = 55, Radius = 7, Knockback = 50 }),
+	},
+	ChronoKnight = {
+		Punch = punch("Clockwork Slash", 9),
+		Ability1 = ab("AoE", "Time Lock", 12, { Damage = 10, Radius = 14, Stun = 1.8 }),
+		Ability2 = ab("Dash", "Rewind Step", 5, { Damage = 15, Range = 30 }),
+		Ability3 = ab("Projectile", "Hourglass Bolt", 7, { Damage = 26, Speed = 100, Range = 100, Radius = 2, Slow = 3 }),
+		Ultimate = ab("AoE", "Epoch Collapse", 2, { Damage = 70, Radius = 32, Stun = 2.5 }),
+	},
+	SolarTitan = {
+		Punch = punch("Sunforged Fist", 13, { Burn = 2 }),
+		Ability1 = ab("Beam", "Sun Ray", 6, { Damage = 28, Range = 90, Radius = 3, Burn = 2 }),
+		Ability2 = ab("Leap", "Solar Leap", 9, { Damage = 30, Range = 45, Radius = 14, Knockback = 30 }),
+		Ability3 = ab("Buff", "Corona", 14, { Duration = 5, Shield = 0.35 }),
+		Ultimate = ab("Projectile", "Supernova", 2, { Damage = 110, Speed = 70, Range = 120, Radius = 4, Explode = 28, Burn = 4 }),
+	},
+	Riftwalker = {
+		Punch = punch("Phase Strike", 9),
+		Ability1 = ab("Dash", "Blink", 3.5, { Damage = 10, Range = 45 }),
+		Ability2 = ab("Projectile", "Rift Bolts", 6, { Damage = 18, Speed = 130, Range = 100, Count = 2, Spread = 6 }),
+		Ultimate = ab("Leap", "Dimensional Tear", 2, { Damage = 90, Range = 80, Radius = 22, Stun = 1.5 }),
+	},
+	AstralSovereign = {
+		Punch = punch("Starfall Palm", 12),
+		Ability1 = ab("Projectile", "Star Volley", 6, { Damage = 10, Speed = 120, Range = 100, Count = 7, Spread = 7 }),
+		Ability2 = ab("Leap", "Comet Dive", 8, { Damage = 35, Range = 60, Radius = 16, Knockback = 35 }),
+		Ability3 = ab("Heal", "Nebula Veil", 15, { Heal = 50, Radius = 20 }),
+		Ultimate = ab("Beam", "Galactic Judgment", 2, { Damage = 130, Range = 150, Radius = 9, Stun = 1.5 }),
+	},
+
+	-- ===================== VILLAINS =====================
+	Grimjack = {
+		Punch = punch("Knuckle Duster", 9),
+		Ability1 = ab("Projectile", "Throwing Knife", 5, { Damage = 17, Speed = 130, Range = 90, Radius = 1.2 }),
+		Ability2 = ab("Dash", "Shoulder Charge", 7, { Damage = 16, Range = 26, Stun = 0.5 }),
+		Ability3 = ab("AoE", "Smoke Bomb", 10, { Damage = 12, Radius = 14, Slow = 3 }),
+		Ultimate = ab("Projectile", "Crime Spree", 2, { Damage = 12, Speed = 130, Range = 90, Count = 9, Spread = 8 }),
+	},
+	Toxin = {
+		Punch = punch("Venom Swipe", 8, { Burn = 2 }),
+		Ability1 = ab("Projectile", "Acid Spit", 6, { Damage = 16, Speed = 90, Range = 80, Radius = 2, Explode = 8, Burn = 3 }),
+		Ultimate = ab("AoE", "Toxic Cloud", 2, { Damage = 45, Radius = 24, Burn = 5, Slow = 3 }),
+	},
+	Hexa = {
+		Punch = punch("Hex Touch", 7),
+		Ability1 = ab("Projectile", "Hex Bolt", 5, { Damage = 20, Speed = 110, Range = 90, Radius = 1.8, Slow = 2 }),
+		Ability2 = ab("AoE", "Curse Circle", 10, { Damage = 18, Radius = 15, Stun = 1 }),
+		Ability3 = ab("Heal", "Soul Siphon", 14, { Heal = 30, Radius = 0 }),
+		Ultimate = ab("Beam", "Doom Ray", 2, { Damage = 80, Range = 120, Radius = 6 }),
+	},
+	Scrapjaw = {
+		Punch = punch("Wrench Smash", 12, { Knockback = 16 }),
+		Ability1 = ab("Dash", "Buzzsaw Rush", 7, { Damage = 20, Range = 28 }),
+		Ability2 = ab("AoE", "Scrap Blast", 9, { Damage = 22, Radius = 13, Knockback = 30 }),
+		Ultimate = ab("Leap", "Junk Crusher", 2, { Damage = 78, Range = 50, Radius = 20, Stun = 1 }),
+	},
+	Nightshade = {
+		Punch = punch("Shade Cut", 8, { Cooldown = 0.38 }),
+		Ability1 = ab("Dash", "Shadow Step", 4, { Damage = 14, Range = 40 }),
+		Ability2 = ab("Projectile", "Night Daggers", 6, { Damage = 10, Speed = 140, Range = 90, Count = 3, Spread = 8 }),
+		Ability3 = ab("Buff", "Veil", 13, { Duration = 4, Haste = true, Shield = 0.7 }),
+		Ultimate = ab("Dash", "Eclipse Strike", 2, { Damage = 85, Range = 70, Radius = 8 }),
+	},
+	PyreLord = {
+		Punch = punch("Brimstone Fist", 12, { Burn = 2 }),
+		Ability1 = ab("Projectile", "Hellfire Orb", 6, { Damage = 28, Speed = 85, Range = 90, Radius = 2.5, Explode = 10, Burn = 3 }),
+		Ability2 = ab("AoE", "Flame Ring", 9, { Damage = 20, Radius = 16, Burn = 3 }),
+		Ability3 = ab("Leap", "Infernal Leap", 10, { Damage = 28, Range = 45, Radius = 13 }),
+		Ultimate = ab("AoE", "Inferno", 2, { Damage = 75, Radius = 30, Burn = 5 }),
+	},
+	DreadBaron = {
+		Punch = punch("Cane Strike", 11),
+		Ability1 = ab("Beam", "Blood Lance", 6, { Damage = 26, Range = 85, Radius = 2.5 }),
+		Ability2 = ab("Heal", "Crimson Feast", 14, { Heal = 40, Radius = 0 }),
+		Ability3 = ab("AoE", "Dread Aura", 11, { Damage = 14, Radius = 16, Stun = 1.5 }),
+		Ultimate = ab("Projectile", "Baron's Decree", 2, { Damage = 100, Speed = 75, Range = 120, Radius = 4, Explode = 26 }),
+	},
+	Voidmaw = {
+		Punch = punch("Maw Bite", 14),
+		Ability1 = ab("AoE", "Void Pull", 9, { Damage = 18, Radius = 20, Knockback = -45 }),
+		Ability2 = ab("Leap", "Maw Slam", 9, { Damage = 34, Range = 45, Radius = 15 }),
+		Ultimate = ab("Beam", "Devour", 2, { Damage = 115, Range = 120, Radius = 8 }),
+	},
+	Entropy = {
+		Punch = punch("Glitch Jab", 10),
+		Ability1 = ab("Projectile", "Chaos Shards", 5, { Damage = 11, Speed = 130, Range = 90, Count = 5, Spread = 9 }),
+		Ability2 = ab("Dash", "Glitch", 3.5, { Damage = 12, Range = 42 }),
+		Ability3 = ab("AoE", "Unravel", 10, { Damage = 24, Radius = 18, Slow = 3, Burn = 3 }),
+		Ultimate = ab("AoE", "Heat Death", 2, { Damage = 95, Radius = 36, Stun = 2 }),
+	},
+	NullKing = {
+		Punch = punch("Royal Backhand", 13, { Knockback = 20 }),
+		Ability1 = ab("Beam", "Erase", 6, { Damage = 32, Range = 95, Radius = 3 }),
+		Ability2 = ab("Leap", "Throne Fall", 8, { Damage = 38, Range = 60, Radius = 17, Stun = 0.8 }),
+		Ability3 = ab("Buff", "Null Field", 14, { Duration = 5, Shield = 0.25 }),
+		Ultimate = ab("Projectile", "Oblivion", 2, { Damage = 70, Speed = 80, Range = 120, Radius = 3.5, Count = 3, Spread = 14, Explode = 20 }),
+	},
+}
+
+local BASE_HEALTH = {
+	Common = 100, Rare = 110, SuperRare = 120, Epic = 130, Mythic = 145,
+	Season = 150, Legendary = 160, Chaos = 175, Cosmo = 190,
+}
+local BUILD_HEALTH = { Slim = -10, Normal = 0, Bulk = 15 }
+local BUILD_SPEED = { Slim = 21, Normal = 19, Bulk = 17 }
+
+local Characters = {}
+Characters.List = {} -- ordered
+Characters.ById = {}
+
+for _, look in ipairs(Looks) do
+	local def = {
+		Id = look.Id,
+		Name = look.Name,
+		Category = look.Category, -- "Hero" | "Villain"
+		Rarity = look.Rarity,
+		Element = look.Element,
+		Build = look.Build,
+		Acc = look.Acc,
+		Primary = Color3.fromHex(look.Primary),
+		Secondary = Color3.fromHex(look.Secondary),
+		Glow = Color3.fromHex(look.Glow),
+		Skin = Color3.fromHex(look.Skin),
+		Icon = ICONS[look.Id] or "", -- left empty on purpose: add your own icons
+		ModelName = look.Id, -- ServerStorage.CharacterModels[ModelName] overrides the default rig
+		Health = BASE_HEALTH[look.Rarity] + BUILD_HEALTH[look.Build],
+		Speed = BUILD_SPEED[look.Build],
+		Abilities = KITS[look.Id] or {},
+	}
+	table.insert(Characters.List, def)
+	Characters.ById[def.Id] = def
+end
+
+function Characters.Get(id)
+	return Characters.ById[id]
+end
+
+function Characters.ByRarity(rarityId)
+	local out = {}
+	for _, def in ipairs(Characters.List) do
+		if def.Rarity == rarityId then
+			table.insert(out, def)
+		end
+	end
+	return out
+end
+
+function Characters.ByCategory(category)
+	local out = {}
+	for _, def in ipairs(Characters.List) do
+		if def.Category == category then
+			table.insert(out, def)
+		end
+	end
+	return out
+end
+
+return Characters
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="7">
+        <Properties>
+          <string name="Name">Config</string>
+          <string name="Source"><![CDATA[-- Global tuning values for Capefall.
+return {
+	GameName = "CAPEFALL",
+	Subtitle = "Heroes vs Villains",
+
+	-- Round flow
+	MinPlayers = 1, -- set to 2+ for public servers
+	Intermission = 25,
+	RoundTime = 240,
+	ResultsTime = 8,
+	KillsToWin = 25,
+	RespawnTime = 4,
+	BotsFillTeamTo = 2, -- bots fill each team up to this many fighters (0 = no bots)
+
+	-- Economy
+	StartCoins = 600,
+	KillCoins = 15,
+	WinCoins = 150,
+	LoseCoins = 60,
+
+	-- Starters (always owned)
+	StarterHero = "VoltKid",
+	StarterVillain = "Grimjack",
+
+	-- Ultimate charge (0..100)
+	UltPerDamage = 0.4,
+	UltPerSecond = 1,
+
+	-- Ability slots, in HUD order
+	Slots = { "Punch", "Ability1", "Ability2", "Ability3", "Ultimate" },
+	SlotKeys = { Punch = "M1", Ability1 = "Q", Ability2 = "E", Ability3 = "R", Ultimate = "G" },
+
+	-- World placement
+	LobbyOrigin = Vector3.new(0, 400, 0),
+	MapOrigin = Vector3.new(0, 0, 0),
+
+	-- Animation asset ids. Upload the animations exported from Blender
+	-- (blender/out/characters/*.fbx), then paste the ids here.
+	-- 0 = use the built-in procedural fallback pose.
+	Animations = {
+		Punch = 0,
+		Cast = 0,
+		Slam = 0,
+		Dash = 0,
+		Channel = 0,
+		Ultimate = 0,
+	},
+}
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="8">
+        <Properties>
+          <string name="Name">Crates</string>
+          <string name="Source"><![CDATA[-- Crates sold in the lobby. Weights are relative chances per rarity.
+local Rarities = require(script.Parent.Rarities)
+local Characters = require(script.Parent.Characters)
+
+local Crates = {}
+
+Crates.Order = { "Street", "Elite", "Cosmic" }
+
+Crates.Info = {
+	Street = {
+		Id = "Street", Name = "Street Crate", Price = 250, Color = Color3.fromRGB(120, 144, 156),
+		Weights = { Common = 62, Rare = 26, SuperRare = 9, Epic = 2.5, Mythic = 0.45, Legendary = 0.04, Chaos = 0.009, Cosmo = 0.001 },
+	},
+	Elite = {
+		Id = "Elite", Name = "Elite Crate", Price = 900, Color = Color3.fromRGB(165, 94, 234),
+		Weights = { Common = 20, Rare = 38, SuperRare = 26, Epic = 12, Mythic = 3.4, Legendary = 0.5, Chaos = 0.08, Cosmo = 0.02 },
+	},
+	Cosmic = {
+		Id = "Cosmic", Name = "Cosmic Crate", Price = 3500, Color = Color3.fromRGB(120, 235, 255),
+		Weights = { Rare = 15, SuperRare = 35, Epic = 30, Mythic = 14, Legendary = 4.5, Chaos = 1.2, Cosmo = 0.3 },
+	},
+}
+
+-- Only rarities that are available AND have at least one character can roll.
+local function rollable(rarityId)
+	return Rarities.Info[rarityId].Available and #Characters.ByRarity(rarityId) > 0
+end
+
+-- Returns { {Rarity=id, Chance=percent}, ... } from lowest to highest rarity.
+function Crates.Odds(crateId)
+	local crate = Crates.Info[crateId]
+	local total = 0
+	for rarityId, w in pairs(crate.Weights) do
+		if rollable(rarityId) then
+			total += w
+		end
+	end
+	local odds = {}
+	for _, rarityId in ipairs(Rarities.Order) do
+		local w = crate.Weights[rarityId]
+		if w and rollable(rarityId) then
+			table.insert(odds, { Rarity = rarityId, Chance = w / total * 100 })
+		end
+	end
+	return odds
+end
+
+-- Returns a character id.
+function Crates.Roll(crateId, rng)
+	local odds = Crates.Odds(crateId)
+	local pick = rng:NextNumber() * 100
+	local chosen = odds[1].Rarity
+	local acc = 0
+	for _, entry in ipairs(odds) do
+		acc += entry.Chance
+		if pick <= acc then
+			chosen = entry.Rarity
+			break
+		end
+	end
+	local pool = Characters.ByRarity(chosen)
+	return pool[rng:NextInteger(1, #pool)].Id
+end
+
+return Crates
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="9">
+        <Properties>
+          <string name="Name">Maps</string>
+          <string name="Source"><![CDATA[-- The five battle maps. Three are offered for voting each intermission.
+-- Image: paste a decal id ("rbxassetid://123") to show a thumbnail on the vote card.
+local Maps = {}
+
+Maps.Order = { "NeonRooftops", "FrozenHarbor", "VolcanoCore", "SkyTemple", "Scrapyard" }
+
+Maps.Info = {
+	NeonRooftops = {
+		Id = "NeonRooftops", Name = "Neon Rooftops", Image = "",
+		Floor = Color3.fromRGB(38, 40, 54), FloorMaterial = Enum.Material.Concrete,
+		Cover = Color3.fromRGB(58, 62, 84), CoverMaterial = Enum.Material.Metal,
+		Accent = Color3.fromRGB(0, 229, 255), Accent2 = Color3.fromRGB(255, 0, 170),
+		ClockTime = 0, Ambient = Color3.fromRGB(70, 70, 110), Fog = Color3.fromRGB(20, 16, 40), FogEnd = 700,
+		Style = "Rooftops",
+	},
+	FrozenHarbor = {
+		Id = "FrozenHarbor", Name = "Frozen Harbor", Image = "",
+		Floor = Color3.fromRGB(200, 226, 240), FloorMaterial = Enum.Material.Ice,
+		Cover = Color3.fromRGB(52, 96, 140), CoverMaterial = Enum.Material.CorrugatedMetal,
+		Accent = Color3.fromRGB(160, 230, 255), Accent2 = Color3.fromRGB(255, 120, 60),
+		ClockTime = 8, Ambient = Color3.fromRGB(140, 160, 190), Fog = Color3.fromRGB(190, 215, 235), FogEnd = 500,
+		Style = "Harbor",
+	},
+	VolcanoCore = {
+		Id = "VolcanoCore", Name = "Volcano Core", Image = "",
+		Floor = Color3.fromRGB(44, 34, 34), FloorMaterial = Enum.Material.Basalt,
+		Cover = Color3.fromRGB(70, 48, 44), CoverMaterial = Enum.Material.Rock,
+		Accent = Color3.fromRGB(255, 96, 0), Accent2 = Color3.fromRGB(255, 200, 0),
+		ClockTime = 18.2, Ambient = Color3.fromRGB(130, 70, 50), Fog = Color3.fromRGB(70, 24, 10), FogEnd = 450,
+		Style = "Volcano",
+	},
+	SkyTemple = {
+		Id = "SkyTemple", Name = "Sky Temple", Image = "",
+		Floor = Color3.fromRGB(236, 228, 208), FloorMaterial = Enum.Material.Marble,
+		Cover = Color3.fromRGB(214, 200, 168), CoverMaterial = Enum.Material.Sandstone,
+		Accent = Color3.fromRGB(255, 214, 90), Accent2 = Color3.fromRGB(120, 200, 255),
+		ClockTime = 13, Ambient = Color3.fromRGB(170, 170, 180), Fog = Color3.fromRGB(200, 225, 255), FogEnd = 1200,
+		Style = "Temple",
+	},
+	Scrapyard = {
+		Id = "Scrapyard", Name = "Scrapyard", Image = "",
+		Floor = Color3.fromRGB(110, 92, 70), FloorMaterial = Enum.Material.Ground,
+		Cover = Color3.fromRGB(136, 84, 52), CoverMaterial = Enum.Material.CorrodedMetal,
+		Accent = Color3.fromRGB(255, 190, 60), Accent2 = Color3.fromRGB(120, 255, 120),
+		ClockTime = 16.5, Ambient = Color3.fromRGB(150, 130, 110), Fog = Color3.fromRGB(170, 140, 100), FogEnd = 600,
+		Style = "Scrapyard",
+	},
+}
+
+-- Picks `count` distinct random map ids.
+function Maps.PickOptions(count, rng)
+	local pool = table.clone(Maps.Order)
+	local picked = {}
+	for _ = 1, math.min(count, #pool) do
+		table.insert(picked, table.remove(pool, rng:NextInteger(1, #pool)))
+	end
+	return picked
+end
+
+return Maps
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="10">
+        <Properties>
+          <string name="Name">Rarities</string>
+          <string name="Source"><![CDATA[-- Rarity ladder, lowest to highest.
+-- "Season" exists in the ladder but is not obtainable yet.
+local Rarities = {}
+
+Rarities.Order = { "Common", "Rare", "SuperRare", "Epic", "Mythic", "Season", "Legendary", "Chaos", "Cosmo" }
+
+Rarities.Info = {
+	Common = { Name = "Common", Color = Color3.fromRGB(170, 176, 186), Available = true },
+	Rare = { Name = "Rare", Color = Color3.fromRGB(64, 156, 255), Available = true },
+	SuperRare = { Name = "Super Rare", Color = Color3.fromRGB(46, 213, 115), Available = true },
+	Epic = { Name = "Epic", Color = Color3.fromRGB(165, 94, 234), Available = true },
+	Mythic = { Name = "Mythic", Color = Color3.fromRGB(255, 71, 87), Available = true },
+	Season = { Name = "Season", Color = Color3.fromRGB(255, 159, 67), Available = false },
+	Legendary = { Name = "Legendary", Color = Color3.fromRGB(255, 211, 42), Available = true },
+	Chaos = { Name = "Chaos", Color = Color3.fromRGB(255, 0, 144), Available = true },
+	Cosmo = { Name = "Cosmo", Color = Color3.fromRGB(120, 235, 255), Available = true },
+}
+
+Rarities.Rank = {}
+for i, id in ipairs(Rarities.Order) do
+	Rarities.Rank[id] = i
+	Rarities.Info[id].Id = id
+	Rarities.Info[id].Rank = i
+end
+
+-- Coins refunded when a crate rolls a character you already own.
+Rarities.DuplicateRefund = {
+	Common = 60, Rare = 120, SuperRare = 250, Epic = 500, Mythic = 1000,
+	Season = 1500, Legendary = 2500, Chaos = 6000, Cosmo = 15000,
+}
+
+return Rarities
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="11">
+        <Properties>
+          <string name="Name">Remotes</string>
+          <string name="Source"><![CDATA[-- Creates (server) or waits for (client) all RemoteEvents / RemoteFunctions.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local EVENTS = {
+	"RoundState", -- server -> all : round/vote/score snapshot
+	"Profile", -- server -> one : coins, owned characters, equipped
+	"AbilityFx", -- server -> all : (model, charId, slot, origin, dir, target)
+	"BurstFx", -- server -> all : (position, radius, charId)
+	"HitFx", -- server -> all : (position, damage, charId)
+	"Knockback", -- server -> one : (velocity)
+	"Notify", -- server -> one : (text)
+	"UseAbility", -- client -> server : (slot, aimPosition)
+	"VoteMap", -- client -> server : (mapId)
+}
+local FUNCTIONS = {
+	"OpenCrate", -- (crateId) -> { Ok, CharId, IsNew, Refund, Error }
+	"Equip", -- (charId) -> boolean
+	"GetState", -- () -> profile, roundState
+}
+
+local Remotes = {}
+
+if RunService:IsServer() then
+	local folder = Instance.new("Folder")
+	folder.Name = "Remotes"
+	for _, name in ipairs(EVENTS) do
+		local r = Instance.new("RemoteEvent")
+		r.Name = name
+		r.Parent = folder
+		Remotes[name] = r
+	end
+	for _, name in ipairs(FUNCTIONS) do
+		local r = Instance.new("RemoteFunction")
+		r.Name = name
+		r.Parent = folder
+		Remotes[name] = r
+	end
+	folder.Parent = ReplicatedStorage
+else
+	local folder = ReplicatedStorage:WaitForChild("Remotes")
+	for _, name in ipairs(EVENTS) do
+		Remotes[name] = folder:WaitForChild(name)
+	end
+	for _, name in ipairs(FUNCTIONS) do
+		Remotes[name] = folder:WaitForChild(name)
+	end
+end
+
+return Remotes
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="ServerScriptService" referent="12">
+    <Properties>
+      <string name="Name">ServerScriptService</string>
+    </Properties>
+    <Item class="Script" referent="13">
+      <Properties>
+        <string name="Name">Server</string>
+        <token name="RunContext">0</token>
+        <string name="Source"><![CDATA[-- Capefall server entry point.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+Players.CharacterAutoLoads = false
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Remotes = require(Shared.Remotes)
+local Characters = require(Shared.Characters)
+local Crates = require(Shared.Crates)
+local Rarities = require(Shared.Rarities)
+
+local DataService = require(script.DataService)
+local Combat = require(script.CombatService)
+local WorldBuilder = require(script.WorldBuilder)
+local RoundService = require(script.RoundService)
+
+local rng = Random.new()
+
+WorldBuilder.BuildLobby()
+Combat.SetWorld(WorldBuilder.Folder)
+
+-- ------------------------------------------------------------------ crates
+
+local opening = {}
+
+Remotes.OpenCrate.OnServerInvoke = function(player, crateId)
+	local crate = type(crateId) == "string" and Crates.Info[crateId]
+	local profile = DataService.Get(player)
+	if not crate or not profile then
+		return { Ok = false, Error = "Crate unavailable." }
+	end
+	if opening[player] then
+		return { Ok = false, Error = "Already opening a crate." }
+	end
+	if profile.Coins < crate.Price then
+		return { Ok = false, Error = "Not enough coins." }
+	end
+	opening[player] = true
+	profile.Coins -= crate.Price
+	local charId = Crates.Roll(crateId, rng)
+	local def = Characters.Get(charId)
+	local isNew = DataService.Grant(player, charId)
+	local refund = 0
+	if not isNew then
+		refund = Rarities.DuplicateRefund[def.Rarity] or 0
+		profile.Coins += refund
+	end
+	DataService.Push(player)
+	task.spawn(DataService.Save, player)
+	task.delay(1.5, function()
+		opening[player] = nil
+	end)
+	return { Ok = true, CharId = charId, IsNew = isNew, Refund = refund }
+end
+
+Remotes.Equip.OnServerInvoke = function(player, charId)
+	if type(charId) ~= "string" then
+		return false
+	end
+	local ok = DataService.Equip(player, charId)
+	-- Show the new hero right away while standing in the lobby
+	local def = Characters.Get(charId)
+	if ok and def.Category == "Hero" and player.Character and player.Character:GetAttribute("Team") == "Lobby" then
+		local pivot = player.Character:GetPivot()
+		task.spawn(function()
+			local CharacterService = require(script.CharacterService)
+			CharacterService.SpawnPlayer(player, charId, pivot, "Lobby")
+		end)
+	end
+	return ok
+end
+
+Remotes.GetState.OnServerInvoke = function(player)
+	return DataService.Get(player), RoundService.State()
+end
+
+-- ----------------------------------------------------------------- players
+
+local function onPlayer(player)
+	DataService.Load(player)
+	RoundService.SpawnInLobby(player)
+end
+
+Players.PlayerAdded:Connect(onPlayer)
+for _, player in ipairs(Players:GetPlayers()) do
+	task.spawn(onPlayer, player)
+end
+
+Players.PlayerRemoving:Connect(function(player)
+	opening[player] = nil
+	RoundService.PlayerRemoving(player)
+	DataService.Release(player)
+end)
+
+game:BindToClose(function()
+	for _, player in ipairs(Players:GetPlayers()) do
+		DataService.Save(player)
+	end
+end)
+
+-- Keep lobby players from falling out of the world
+task.spawn(function()
+	while true do
+		task.wait(2)
+		for _, player in ipairs(Players:GetPlayers()) do
+			local model = player.Character
+			if model and model:GetAttribute("Team") == "Lobby" then
+				local root = model:FindFirstChild("HumanoidRootPart")
+				if root and root.Position.Y < WorldBuilder.LobbySpawn().Position.Y - 60 then
+					model:PivotTo(WorldBuilder.LobbySpawn())
+				end
+			end
+		end
+	end
+end)
+
+RoundService.Run()
+]]></string>
+      </Properties>
+      <Item class="ModuleScript" referent="14">
+        <Properties>
+          <string name="Name">CharacterService</string>
+          <string name="Source"><![CDATA[-- Spawns fighters (players and bots) and dresses the rig as the chosen character.
+--
+-- Default look: a blank R15 rig recoloured and fitted with costume parts.
+-- To use your own Blender model instead, import the FBX into Studio and put the
+-- rigged Model (needs a Humanoid + HumanoidRootPart) in
+-- ServerStorage.CharacterModels, named after the character id (e.g. "VoltKid").
+local Players = game:GetService("Players")
+local ServerStorage = game:GetService("ServerStorage")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Characters = require(Shared.Characters)
+local Rarities = require(Shared.Rarities)
+
+local CharacterService = {}
+
+-- Set by the round system: function(model, player?)
+CharacterService.OnDeath = nil
+
+local BUILD_SCALE = {
+	Slim = { Width = 0.88, Depth = 0.9, Height = 1.02 },
+	Normal = { Width = 1, Depth = 1, Height = 1 },
+	Bulk = { Width = 1.22, Depth = 1.15, Height = 1.08 },
+}
+
+local function describe(def)
+	local d = Instance.new("HumanoidDescription")
+	d.HeadColor = def.Skin
+	d.TorsoColor = def.Primary
+	d.LeftArmColor = def.Primary
+	d.RightArmColor = def.Primary
+	d.LeftLegColor = def.Secondary
+	d.RightLegColor = def.Secondary
+	local s = BUILD_SCALE[def.Build] or BUILD_SCALE.Normal
+	d.WidthScale = s.Width
+	d.DepthScale = s.Depth
+	d.HeightScale = s.Height
+	return d
+end
+
+local function piece(model, limbName, size, offset, color, opts)
+	local limb = model:FindFirstChild(limbName)
+	if not limb then
+		return nil
+	end
+	opts = opts or {}
+	local p = Instance.new("Part")
+	p.Name = "Costume"
+	p.Size = size
+	p.Color = color
+	p.Material = opts.Material or Enum.Material.SmoothPlastic
+	p.Transparency = opts.Transparency or 0
+	p.Shape = opts.Shape or Enum.PartType.Block
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.Massless = true
+	p.CastShadow = false
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.CFrame = limb.CFrame * offset
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = limb
+	weld.Part1 = p
+	weld.Parent = p
+	p.Parent = model
+	return p
+end
+
+local rad = math.rad
+local NEON = { Material = Enum.Material.Neon }
+
+local ACCESSORY = {
+	Cape = function(m, def)
+		piece(m, "UpperTorso", Vector3.new(2.1, 3.4, 0.12), CFrame.new(0, -1.0, 0.72) * CFrame.Angles(rad(12), 0, 0), def.Secondary, { Material = Enum.Material.Fabric })
+		piece(m, "UpperTorso", Vector3.new(2.2, 0.3, 0.5), CFrame.new(0, 0.72, 0.35), def.Secondary)
+	end,
+	Shoulders = function(m, def)
+		piece(m, "RightUpperArm", Vector3.new(1.35, 0.7, 1.35), CFrame.new(0.1, 0.45, 0), def.Secondary, { Material = Enum.Material.Metal })
+		piece(m, "LeftUpperArm", Vector3.new(1.35, 0.7, 1.35), CFrame.new(-0.1, 0.45, 0), def.Secondary, { Material = Enum.Material.Metal })
+	end,
+	Visor = function(m, def)
+		piece(m, "Head", Vector3.new(1.16, 0.26, 0.3), CFrame.new(0, 0.12, -0.5), def.Glow, NEON)
+	end,
+	Mask = function(m, def)
+		piece(m, "Head", Vector3.new(1.24, 0.38, 1.24), CFrame.new(0, 0.14, 0), def.Secondary)
+		piece(m, "Head", Vector3.new(0.26, 0.12, 0.1), CFrame.new(-0.25, 0.14, -0.62), def.Glow, NEON)
+		piece(m, "Head", Vector3.new(0.26, 0.12, 0.1), CFrame.new(0.25, 0.14, -0.62), def.Glow, NEON)
+	end,
+	Hood = function(m, def)
+		piece(m, "Head", Vector3.new(1.36, 0.4, 1.36), CFrame.new(0, 0.55, 0.04), def.Secondary, { Material = Enum.Material.Fabric })
+		piece(m, "Head", Vector3.new(1.36, 1.25, 0.3), CFrame.new(0, 0.05, 0.58), def.Secondary, { Material = Enum.Material.Fabric })
+		piece(m, "Head", Vector3.new(0.2, 1.0, 1.1), CFrame.new(-0.6, 0.1, 0.1), def.Secondary, { Material = Enum.Material.Fabric })
+		piece(m, "Head", Vector3.new(0.2, 1.0, 1.1), CFrame.new(0.6, 0.1, 0.1), def.Secondary, { Material = Enum.Material.Fabric })
+	end,
+	Horns = function(m, def)
+		piece(m, "Head", Vector3.new(0.22, 0.85, 0.22), CFrame.new(-0.45, 0.85, 0) * CFrame.Angles(0, 0, rad(22)), def.Glow, NEON)
+		piece(m, "Head", Vector3.new(0.22, 0.85, 0.22), CFrame.new(0.45, 0.85, 0) * CFrame.Angles(0, 0, rad(-22)), def.Glow, NEON)
+	end,
+	Halo = function(m, def)
+		piece(m, "Head", Vector3.new(0.1, 1.5, 1.5), CFrame.new(0, 1.15, 0) * CFrame.Angles(0, 0, rad(90)), def.Glow,
+			{ Material = Enum.Material.Neon, Shape = Enum.PartType.Cylinder, Transparency = 0.35 })
+	end,
+	Crown = function(m, def)
+		piece(m, "Head", Vector3.new(1.2, 0.22, 1.2), CFrame.new(0, 0.72, 0), def.Glow, NEON)
+		for i = 0, 3 do
+			local a = rad(i * 90 + 45)
+			piece(m, "Head", Vector3.new(0.2, 0.5, 0.2), CFrame.new(math.cos(a) * 0.62, 1.0, math.sin(a) * 0.62), def.Glow, NEON)
+		end
+	end,
+	Spikes = function(m, def)
+		for i = -1, 1 do
+			piece(m, "UpperTorso", Vector3.new(0.25, 0.9, 0.25), CFrame.new(i * 0.55, 0.4, 0.75) * CFrame.Angles(rad(-45), 0, 0), def.Glow, NEON)
+		end
+	end,
+	Wings = function(m, def)
+		local o = { Material = Enum.Material.Neon, Transparency = 0.25 }
+		piece(m, "UpperTorso", Vector3.new(3.0, 1.1, 0.1), CFrame.new(-1.9, 0.9, 0.7) * CFrame.Angles(0, rad(-20), rad(-28)), def.Glow, o)
+		piece(m, "UpperTorso", Vector3.new(3.0, 1.1, 0.1), CFrame.new(1.9, 0.9, 0.7) * CFrame.Angles(0, rad(20), rad(28)), def.Glow, o)
+		piece(m, "UpperTorso", Vector3.new(2.2, 0.8, 0.1), CFrame.new(-1.5, -0.2, 0.7) * CFrame.Angles(0, rad(-20), rad(-8)), def.Glow, o)
+		piece(m, "UpperTorso", Vector3.new(2.2, 0.8, 0.1), CFrame.new(1.5, -0.2, 0.7) * CFrame.Angles(0, rad(20), rad(8)), def.Glow, o)
+	end,
+	Antenna = function(m, def)
+		piece(m, "Head", Vector3.new(0.12, 0.8, 0.12), CFrame.new(0.35, 0.95, 0) * CFrame.Angles(0, 0, rad(-12)), def.Glow, NEON)
+	end,
+}
+
+local function dress(model, def)
+	-- Always: chest emblem, belt, gloves, boots
+	piece(model, "UpperTorso", Vector3.new(0.7, 0.7, 0.12), CFrame.new(0, 0.15, -0.52) * CFrame.Angles(0, 0, rad(45)), def.Glow, NEON)
+	piece(model, "LowerTorso", Vector3.new(2.08, 0.32, 1.08), CFrame.new(0, 0.1, 0), def.Secondary)
+	piece(model, "RightHand", Vector3.new(1.08, 0.5, 1.08), CFrame.new(), def.Secondary)
+	piece(model, "LeftHand", Vector3.new(1.08, 0.5, 1.08), CFrame.new(), def.Secondary)
+	piece(model, "RightFoot", Vector3.new(1.1, 0.5, 1.15), CFrame.new(), def.Primary)
+	piece(model, "LeftFoot", Vector3.new(1.1, 0.5, 1.15), CFrame.new(), def.Primary)
+	for _, acc in ipairs(def.Acc) do
+		local build = ACCESSORY[acc]
+		if build then
+			build(model, def)
+		end
+	end
+	-- Mythic and above glow
+	local root = model:FindFirstChild("HumanoidRootPart")
+	if root and Rarities.Rank[def.Rarity] >= Rarities.Rank.Mythic then
+		local light = Instance.new("PointLight")
+		light.Color = def.Glow
+		light.Range = 12
+		light.Brightness = 1.5
+		light.Parent = root
+		local aura = Instance.new("ParticleEmitter")
+		aura.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		aura.Color = ColorSequence.new(def.Glow)
+		aura.LightEmission = 1
+		aura.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(1, 0) })
+		aura.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) })
+		aura.Lifetime = NumberRange.new(0.8, 1.4)
+		aura.Rate = 6 + (Rarities.Rank[def.Rarity] - Rarities.Rank.Mythic) * 5
+		aura.Speed = NumberRange.new(1, 3)
+		aura.SpreadAngle = Vector2.new(180, 180)
+		aura.Parent = root
+	end
+end
+
+local function nameTag(model, def, displayName, team)
+	local head = model:FindFirstChild("Head")
+	if not head then
+		return
+	end
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "Tag"
+	gui.Size = UDim2.fromOffset(220, 44)
+	gui.StudsOffset = Vector3.new(0, 2.6, 0)
+	gui.MaxDistance = 120
+	gui.Adornee = head
+	local top = Instance.new("TextLabel")
+	top.BackgroundTransparency = 1
+	top.Size = UDim2.new(1, 0, 0.55, 0)
+	top.Font = Enum.Font.GothamBold
+	top.TextScaled = true
+	top.Text = displayName
+	top.TextColor3 = team == "Villains" and Color3.fromRGB(255, 90, 90) or team == "Heroes" and Color3.fromRGB(90, 170, 255) or Color3.new(1, 1, 1)
+	top.TextStrokeTransparency = 0.4
+	top.Parent = gui
+	local bottom = Instance.new("TextLabel")
+	bottom.BackgroundTransparency = 1
+	bottom.Position = UDim2.new(0, 0, 0.55, 0)
+	bottom.Size = UDim2.new(1, 0, 0.45, 0)
+	bottom.Font = Enum.Font.GothamMedium
+	bottom.TextScaled = true
+	bottom.Text = def.Name
+	bottom.TextColor3 = Rarities.Info[def.Rarity].Color
+	bottom.TextStrokeTransparency = 0.4
+	bottom.Parent = gui
+	gui.Parent = head
+end
+
+local function finish(model, def, cframe, team, displayName, player)
+	local hum = model:WaitForChild("Humanoid")
+	hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	hum.MaxHealth = def.Health
+	hum.Health = def.Health
+	hum.WalkSpeed = def.Speed
+	hum.BreakJointsOnDeath = false
+	model:SetAttribute("CharId", def.Id)
+	model:SetAttribute("Team", team)
+	model:SetAttribute("Ult", 0)
+	if not model:GetAttribute("CustomModel") then
+		dress(model, def)
+	end
+	nameTag(model, def, displayName, team)
+	model:PivotTo(cframe)
+	hum.Died:Once(function()
+		if CharacterService.OnDeath then
+			CharacterService.OnDeath(model, player)
+		end
+	end)
+end
+
+local function customModel(def)
+	local folder = ServerStorage:FindFirstChild("CharacterModels")
+	local template = folder and folder:FindFirstChild(def.ModelName)
+	if template and template:IsA("Model") and template:FindFirstChildOfClass("Humanoid") and template:FindFirstChild("HumanoidRootPart") then
+		local clone = template:Clone()
+		clone:SetAttribute("CustomModel", true)
+		return clone
+	end
+	return nil
+end
+
+-- Spawns `player` as character `charId`. Yields. Returns the character model.
+function CharacterService.SpawnPlayer(player, charId, cframe, team)
+	local def = Characters.Get(charId)
+	local custom = customModel(def)
+	if custom then
+		local old = player.Character
+		custom.Name = player.Name
+		player.Character = custom
+		custom.Parent = workspace
+		if old then
+			old:Destroy()
+		end
+	else
+		local ok, err = pcall(function()
+			player:LoadCharacterWithHumanoidDescription(describe(def))
+		end)
+		if not ok then
+			warn("[Capefall] Spawn failed:", err)
+			return nil
+		end
+	end
+	local model = player.Character
+	if not model or not player.Parent then
+		return nil
+	end
+	finish(model, def, cframe, team, player.DisplayName, player)
+	return model
+end
+
+-- Spawns an AI fighter. Yields. Returns the model.
+function CharacterService.SpawnBot(charId, cframe, team, parent)
+	local def = Characters.Get(charId)
+	local model = customModel(def)
+	if not model then
+		local ok, result = pcall(function()
+			return Players:CreateHumanoidModelFromDescription(describe(def), Enum.HumanoidRigType.R15)
+		end)
+		if not ok or not result then
+			warn("[Capefall] Bot spawn failed:", result)
+			return nil
+		end
+		model = result
+	end
+	model.Name = "[BOT] " .. def.Name
+	model:SetAttribute("Bot", true)
+	model.Parent = parent or workspace
+	finish(model, def, cframe, team, model.Name, nil)
+	return model
+end
+
+return CharacterService
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="15">
+        <Properties>
+          <string name="Name">CombatService</string>
+          <string name="Source"><![CDATA[-- Server-authoritative abilities, damage, status effects and ultimate charge.
+-- Works on any registered fighter model (player characters and bots).
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared.Config)
+local Characters = require(Shared.Characters)
+local Remotes = require(Shared.Remotes)
+
+local Combat = {}
+Combat.Enabled = false
+Combat.OnKill = nil -- function(victimModel, killerModel?)
+
+local fighters = {} -- [model] = { Def, Team, Player, Cooldowns, LastAttacker }
+local worldParams = RaycastParams.new()
+worldParams.FilterType = Enum.RaycastFilterType.Include
+
+function Combat.SetWorld(folder)
+	worldParams.FilterDescendantsInstances = { folder }
+end
+
+local function rootOf(model)
+	return model:FindFirstChild("HumanoidRootPart")
+end
+
+local function alive(model)
+	local hum = model.Parent and model:FindFirstChildOfClass("Humanoid")
+	return hum ~= nil and hum.Health > 0 and rootOf(model) ~= nil
+end
+
+function Combat.Register(model, team, player)
+	local def = Characters.Get(model:GetAttribute("CharId"))
+	fighters[model] = { Def = def, Team = team, Player = player, Cooldowns = {} }
+end
+
+function Combat.Unregister(model)
+	fighters[model] = nil
+end
+
+function Combat.Clear()
+	table.clear(fighters)
+end
+
+function Combat.Info(model)
+	return fighters[model]
+end
+
+function Combat.Fighters()
+	return fighters
+end
+
+local function enemiesOf(team)
+	local out = {}
+	for model, info in pairs(fighters) do
+		if info.Team ~= team and alive(model) then
+			table.insert(out, model)
+		end
+	end
+	return out
+end
+Combat.EnemiesOf = enemiesOf
+
+local function alliesOf(team)
+	local out = {}
+	for model, info in pairs(fighters) do
+		if info.Team == team and alive(model) then
+			table.insert(out, model)
+		end
+	end
+	return out
+end
+
+-- ---------------------------------------------------------------- statuses
+
+local function refreshSpeed(model)
+	local info = fighters[model]
+	local hum = model:FindFirstChildOfClass("Humanoid")
+	if not info or not hum then
+		return
+	end
+	local now = os.clock()
+	local speed = info.Def.Speed
+	if (model:GetAttribute("StunUntil") or 0) > now then
+		speed = 0
+	else
+		if (model:GetAttribute("SlowUntil") or 0) > now then
+			speed *= 0.5
+		end
+		if (model:GetAttribute("HasteUntil") or 0) > now then
+			speed *= 1.45
+		end
+	end
+	hum.WalkSpeed = speed
+end
+
+local function timed(model, attr, duration)
+	local untilTime = os.clock() + duration
+	if (model:GetAttribute(attr) or 0) < untilTime then
+		model:SetAttribute(attr, untilTime)
+	end
+	refreshSpeed(model)
+	task.delay(duration + 0.05, function()
+		if model.Parent then
+			refreshSpeed(model)
+		end
+	end)
+end
+
+local function addUlt(model, amount)
+	if model.Parent then
+		model:SetAttribute("Ult", math.clamp((model:GetAttribute("Ult") or 0) + amount, 0, 100))
+	end
+end
+
+-- ------------------------------------------------------------------ damage
+
+function Combat.Damage(attacker, victim, amount, ab, fromPos)
+	local vInfo = fighters[victim]
+	if not vInfo or not alive(victim) then
+		return
+	end
+	local hum = victim:FindFirstChildOfClass("Humanoid")
+	local root = rootOf(victim)
+	if (victim:GetAttribute("ShieldUntil") or 0) > os.clock() then
+		amount *= victim:GetAttribute("ShieldMult") or 1
+	end
+	amount = math.max(1, math.floor(amount + 0.5))
+	vInfo.LastAttacker = attacker
+	local aInfo = attacker and fighters[attacker]
+	if aInfo then
+		addUlt(attacker, amount * Config.UltPerDamage)
+	end
+	Remotes.HitFx:FireAllClients(root.Position, amount, aInfo and aInfo.Def.Id or vInfo.Def.Id)
+	hum:TakeDamage(amount)
+	if hum.Health <= 0 or not ab then
+		return
+	end
+
+	if ab.Knockback and ab.Knockback ~= 0 then
+		local from = fromPos or (attacker and rootOf(attacker) and rootOf(attacker).Position) or root.Position
+		local flat = (root.Position - from) * Vector3.new(1, 0, 1)
+		local dir = flat.Magnitude > 0.1 and flat.Unit or Vector3.new(0, 0, -1)
+		local velocity = dir * ab.Knockback + Vector3.new(0, math.abs(ab.Knockback) * 0.45, 0)
+		if vInfo.Player then
+			Remotes.Knockback:FireClient(vInfo.Player, velocity)
+		else
+			root.AssemblyLinearVelocity = velocity
+		end
+	end
+	if ab.Stun then
+		timed(victim, "StunUntil", ab.Stun)
+	end
+	if ab.Slow then
+		timed(victim, "SlowUntil", ab.Slow)
+	end
+	if ab.Burn then
+		local ticks = math.floor(ab.Burn)
+		local perTick = math.max(1, math.floor(amount * 0.12))
+		task.spawn(function()
+			for _ = 1, ticks do
+				task.wait(1)
+				if not alive(victim) or not fighters[victim] then
+					return
+				end
+				fighters[victim].LastAttacker = attacker
+				Remotes.HitFx:FireAllClients(rootOf(victim).Position, perTick, aInfo and aInfo.Def.Id or vInfo.Def.Id)
+				victim:FindFirstChildOfClass("Humanoid"):TakeDamage(perTick)
+			end
+		end)
+	end
+end
+
+local function damageInRadius(attacker, info, ab, center, radius)
+	local hits = 0
+	for _, enemy in ipairs(enemiesOf(info.Team)) do
+		if (rootOf(enemy).Position - center).Magnitude <= radius + 2 then
+			Combat.Damage(attacker, enemy, ab.Damage or 0, ab, center)
+			hits += 1
+		end
+	end
+	return hits
+end
+
+local function distanceToSegment(p, a, b)
+	local ab = b - a
+	local len2 = ab:Dot(ab)
+	if len2 < 1e-6 then
+		return (p - a).Magnitude
+	end
+	local t = math.clamp((p - a):Dot(ab) / len2, 0, 1)
+	return (p - (a + ab * t)).Magnitude
+end
+
+local function damageAlongSegment(attacker, info, ab, a, b, radius)
+	for _, enemy in ipairs(enemiesOf(info.Team)) do
+		if distanceToSegment(rootOf(enemy).Position, a, b) <= radius + 2 then
+			Combat.Damage(attacker, enemy, ab.Damage or 0, ab, a)
+		end
+	end
+end
+
+-- --------------------------------------------------------------- abilities
+
+local function rotate(dir, degrees)
+	return (CFrame.Angles(0, math.rad(degrees), 0) * dir)
+end
+
+local function launchProjectile(model, info, ab, origin, dir)
+	task.spawn(function()
+		local pos = origin + dir * 3
+		local travelled = 0
+		local hit = {}
+		local radius = ab.Radius or 1.5
+		local function explode(at)
+			Remotes.BurstFx:FireAllClients(at, ab.Explode, info.Def.Id)
+			damageInRadius(model, info, ab, at, ab.Explode)
+		end
+		while travelled < ab.Range do
+			local dt = RunService.Heartbeat:Wait()
+			local step = ab.Speed * dt
+			local wall = workspace:Raycast(pos, dir * step, worldParams)
+			local nextPos = wall and wall.Position or (pos + dir * step)
+			for _, enemy in ipairs(enemiesOf(info.Team)) do
+				if not hit[enemy] and distanceToSegment(rootOf(enemy).Position, pos, nextPos) <= radius + 2.2 then
+					if ab.Explode then
+						explode(rootOf(enemy).Position)
+						return
+					end
+					hit[enemy] = true
+					Combat.Damage(model, enemy, ab.Damage, ab, pos)
+					if not ab.Pierce then
+						return
+					end
+				end
+			end
+			if wall then
+				if ab.Explode then
+					explode(wall.Position)
+				end
+				return
+			end
+			pos = nextPos
+			travelled += step
+		end
+		if ab.Explode then
+			explode(pos)
+		end
+	end)
+end
+
+local KIND = {}
+
+function KIND.Melee(model, info, ab, origin, flat)
+	damageAlongSegment(model, info, ab, origin, origin + flat * ab.Range, 2.5)
+end
+
+function KIND.Projectile(model, info, ab, origin, _, dir)
+	local count = ab.Count or 1
+	local spread = ab.Spread or 0
+	for i = 1, count do
+		local angle = (i - (count + 1) / 2) * spread
+		launchProjectile(model, info, ab, origin, rotate(dir, angle))
+	end
+end
+
+function KIND.Beam(model, info, ab, origin, _, dir)
+	local wall = workspace:Raycast(origin, dir * ab.Range, worldParams)
+	local finish = wall and wall.Position or (origin + dir * ab.Range)
+	damageAlongSegment(model, info, ab, origin, finish, ab.Radius or 2)
+end
+
+function KIND.Dash(model, info, ab, origin, flat)
+	local wall = workspace:Raycast(origin, flat * ab.Range, worldParams)
+	local distance = wall and math.max(0, wall.Distance - 3) or ab.Range
+	local finish = origin + flat * distance
+	model:PivotTo(CFrame.lookAt(finish, finish + flat))
+	damageAlongSegment(model, info, ab, origin, finish, ab.Radius or 4)
+	return finish
+end
+
+function KIND.AoE(model, info, ab, origin)
+	damageInRadius(model, info, ab, origin, ab.Radius)
+end
+
+function KIND.Leap(model, info, ab, origin, flat, _, aim)
+	local offset = (aim - origin) * Vector3.new(1, 0, 1)
+	local distance = math.min(offset.Magnitude, ab.Range)
+	local target = origin + flat * distance
+	local ground = workspace:Raycast(target + Vector3.new(0, 40, 0), Vector3.new(0, -120, 0), worldParams)
+	local landing = origin
+	if ground then
+		landing = ground.Position + Vector3.new(0, 3.2, 0)
+		model:PivotTo(CFrame.lookAt(landing, landing + flat))
+	end
+	task.delay(0.12, function()
+		if fighters[model] and alive(model) then
+			damageInRadius(model, info, ab, landing, ab.Radius)
+		end
+	end)
+	return landing
+end
+
+function KIND.Heal(model, info, ab, origin)
+	for _, ally in ipairs(alliesOf(info.Team)) do
+		if ally == model or (rootOf(ally).Position - origin).Magnitude <= (ab.Radius or 0) then
+			local hum = ally:FindFirstChildOfClass("Humanoid")
+			hum.Health = math.min(hum.MaxHealth, hum.Health + ab.Heal)
+		end
+	end
+end
+
+function KIND.Buff(model, _, ab)
+	if ab.Shield then
+		model:SetAttribute("ShieldMult", ab.Shield)
+		model:SetAttribute("ShieldUntil", os.clock() + ab.Duration)
+	end
+	if ab.Haste then
+		timed(model, "HasteUntil", ab.Duration)
+	end
+end
+
+-- Tries to use `slot` aiming at world position `aim`. Returns true on success.
+function Combat.Use(model, slot, aim)
+	local info = fighters[model]
+	if not Combat.Enabled or not info or not alive(model) then
+		return false
+	end
+	local ab = info.Def.Abilities[slot]
+	if not ab then
+		return false
+	end
+	local now = os.clock()
+	if (model:GetAttribute("StunUntil") or 0) > now then
+		return false
+	end
+	if (info.Cooldowns[slot] or 0) > now then
+		return false
+	end
+	if slot == "Ultimate" then
+		if (model:GetAttribute("Ult") or 0) < 100 then
+			return false
+		end
+		model:SetAttribute("Ult", 0)
+	end
+	info.Cooldowns[slot] = now + ab.Cooldown - 0.05
+
+	local origin = rootOf(model).Position
+	local offset = aim - origin
+	if offset.Magnitude < 0.5 then
+		offset = rootOf(model).CFrame.LookVector
+	end
+	local flatOffset = offset * Vector3.new(1, 0, 1)
+	local flat = flatOffset.Magnitude > 0.1 and flatOffset.Unit or rootOf(model).CFrame.LookVector
+	-- 3D aim with limited pitch
+	local dir = Vector3.new(flat.X, math.clamp(offset.Unit.Y, -0.45, 0.45), flat.Z).Unit
+
+	if not info.Player then
+		model:PivotTo(CFrame.lookAt(origin, origin + flat))
+	end
+
+	local target = KIND[ab.Kind](model, info, ab, origin, flat, dir, aim)
+	Remotes.AbilityFx:FireAllClients(model, info.Def.Id, slot, origin, dir, target or (origin + flat * (ab.Range or 0)))
+	return true
+end
+
+-- ---------------------------------------------------------------- plumbing
+
+Remotes.UseAbility.OnServerEvent:Connect(function(player, slot, aim)
+	if type(slot) ~= "string" or typeof(aim) ~= "Vector3" then
+		return
+	end
+	if aim ~= aim or aim.Magnitude > 1e5 then
+		return
+	end
+	local model = player.Character
+	if model and fighters[model] then
+		Combat.Use(model, slot, aim)
+	end
+end)
+
+-- Passive ultimate charge + out-of-bounds kill
+task.spawn(function()
+	while true do
+		task.wait(1)
+		if Combat.Enabled then
+			for model in pairs(fighters) do
+				if alive(model) then
+					addUlt(model, Config.UltPerSecond)
+					if rootOf(model).Position.Y < Config.MapOrigin.Y - 60 then
+						model:FindFirstChildOfClass("Humanoid").Health = 0
+					end
+				end
+			end
+		end
+	end
+end)
+
+-- Called by the round system when a fighter dies.
+function Combat.HandleDeath(model)
+	local info = fighters[model]
+	if not info then
+		return nil
+	end
+	fighters[model] = nil
+	local killer = info.LastAttacker
+	local killerInfo = killer and fighters[killer]
+	if killerInfo then
+		addUlt(killer, 15)
+	end
+	return info, killerInfo
+end
+
+function Combat.PlayerOf(model)
+	return Players:GetPlayerFromCharacter(model)
+end
+
+return Combat
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="16">
+        <Properties>
+          <string name="Name">DataService</string>
+          <string name="Source"><![CDATA[-- Player profiles: coins, owned characters, equipped hero / villain.
+local DataStoreService = game:GetService("DataStoreService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared.Config)
+local Characters = require(Shared.Characters)
+local Remotes = require(Shared.Remotes)
+
+local DataService = {}
+local profiles = {}
+
+local store
+pcall(function()
+	store = DataStoreService:GetDataStore("Capefall_v1")
+end)
+
+local function defaults()
+	return {
+		Coins = Config.StartCoins,
+		Owned = { [Config.StarterHero] = true, [Config.StarterVillain] = true },
+		EquippedHero = Config.StarterHero,
+		EquippedVillain = Config.StarterVillain,
+		Kills = 0,
+		Wins = 0,
+	}
+end
+
+local function sanitize(data)
+	local d = defaults()
+	if type(data) ~= "table" then
+		return d
+	end
+	if type(data.Coins) == "number" then d.Coins = math.max(0, math.floor(data.Coins)) end
+	if type(data.Kills) == "number" then d.Kills = data.Kills end
+	if type(data.Wins) == "number" then d.Wins = data.Wins end
+	if type(data.Owned) == "table" then
+		for id in pairs(data.Owned) do
+			if Characters.Get(id) then
+				d.Owned[id] = true
+			end
+		end
+	end
+	local hero = Characters.Get(data.EquippedHero)
+	if hero and hero.Category == "Hero" and d.Owned[hero.Id] then d.EquippedHero = hero.Id end
+	local villain = Characters.Get(data.EquippedVillain)
+	if villain and villain.Category == "Villain" and d.Owned[villain.Id] then d.EquippedVillain = villain.Id end
+	return d
+end
+
+function DataService.Load(player)
+	local data
+	if store then
+		local ok, result = pcall(function()
+			return store:GetAsync("u_" .. player.UserId)
+		end)
+		if ok then
+			data = result
+		else
+			warn("[Capefall] Could not load data (using defaults):", result)
+		end
+	end
+	profiles[player] = sanitize(data)
+	DataService.Push(player)
+	return profiles[player]
+end
+
+function DataService.Save(player)
+	local data = profiles[player]
+	if not data or not store then
+		return
+	end
+	local ok, err = pcall(function()
+		store:SetAsync("u_" .. player.UserId, data)
+	end)
+	if not ok then
+		warn("[Capefall] Could not save data:", err)
+	end
+end
+
+function DataService.Release(player)
+	DataService.Save(player)
+	profiles[player] = nil
+end
+
+function DataService.Get(player)
+	return profiles[player]
+end
+
+function DataService.Push(player)
+	if profiles[player] then
+		Remotes.Profile:FireClient(player, profiles[player])
+	end
+end
+
+function DataService.AddCoins(player, amount)
+	local data = profiles[player]
+	if data then
+		data.Coins = math.max(0, data.Coins + amount)
+		DataService.Push(player)
+	end
+end
+
+-- Returns true if the character was newly unlocked.
+function DataService.Grant(player, charId)
+	local data = profiles[player]
+	if not data or data.Owned[charId] then
+		return false
+	end
+	data.Owned[charId] = true
+	return true
+end
+
+function DataService.Equip(player, charId)
+	local data = profiles[player]
+	local def = Characters.Get(charId)
+	if not data or not def or not data.Owned[charId] then
+		return false
+	end
+	if def.Category == "Hero" then
+		data.EquippedHero = charId
+	else
+		data.EquippedVillain = charId
+	end
+	DataService.Push(player)
+	return true
+end
+
+return DataService
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="17">
+        <Properties>
+          <string name="Name">RoundService</string>
+          <string name="Source"><![CDATA[-- Game loop: lobby intermission + map vote -> team battle -> results.
+local Players = game:GetService("Players")
+local Teams = game:GetService("Teams")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared.Config)
+local Characters = require(Shared.Characters)
+local Maps = require(Shared.Maps)
+local Remotes = require(Shared.Remotes)
+
+local DataService = require(script.Parent.DataService)
+local CharacterService = require(script.Parent.CharacterService)
+local Combat = require(script.Parent.CombatService)
+local WorldBuilder = require(script.Parent.WorldBuilder)
+
+local RoundService = {}
+local rng = Random.new()
+
+local state = {
+	Phase = "Intermission", -- Intermission | Round | Results
+	TimeLeft = 0,
+	MapOptions = {},
+	Votes = {}, -- [mapId] = count
+	MapId = nil,
+	Score = { Heroes = 0, Villains = 0 },
+	Winner = nil,
+	Waiting = false,
+}
+local playerVotes = {} -- [player] = mapId
+local playerTeam = {} -- [player] = "Heroes" | "Villains" (only during a round)
+local spawns, hazards
+local botFolder
+
+local function makeTeam(name, color, autoAssign)
+	local team = Instance.new("Team")
+	team.Name = name
+	team.TeamColor = color
+	team.AutoAssignable = autoAssign
+	team.Parent = Teams
+	return team
+end
+local lobbyTeam = makeTeam("Lobby", BrickColor.new("Medium stone grey"), true)
+local teamObjects = {
+	Heroes = makeTeam("Heroes", BrickColor.new("Bright blue"), false),
+	Villains = makeTeam("Villains", BrickColor.new("Bright red"), false),
+}
+
+local function broadcast()
+	Remotes.RoundState:FireAllClients(state)
+end
+
+function RoundService.State()
+	return state
+end
+
+local function countVotes()
+	local votes = {}
+	for _, id in ipairs(state.MapOptions) do
+		votes[id] = 0
+	end
+	for player, id in pairs(playerVotes) do
+		if player.Parent and votes[id] then
+			votes[id] += 1
+		end
+	end
+	state.Votes = votes
+end
+
+Remotes.VoteMap.OnServerEvent:Connect(function(player, mapId)
+	if state.Phase ~= "Intermission" or type(mapId) ~= "string" then
+		return
+	end
+	if table.find(state.MapOptions, mapId) then
+		playerVotes[player] = mapId
+		countVotes()
+		broadcast()
+	end
+end)
+
+-- ---------------------------------------------------------------- spawning
+
+function RoundService.SpawnInLobby(player)
+	local profile = DataService.Get(player)
+	if not profile or not player.Parent then
+		return
+	end
+	player.Team = lobbyTeam
+	CharacterService.SpawnPlayer(player, profile.EquippedHero, WorldBuilder.LobbySpawn(), "Lobby")
+end
+
+local function spawnInRound(player)
+	local team = playerTeam[player]
+	local profile = DataService.Get(player)
+	if not team or not profile or not player.Parent then
+		return
+	end
+	local charId = team == "Heroes" and profile.EquippedHero or profile.EquippedVillain
+	local list = spawns[team]
+	local model = CharacterService.SpawnPlayer(player, charId, list[rng:NextInteger(1, #list)], team)
+	if model and state.Phase == "Round" then
+		Combat.Register(model, team, player)
+	end
+end
+
+local function randomCharacter(category)
+	-- Bots stick to the lower rarities so they are fair sparring partners.
+	local pool = {}
+	for _, def in ipairs(Characters.ByCategory(category)) do
+		if def.Rarity == "Common" or def.Rarity == "Rare" or def.Rarity == "SuperRare" or def.Rarity == "Epic" then
+			table.insert(pool, def.Id)
+		end
+	end
+	return pool[rng:NextInteger(1, #pool)]
+end
+
+local runBot
+
+local function spawnBot(team)
+	local list = spawns[team]
+	local charId = randomCharacter(team == "Heroes" and "Hero" or "Villain")
+	local model = CharacterService.SpawnBot(charId, list[rng:NextInteger(1, #list)], team, botFolder)
+	if model and state.Phase == "Round" then
+		Combat.Register(model, team, nil)
+		task.spawn(runBot, model, team)
+	elseif model then
+		model:Destroy()
+	end
+end
+
+-- Simple AI: chase the nearest enemy, punch in range, fire abilities when ready.
+function runBot(model, team)
+	local hum = model:FindFirstChildOfClass("Humanoid")
+	local root = model:FindFirstChild("HumanoidRootPart")
+	local def = Characters.Get(model:GetAttribute("CharId"))
+	while model.Parent and hum.Health > 0 and state.Phase == "Round" do
+		local target, best = nil, math.huge
+		for _, enemy in ipairs(Combat.EnemiesOf(team)) do
+			local d = (enemy.HumanoidRootPart.Position - root.Position).Magnitude
+			if d < best then
+				target, best = enemy, d
+			end
+		end
+		if target then
+			local pos = target.HumanoidRootPart.Position
+			hum:MoveTo(pos)
+			if best < 6.5 then
+				Combat.Use(model, "Punch", pos)
+			end
+			if rng:NextNumber() < 0.35 then
+				for _, slot in ipairs({ "Ultimate", "Ability3", "Ability2", "Ability1" }) do
+					local ab = def.Abilities[slot]
+					local reach = ab and (ab.Range or ab.Radius or 12) or 0
+					if ab and (ab.Kind == "Buff" or ab.Kind == "Heal" or best <= reach * 0.85) then
+						if Combat.Use(model, slot, pos) then
+							break
+						end
+					end
+				end
+			end
+		end
+		task.wait(0.3)
+	end
+end
+
+CharacterService.OnDeath = function(model, player)
+	local info, killerInfo = Combat.HandleDeath(model)
+	if state.Phase == "Round" and info then
+		local other = info.Team == "Heroes" and "Villains" or "Heroes"
+		state.Score[other] += 1
+		if killerInfo and killerInfo.Player then
+			local profile = DataService.Get(killerInfo.Player)
+			if profile then
+				profile.Kills += 1
+				DataService.AddCoins(killerInfo.Player, Config.KillCoins)
+				Remotes.Notify:FireClient(killerInfo.Player, "+" .. Config.KillCoins .. " coins  -  Knockout!")
+			end
+		end
+		broadcast()
+	end
+	task.delay(Config.RespawnTime, function()
+		if player then
+			if not player.Parent then
+				return
+			end
+			if state.Phase == "Round" and playerTeam[player] then
+				spawnInRound(player)
+			else
+				RoundService.SpawnInLobby(player)
+			end
+		else
+			local team = info and info.Team
+			model:Destroy()
+			if team and state.Phase == "Round" then
+				spawnBot(team)
+			end
+		end
+	end)
+end
+
+-- -------------------------------------------------------------- game loop
+
+local function readyPlayers()
+	local list = {}
+	for _, player in ipairs(Players:GetPlayers()) do
+		if DataService.Get(player) then
+			table.insert(list, player)
+		end
+	end
+	return list
+end
+
+local function intermission()
+	state.Phase = "Intermission"
+	state.MapOptions = Maps.PickOptions(3, rng)
+	state.MapId = nil
+	state.Winner = nil
+	state.Score = { Heroes = 0, Villains = 0 }
+	table.clear(playerVotes)
+	countVotes()
+	state.TimeLeft = Config.Intermission
+	while state.TimeLeft > 0 do
+		state.Waiting = #readyPlayers() < Config.MinPlayers
+		if state.Waiting then
+			state.TimeLeft = Config.Intermission
+		end
+		broadcast()
+		task.wait(1)
+		if not state.Waiting then
+			state.TimeLeft -= 1
+		end
+	end
+	-- Winning map: most votes, ties broken at random
+	countVotes()
+	local top, winners = -1, {}
+	for _, id in ipairs(state.MapOptions) do
+		local v = state.Votes[id]
+		if v > top then
+			top, winners = v, { id }
+		elseif v == top then
+			table.insert(winners, id)
+		end
+	end
+	return winners[rng:NextInteger(1, #winners)]
+end
+
+local function hazardLoop()
+	while state.Phase == "Round" do
+		for model in pairs(Combat.Fighters()) do
+			local root = model:FindFirstChild("HumanoidRootPart")
+			if root then
+				for _, h in ipairs(hazards) do
+					local d = root.Position - h.Position
+					if math.abs(d.X) < h.Size.X / 2 and math.abs(d.Z) < h.Size.Z / 2 and d.Y < 6 then
+						Combat.Damage(nil, model, h.Damage, nil)
+						break
+					end
+				end
+			end
+		end
+		task.wait(0.5)
+	end
+end
+
+local function round(mapId)
+	state.MapId = mapId
+	local _
+	_, spawns, hazards = WorldBuilder.BuildMap(mapId)
+	botFolder = Instance.new("Folder")
+	botFolder.Name = "Bots"
+	botFolder.Parent = workspace
+
+	-- Shuffle players into two balanced teams
+	local players = readyPlayers()
+	for i = #players, 2, -1 do
+		local j = rng:NextInteger(1, i)
+		players[i], players[j] = players[j], players[i]
+	end
+	table.clear(playerTeam)
+	local counts = { Heroes = 0, Villains = 0 }
+	local first = rng:NextNumber() < 0.5 and "Heroes" or "Villains"
+	for i, player in ipairs(players) do
+		local team = (i % 2 == 1) and first or (first == "Heroes" and "Villains" or "Heroes")
+		playerTeam[player] = team
+		player.Team = teamObjects[team]
+		counts[team] += 1
+	end
+
+	state.Phase = "Round"
+	state.TimeLeft = Config.RoundTime
+	Combat.Clear()
+	Combat.Enabled = true
+	for _, player in ipairs(players) do
+		task.spawn(spawnInRound, player)
+	end
+	for _, team in ipairs({ "Heroes", "Villains" }) do
+		for _ = counts[team] + 1, Config.BotsFillTeamTo do
+			task.spawn(spawnBot, team)
+		end
+	end
+	task.spawn(hazardLoop)
+
+	while state.TimeLeft > 0 and state.Score.Heroes < Config.KillsToWin and state.Score.Villains < Config.KillsToWin do
+		broadcast()
+		task.wait(1)
+		state.TimeLeft -= 1
+		if #readyPlayers() == 0 then
+			break
+		end
+	end
+
+	-- Results
+	Combat.Enabled = false
+	state.Phase = "Results"
+	state.TimeLeft = Config.ResultsTime
+	if state.Score.Heroes > state.Score.Villains then
+		state.Winner = "Heroes"
+	elseif state.Score.Villains > state.Score.Heroes then
+		state.Winner = "Villains"
+	else
+		state.Winner = "Draw"
+	end
+	for player, team in pairs(playerTeam) do
+		local profile = DataService.Get(player)
+		if profile and player.Parent then
+			local won = state.Winner == team
+			if won then
+				profile.Wins += 1
+			end
+			local reward = won and Config.WinCoins or Config.LoseCoins
+			DataService.AddCoins(player, reward)
+			Remotes.Notify:FireClient(player, (won and "Victory!  +" or "Round over.  +") .. reward .. " coins")
+		end
+	end
+	broadcast()
+	task.wait(Config.ResultsTime)
+
+	-- Back to the lobby
+	Combat.Clear()
+	table.clear(playerTeam)
+	botFolder:Destroy()
+	state.Phase = "Intermission"
+	for _, player in ipairs(Players:GetPlayers()) do
+		task.spawn(RoundService.SpawnInLobby, player)
+		task.spawn(DataService.Save, player)
+	end
+	WorldBuilder.DestroyMap()
+end
+
+function RoundService.Run()
+	while true do
+		local mapId = intermission()
+		round(mapId)
+	end
+end
+
+function RoundService.PlayerRemoving(player)
+	playerVotes[player] = nil
+	playerTeam[player] = nil
+end
+
+return RoundService
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="18">
+        <Properties>
+          <string name="Name">WorldBuilder</string>
+          <string name="Source"><![CDATA[-- Builds the lobby and the five battle maps out of parts at runtime.
+local Lighting = game:GetService("Lighting")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared.Config)
+local Maps = require(Shared.Maps)
+local Crates = require(Shared.Crates)
+
+local WorldBuilder = {}
+
+local world = Instance.new("Folder")
+world.Name = "World"
+world.Parent = workspace
+WorldBuilder.Folder = world
+
+local function part(parent, size, cframe, color, material, props)
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.Size = size
+	p.CFrame = cframe
+	p.Color = color
+	p.Material = material or Enum.Material.SmoothPlastic
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	if props then
+		for k, v in pairs(props) do
+			p[k] = v
+		end
+	end
+	p.Parent = parent
+	return p
+end
+
+local function sign(parent, cframe, size, text, color)
+	local board = part(parent, size, cframe, Color3.fromRGB(18, 20, 30), Enum.Material.SmoothPlastic)
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = Enum.NormalId.Front
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 30
+	gui.LightInfluence = 0
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Size = UDim2.fromScale(1, 1)
+	label.Font = Enum.Font.GothamBlack
+	label.TextScaled = true
+	label.Text = text
+	label.TextColor3 = color
+	label.Parent = gui
+	gui.Parent = board
+	return board
+end
+
+local function prompt(parent, action, object, attrName, attrValue)
+	local p = Instance.new("ProximityPrompt")
+	p.ActionText = action
+	p.ObjectText = object
+	p.HoldDuration = 0
+	p.MaxActivationDistance = 12
+	p.RequiresLineOfSight = false
+	p:SetAttribute(attrName, attrValue)
+	p.Parent = parent
+	return p
+end
+
+-- ------------------------------------------------------------------- lobby
+
+function WorldBuilder.BuildLobby()
+	local lobby = Instance.new("Folder")
+	lobby.Name = "Lobby"
+	local o = CFrame.new(Config.LobbyOrigin)
+	local dark = Color3.fromRGB(26, 28, 40)
+	local blue = Color3.fromRGB(64, 156, 255)
+	local red = Color3.fromRGB(255, 71, 87)
+
+	-- Floor: round plaza with a glowing ring, half hero-blue / half villain-red trim
+	part(lobby, Vector3.new(4, 150, 150), o * CFrame.Angles(0, 0, math.rad(90)), dark, Enum.Material.Slate, { Shape = Enum.PartType.Cylinder })
+	part(lobby, Vector3.new(4.2, 60, 60), o * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(40, 44, 62), Enum.Material.Marble, { Shape = Enum.PartType.Cylinder })
+	part(lobby, Vector3.new(4.4, 20, 20), o * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(255, 211, 42), Enum.Material.Neon, { Shape = Enum.PartType.Cylinder })
+
+	-- Rim wall (segments) so nobody falls off
+	local segments = 28
+	for i = 1, segments do
+		local a = (i / segments) * math.pi * 2
+		local pos = Vector3.new(math.cos(a) * 75, 6, math.sin(a) * 75)
+		local color = math.cos(a) < 0 and blue or red
+		local cf = o * CFrame.new(pos) * CFrame.Angles(0, -a + math.pi / 2, 0)
+		part(lobby, Vector3.new(17.5, 12, 2), cf, dark, Enum.Material.Metal)
+		part(lobby, Vector3.new(17.5, 0.6, 2.2), cf * CFrame.new(0, 6.2, 0), color, Enum.Material.Neon)
+	end
+
+	-- Title sign
+	sign(lobby, o * CFrame.new(0, 24, -70) * CFrame.Angles(0, math.pi, 0), Vector3.new(60, 12, 1), Config.GameName, Color3.fromRGB(255, 211, 42))
+	sign(lobby, o * CFrame.new(0, 14, -70) * CFrame.Angles(0, math.pi, 0), Vector3.new(40, 5, 1), string.upper(Config.Subtitle), Color3.new(1, 1, 1))
+
+	-- Crate stands along the left side
+	for i, crateId in ipairs(Crates.Order) do
+		local crate = Crates.Info[crateId]
+		local base = o * CFrame.new(-48, 2, (i - 2) * 22)
+		part(lobby, Vector3.new(10, 1.5, 10), base * CFrame.new(0, 0.75, 0), Color3.fromRGB(50, 54, 74), Enum.Material.Metal)
+		local box = part(lobby, Vector3.new(6, 6, 6), base * CFrame.new(0, 4.5, 0) * CFrame.Angles(0, math.rad(20), 0), crate.Color, Enum.Material.DiamondPlate)
+		box.Name = crateId .. "Crate"
+		part(lobby, Vector3.new(6.3, 0.8, 6.3), box.CFrame * CFrame.new(0, 1.4, 0), Color3.fromRGB(20, 20, 26), Enum.Material.Metal)
+		part(lobby, Vector3.new(1.4, 1.4, 0.4), box.CFrame * CFrame.new(0, 1.4, -3.1), Color3.fromRGB(255, 211, 42), Enum.Material.Neon)
+		local light = Instance.new("PointLight")
+		light.Color = crate.Color
+		light.Range = 18
+		light.Brightness = 2
+		light.Parent = box
+		prompt(box, "Open (" .. crate.Price .. " coins)", crate.Name, "CrateId", crateId)
+		sign(lobby, base * CFrame.new(0, 10.5, 0) * CFrame.Angles(0, math.rad(-90), 0), Vector3.new(11, 2.6, 0.4), string.upper(crate.Name), crate.Color)
+	end
+
+	-- Collection kiosk on the right side
+	local kiosk = o * CFrame.new(48, 2, 0)
+	part(lobby, Vector3.new(14, 1.5, 14), kiosk * CFrame.new(0, 0.75, 0), Color3.fromRGB(50, 54, 74), Enum.Material.Metal)
+	local screen = part(lobby, Vector3.new(1, 9, 12), kiosk * CFrame.new(2, 6, 0), Color3.fromRGB(120, 235, 255), Enum.Material.Neon, { Transparency = 0.25 })
+	screen.Name = "CollectionKiosk"
+	prompt(screen, "Open", "Hero Collection", "OpenUI", "Collection")
+	sign(lobby, kiosk * CFrame.new(2, 12.5, 0) * CFrame.Angles(0, math.rad(90), 0), Vector3.new(13, 2.6, 0.4), "COLLECTION", Color3.fromRGB(120, 235, 255))
+
+	-- Team banners
+	sign(lobby, o * CFrame.new(-30, 16, 64) * CFrame.Angles(0, 0, 0), Vector3.new(24, 6, 1), "HEROES", blue)
+	sign(lobby, o * CFrame.new(30, 16, 64) * CFrame.Angles(0, 0, 0), Vector3.new(24, 6, 1), "VILLAINS", red)
+
+	lobby.Parent = world
+	WorldBuilder.Lobby = lobby
+	WorldBuilder.ApplyLobbyLighting()
+	return lobby
+end
+
+function WorldBuilder.LobbySpawn(index)
+	local a = (index or math.random(1, 12)) / 12 * math.pi * 2
+	local pos = Config.LobbyOrigin + Vector3.new(math.cos(a) * 16, 6, math.sin(a) * 16)
+	return CFrame.lookAt(pos, Vector3.new(Config.LobbyOrigin.X, pos.Y, Config.LobbyOrigin.Z - 70))
+end
+
+function WorldBuilder.ApplyLobbyLighting()
+	Lighting.ClockTime = 19.4
+	Lighting.Ambient = Color3.fromRGB(110, 110, 140)
+	Lighting.OutdoorAmbient = Color3.fromRGB(110, 110, 140)
+	Lighting.Brightness = 2
+	Lighting.FogColor = Color3.fromRGB(30, 26, 60)
+	Lighting.FogEnd = 1500
+end
+
+-- -------------------------------------------------------------------- maps
+
+local HALF_X, HALF_Z = 120, 80 -- arena half extents
+
+-- Places a block and its mirror image so both teams get the same layout.
+local function mirrored(parent, size, pos, color, material, props)
+	local o = Config.MapOrigin
+	part(parent, size, CFrame.new(o + pos), color, material, props)
+	if math.abs(pos.X) > 1 or math.abs(pos.Z) > 1 then
+		part(parent, size, CFrame.new(o + Vector3.new(-pos.X, pos.Y, -pos.Z)), color, material, props)
+	end
+end
+
+local STYLE = {}
+
+function STYLE.Rooftops(map, info, rng)
+	-- Air-conditioning units, billboards and neon strips
+	for _ = 1, 9 do
+		local w, h, d = rng:NextInteger(8, 16), rng:NextInteger(6, 12), rng:NextInteger(8, 16)
+		local pos = Vector3.new(rng:NextInteger(15, 95), h / 2, rng:NextInteger(-65, 65))
+		mirrored(map, Vector3.new(w, h, d), pos, info.Cover, info.CoverMaterial)
+		mirrored(map, Vector3.new(w + 0.4, 0.5, d + 0.4), pos + Vector3.new(0, h / 2, 0), rng:NextNumber() < 0.5 and info.Accent or info.Accent2, Enum.Material.Neon)
+	end
+	for z = -60, 60, 40 do
+		mirrored(map, Vector3.new(1, 0.2, 30), Vector3.new(6, 0.1, z), info.Accent, Enum.Material.Neon, { CanCollide = false })
+	end
+	-- Skyline around the roof
+	for i = 1, 16 do
+		local a = i / 16 * math.pi * 2
+		local h = rng:NextInteger(60, 160)
+		part(map, Vector3.new(50, h, 50), CFrame.new(Config.MapOrigin + Vector3.new(math.cos(a) * 230, h / 2 - 90, math.sin(a) * 190)), Color3.fromRGB(24, 26, 40), Enum.Material.Concrete)
+	end
+end
+
+function STYLE.Harbor(map, info, rng)
+	local containerColors = { info.Cover, info.Accent2, Color3.fromRGB(190, 60, 60), Color3.fromRGB(240, 200, 80) }
+	for _ = 1, 10 do
+		local long = rng:NextNumber() < 0.5
+		local size = long and Vector3.new(24, 9, 9) or Vector3.new(9, 9, 24)
+		local pos = Vector3.new(rng:NextInteger(14, 96), 4.5, rng:NextInteger(-62, 62))
+		local color = containerColors[rng:NextInteger(1, #containerColors)]
+		mirrored(map, size, pos, color, info.CoverMaterial)
+		if rng:NextNumber() < 0.35 then
+			mirrored(map, size, pos + Vector3.new(0, 9, 0), containerColors[rng:NextInteger(1, #containerColors)], info.CoverMaterial)
+		end
+	end
+	-- Ice spikes
+	for _ = 1, 8 do
+		local h = rng:NextInteger(8, 18)
+		mirrored(map, Vector3.new(4, h, 4), Vector3.new(rng:NextInteger(5, 110), h / 2, rng:NextInteger(-72, 72)), info.Accent, Enum.Material.Glacier, { Transparency = 0.2 })
+	end
+end
+
+function STYLE.Volcano(map, info, rng, hazards)
+	for _ = 1, 10 do
+		local s = rng:NextInteger(8, 18)
+		local h = rng:NextInteger(5, 14)
+		mirrored(map, Vector3.new(s, h, s), Vector3.new(rng:NextInteger(14, 98), h / 2, rng:NextInteger(-64, 64)), info.Cover, info.CoverMaterial)
+	end
+	-- Lava pools (damage zones)
+	for _ = 1, 3 do
+		local size = Vector3.new(rng:NextInteger(14, 24), 0.4, rng:NextInteger(14, 24))
+		local pos = Vector3.new(rng:NextInteger(20, 90), 0.25, rng:NextInteger(-55, 55))
+		mirrored(map, size, pos, info.Accent, Enum.Material.Neon, { CanCollide = false })
+		table.insert(hazards, { Position = Config.MapOrigin + pos, Size = size, Damage = 8 })
+		table.insert(hazards, { Position = Config.MapOrigin + Vector3.new(-pos.X, pos.Y, -pos.Z), Size = size, Damage = 8 })
+	end
+	local centre = Vector3.new(18, 0.4, 18)
+	part(map, centre, CFrame.new(Config.MapOrigin + Vector3.new(0, 0.25, 0)), info.Accent2, Enum.Material.Neon, { CanCollide = false })
+	table.insert(hazards, { Position = Config.MapOrigin, Size = centre, Damage = 8 })
+end
+
+function STYLE.Temple(map, info, rng)
+	-- Columns in two rings plus raised platforms
+	for i = 1, 6 do
+		local x = 16 + i * 14
+		for _, z in ipairs({ -40, 40 }) do
+			mirrored(map, Vector3.new(5, 26, 5), Vector3.new(x, 13, z), info.Cover, info.CoverMaterial)
+			mirrored(map, Vector3.new(7, 1.5, 7), Vector3.new(x, 26.5, z), info.Accent, Enum.Material.Neon)
+		end
+	end
+	for _ = 1, 5 do
+		local w = rng:NextInteger(14, 22)
+		local pos = Vector3.new(rng:NextInteger(20, 90), 8, rng:NextInteger(-25, 25))
+		mirrored(map, Vector3.new(w, 1.5, w), pos, info.Floor, info.FloorMaterial)
+		mirrored(map, Vector3.new(6, 1.5, 6), pos + Vector3.new(-w / 2 - 3, -3, 0), info.Floor, info.FloorMaterial)
+		mirrored(map, Vector3.new(6, 1.5, 6), pos + Vector3.new(-w / 2 - 9, -6, 0), info.Floor, info.FloorMaterial)
+	end
+	part(map, Vector3.new(14, 1, 14), CFrame.new(Config.MapOrigin + Vector3.new(0, 0.6, 0)), info.Accent2, Enum.Material.Neon)
+end
+
+function STYLE.Scrapyard(map, info, rng)
+	local colors = { info.Cover, Color3.fromRGB(96, 96, 104), Color3.fromRGB(150, 60, 50), Color3.fromRGB(70, 110, 120) }
+	for _ = 1, 8 do
+		-- Scrap pile: a few stacked random boxes
+		local base = Vector3.new(rng:NextInteger(14, 96), 0, rng:NextInteger(-62, 62))
+		local y = 0
+		for _ = 1, rng:NextInteger(2, 4) do
+			local size = Vector3.new(rng:NextInteger(7, 14), rng:NextInteger(3, 6), rng:NextInteger(7, 14))
+			mirrored(map, size, base + Vector3.new(rng:NextInteger(-2, 2), y + size.Y / 2, rng:NextInteger(-2, 2)), colors[rng:NextInteger(1, #colors)], info.CoverMaterial)
+			y += size.Y
+		end
+	end
+	-- Crane arms
+	mirrored(map, Vector3.new(4, 40, 4), Vector3.new(70, 20, -70), info.Accent, Enum.Material.Metal)
+	mirrored(map, Vector3.new(50, 3, 3), Vector3.new(47, 39, -70), info.Accent, Enum.Material.Metal)
+	for _ = 1, 4 do
+		mirrored(map, Vector3.new(3, 3, 3), Vector3.new(rng:NextInteger(10, 100), 1.5, rng:NextInteger(-70, 70)), info.Accent2, Enum.Material.Neon)
+	end
+end
+
+-- Returns: mapFolder, { Heroes = {CFrame...}, Villains = {CFrame...} }, hazards
+function WorldBuilder.BuildMap(mapId)
+	WorldBuilder.DestroyMap()
+	local info = Maps.Info[mapId]
+	local map = Instance.new("Folder")
+	map.Name = "Map"
+	local o = Config.MapOrigin
+	local rng = Random.new(#mapId * 7919 + string.byte(mapId, 1) * 31)
+	local hazards = {}
+
+	-- Floor and boundary walls
+	part(map, Vector3.new(HALF_X * 2, 4, HALF_Z * 2), CFrame.new(o + Vector3.new(0, -2, 0)), info.Floor, info.FloorMaterial)
+	local wall = { Transparency = 1, CanQuery = false }
+	part(map, Vector3.new(HALF_X * 2, 80, 2), CFrame.new(o + Vector3.new(0, 40, HALF_Z + 1)), info.Cover, nil, wall)
+	part(map, Vector3.new(HALF_X * 2, 80, 2), CFrame.new(o + Vector3.new(0, 40, -HALF_Z - 1)), info.Cover, nil, wall)
+	part(map, Vector3.new(2, 80, HALF_Z * 2), CFrame.new(o + Vector3.new(HALF_X + 1, 40, 0)), info.Cover, nil, wall)
+	part(map, Vector3.new(2, 80, HALF_Z * 2), CFrame.new(o + Vector3.new(-HALF_X - 1, 40, 0)), info.Cover, nil, wall)
+	-- Glowing edge trim
+	part(map, Vector3.new(HALF_X * 2, 0.6, 1), CFrame.new(o + Vector3.new(0, 0.3, HALF_Z - 0.5)), info.Accent, Enum.Material.Neon)
+	part(map, Vector3.new(HALF_X * 2, 0.6, 1), CFrame.new(o + Vector3.new(0, 0.3, -HALF_Z + 0.5)), info.Accent, Enum.Material.Neon)
+
+	-- Team bases
+	local blue, red = Color3.fromRGB(64, 156, 255), Color3.fromRGB(255, 71, 87)
+	part(map, Vector3.new(16, 0.4, 60), CFrame.new(o + Vector3.new(-HALF_X + 10, 0.2, 0)), blue, Enum.Material.Neon, { Transparency = 0.4, CanCollide = false })
+	part(map, Vector3.new(16, 0.4, 60), CFrame.new(o + Vector3.new(HALF_X - 10, 0.2, 0)), red, Enum.Material.Neon, { Transparency = 0.4, CanCollide = false })
+
+	STYLE[info.Style](map, info, rng, hazards)
+
+	local spawns = { Heroes = {}, Villains = {} }
+	for i = -3, 3 do
+		local hero = o + Vector3.new(-HALF_X + 10, 4, i * 8)
+		local villain = o + Vector3.new(HALF_X - 10, 4, i * 8)
+		table.insert(spawns.Heroes, CFrame.lookAt(hero, hero + Vector3.new(1, 0, 0)))
+		table.insert(spawns.Villains, CFrame.lookAt(villain, villain + Vector3.new(-1, 0, 0)))
+	end
+
+	map.Parent = world
+	WorldBuilder.Map = map
+
+	Lighting.ClockTime = info.ClockTime
+	Lighting.Ambient = info.Ambient
+	Lighting.OutdoorAmbient = info.Ambient
+	Lighting.FogColor = info.Fog
+	Lighting.FogEnd = info.FogEnd
+
+	return map, spawns, hazards
+end
+
+function WorldBuilder.DestroyMap()
+	if WorldBuilder.Map then
+		WorldBuilder.Map:Destroy()
+		WorldBuilder.Map = nil
+	end
+	WorldBuilder.ApplyLobbyLighting()
+end
+
+return WorldBuilder
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="ServerStorage" referent="19">
+    <Properties>
+      <string name="Name">ServerStorage</string>
+    </Properties>
+    <Item class="Folder" referent="20">
+      <Properties>
+        <string name="Name">CharacterModels</string>
+      </Properties>
+    </Item>
+  </Item>
+  <Item class="StarterPlayer" referent="21">
+    <Properties>
+      <string name="Name">StarterPlayer</string>
+    </Properties>
+    <Item class="StarterPlayerScripts" referent="22">
+      <Properties>
+        <string name="Name">StarterPlayerScripts</string>
+      </Properties>
+      <Item class="LocalScript" referent="23">
+        <Properties>
+          <string name="Name">Client</string>
+          <string name="Source"><![CDATA[-- Capefall client entry point.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local ProximityPromptService = game:GetService("ProximityPromptService")
+local StarterGui = game:GetService("StarterGui")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Characters = require(Shared.Characters)
+local Remotes = require(Shared.Remotes)
+
+local Ui = require(script.Ui)
+local Fx = require(script.Fx)
+local Hud = require(script.Hud)
+local Collection = require(script.Collection)
+local CrateShop = require(script.CrateShop)
+
+local player = Players.LocalPlayer
+local mouse = player:GetMouse()
+
+local screen = Instance.new("ScreenGui")
+screen.Name = "Capefall"
+screen.ResetOnSpawn = false
+screen.IgnoreGuiInset = true
+screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+screen.Parent = player:WaitForChild("PlayerGui")
+
+Hud.Build(screen)
+Collection.Build(screen)
+CrateShop.Build(screen)
+
+pcall(function()
+	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
+end)
+
+-- ---------------------------------------------------------------- windows
+
+local function open(name)
+	if name == "Collection" then
+		CrateShop.Toggle(false)
+		Collection.Toggle()
+	elseif name == "Crates" then
+		Collection.Toggle(false)
+		CrateShop.Toggle()
+	end
+end
+Hud.OnOpen = open
+
+ProximityPromptService.PromptTriggered:Connect(function(prompt)
+	if prompt:GetAttribute("CrateId") then
+		Collection.Toggle(false)
+		CrateShop.Toggle(true)
+	elseif prompt:GetAttribute("OpenUI") == "Collection" then
+		CrateShop.Toggle(false)
+		Collection.Toggle(true)
+	end
+end)
+
+-- ------------------------------------------------------------------ state
+
+local function setProfile(profile)
+	if profile then
+		Hud.SetProfile(profile)
+		Collection.SetProfile(profile)
+		CrateShop.SetProfile(profile)
+	end
+end
+
+Remotes.Profile.OnClientEvent:Connect(setProfile)
+Remotes.RoundState.OnClientEvent:Connect(Hud.SetState)
+Remotes.Notify.OnClientEvent:Connect(Hud.Toast)
+
+task.spawn(function()
+	local profile, state
+	repeat
+		local ok, p, s = pcall(function()
+			return Remotes.GetState:InvokeServer()
+		end)
+		if ok then
+			profile, state = p, s
+		end
+		if not profile then
+			task.wait(0.5)
+		end
+	until profile
+	setProfile(profile)
+	if state then
+		Hud.SetState(state)
+	end
+end)
+
+-- ---------------------------------------------------------------- combat
+
+local KEYS = {
+	[Enum.KeyCode.Q] = "Ability1",
+	[Enum.KeyCode.E] = "Ability2",
+	[Enum.KeyCode.R] = "Ability3",
+	[Enum.KeyCode.G] = "Ultimate",
+	[Enum.KeyCode.ButtonX] = "Ability1",
+	[Enum.KeyCode.ButtonY] = "Ability2",
+	[Enum.KeyCode.ButtonB] = "Ability3",
+	[Enum.KeyCode.ButtonL2] = "Ultimate",
+	[Enum.KeyCode.ButtonR2] = "Punch",
+}
+
+local function useAbility(slot)
+	local model = player.Character
+	local root = model and model:FindFirstChild("HumanoidRootPart")
+	local team = model and model:GetAttribute("Team")
+	if not root or (team ~= "Heroes" and team ~= "Villains") then
+		return
+	end
+	if Collection.IsOpen() or CrateShop.IsOpen() then
+		return
+	end
+	local aim
+	if UserInputService.MouseEnabled then
+		-- Aim ray from the camera through the cursor, ignoring ourselves and effects
+		local camera = workspace.CurrentCamera
+		local ray = camera:ViewportPointToRay(mouse.X, mouse.Y + game:GetService("GuiService"):GetGuiInset().Y)
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		params.FilterDescendantsInstances = { model, workspace:FindFirstChild("Fx") }
+		local hit = workspace:Raycast(ray.Origin, ray.Direction * 600, params)
+		aim = hit and hit.Position or (ray.Origin + ray.Direction * 600)
+	else
+		aim = root.Position + root.CFrame.LookVector * 40
+	end
+	-- Face where we are aiming
+	local flat = (aim - root.Position) * Vector3.new(1, 0, 1)
+	if flat.Magnitude > 0.5 then
+		root.CFrame = CFrame.lookAt(root.Position, root.Position + flat)
+	end
+	Remotes.UseAbility:FireServer(slot, aim)
+end
+Hud.OnAbility = useAbility
+
+UserInputService.InputBegan:Connect(function(input, processed)
+	if processed then
+		return
+	end
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		useAbility("Punch")
+	else
+		local slot = KEYS[input.KeyCode]
+		if slot then
+			useAbility(slot)
+		end
+	end
+end)
+
+Remotes.AbilityFx.OnClientEvent:Connect(function(model, charId, slot, origin, dir, target)
+	Fx.Ability(model, charId, slot, origin, dir, target)
+	if model and model == player.Character then
+		local def = Characters.Get(charId)
+		local ab = def and def.Abilities[slot]
+		if ab then
+			Hud.StartCooldown(slot, ab.Cooldown)
+		end
+	end
+end)
+
+Remotes.BurstFx.OnClientEvent:Connect(function(position, radius, charId)
+	local def = Characters.Get(charId)
+	if def then
+		Fx.Burst(position, radius, def)
+	end
+end)
+
+Remotes.HitFx.OnClientEvent:Connect(function(position, amount, charId)
+	local def = Characters.Get(charId)
+	if def then
+		Fx.DamageNumber(position, amount, def)
+	end
+end)
+
+Remotes.Knockback.OnClientEvent:Connect(function(velocity)
+	local model = player.Character
+	local root = model and model:FindFirstChild("HumanoidRootPart")
+	if root then
+		root.AssemblyLinearVelocity = velocity
+	end
+end)
+
+player.CharacterAdded:Connect(function()
+	Hud.ResetCooldowns()
+	Collection.Toggle(false)
+	CrateShop.Toggle(false)
+end)
+
+RunService.RenderStepped:Connect(Hud.Update)
+
+-- Keep Ui required so the module is available to future screens.
+local _ = Ui
+]]></string>
+        </Properties>
+        <Item class="ModuleScript" referent="24">
+          <Properties>
+            <string name="Name">Collection</string>
+            <string name="Source"><![CDATA[-- Collection screen: HEROES / VILLAINS tabs, a grid of square character cards,
+-- and a right-hand column with the icon slot, stats, abilities and EQUIP button.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared.Config)
+local Characters = require(Shared.Characters)
+local Rarities = require(Shared.Rarities)
+local Remotes = require(Shared.Remotes)
+local Ui = require(script.Parent.Ui)
+
+local Collection = {}
+local C = Ui.Colors
+
+local root, grid, tabButtons
+local detail = {}
+local profile
+local category = "Hero"
+local selected = Config.StarterHero
+local cards = {} -- [charId] = { Card, Stroke, Lock, Badge }
+
+local function equippedId(cat)
+	if not profile then
+		return nil
+	end
+	return cat == "Hero" and profile.EquippedHero or profile.EquippedVillain
+end
+
+local function owned(id)
+	return profile ~= nil and profile.Owned[id] == true
+end
+
+local function refreshDetail()
+	local def = Characters.Get(selected)
+	if not def then
+		return
+	end
+	local rarity = Rarities.Info[def.Rarity]
+	detail.SetIcon(def.Icon, Ui.Initials(def.Name), rarity.Color)
+	detail.Name.Text = string.upper(def.Name)
+	detail.Rarity.Text = string.upper(rarity.Name)
+	detail.Rarity.BackgroundColor3 = rarity.Color
+	detail.Stats.Text = string.format("%s  |  HP %d  |  SPEED %d  |  %s", string.upper(def.Category), def.Health, def.Speed, string.upper(def.Element))
+	for _, slot in ipairs(Config.Slots) do
+		local row = detail.Abilities[slot]
+		local ab = def.Abilities[slot]
+		if ab then
+			row.Title.Text = ab.Name
+			row.Title.TextColor3 = C.Text
+			local bits = {}
+			if ab.Damage then table.insert(bits, ab.Damage .. " dmg") end
+			if ab.Heal then table.insert(bits, "+" .. ab.Heal .. " hp") end
+			if ab.Shield then table.insert(bits, math.floor((1 - ab.Shield) * 100) .. "% shield") end
+			if ab.Haste then table.insert(bits, "speed boost") end
+			if ab.Stun then table.insert(bits, "stun") end
+			if ab.Slow then table.insert(bits, "slow") end
+			if ab.Burn then table.insert(bits, "burn") end
+			table.insert(bits, slot == "Ultimate" and "charge" or (ab.Cooldown .. "s"))
+			row.Info.Text = ab.Kind .. "  -  " .. table.concat(bits, ", ")
+		else
+			row.Title.Text = "Coming Soon"
+			row.Title.TextColor3 = C.Dim
+			row.Info.Text = "Unlocks in a future update"
+		end
+	end
+	local button = detail.Equip
+	if not owned(def.Id) then
+		button.Text = "LOCKED  -  FIND IN CRATES"
+		button.BackgroundColor3 = C.Panel2
+		button.Active = false
+	elseif equippedId(def.Category) == def.Id then
+		button.Text = "EQUIPPED"
+		button.BackgroundColor3 = C.Panel2
+		button.Active = false
+	else
+		button.Text = "EQUIP"
+		button.BackgroundColor3 = C.Good
+		button.Active = true
+	end
+end
+
+local function refreshCards()
+	for id, card in pairs(cards) do
+		local def = Characters.Get(id)
+		local has = owned(id)
+		card.Lock.Visible = not has
+		card.Badge.Visible = equippedId(def.Category) == id
+		card.Stroke.Thickness = (id == selected) and 4 or 2
+		card.Stroke.Color = (id == selected) and Color3.new(1, 1, 1) or Rarities.Info[def.Rarity].Color
+	end
+end
+
+local function buildGrid()
+	for _, child in ipairs(grid:GetChildren()) do
+		if child:IsA("GuiObject") then
+			child:Destroy()
+		end
+	end
+	table.clear(cards)
+	local list = Characters.ByCategory(category)
+	table.sort(list, function(a, b)
+		local ra, rb = Rarities.Rank[a.Rarity], Rarities.Rank[b.Rarity]
+		if ra ~= rb then
+			return ra < rb
+		end
+		return a.Name < b.Name
+	end)
+	for order, def in ipairs(list) do
+		local rarity = Rarities.Info[def.Rarity]
+		local card = Ui.Button(grid, "", { Name = def.Id, LayoutOrder = order, BackgroundColor3 = C.Panel2, AutoButtonColor = false })
+		local stroke = Ui.Stroke(card, rarity.Color, 2)
+		Ui.IconSlot(card, def.Icon, Ui.Initials(def.Name), rarity.Color, {
+			Size = UDim2.new(1, -16, 1, -16), Position = UDim2.fromOffset(8, 8), BackgroundTransparency = 1,
+		})
+		local name = Ui.Label(card, def.Name, {
+			Size = UDim2.new(1, 0, 0, 24), Position = UDim2.new(0, 0, 1, -24), TextSize = 12,
+			BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.35, ZIndex = 4,
+		})
+		Ui.Corner(name, 8)
+		local lock = Ui.Label(card, "LOCKED", {
+			Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45,
+			TextColor3 = C.Dim, TextSize = 13, ZIndex = 3,
+		})
+		Ui.Corner(lock, 8)
+		local badge = Ui.Label(card, "EQUIPPED", {
+			Size = UDim2.fromOffset(72, 18), Position = UDim2.fromOffset(6, 6), BackgroundColor3 = C.Good,
+			BackgroundTransparency = 0, TextSize = 10, TextColor3 = Color3.new(0, 0, 0), ZIndex = 5,
+		})
+		Ui.Corner(badge, 6)
+		cards[def.Id] = { Card = card, Stroke = stroke, Lock = lock, Badge = badge }
+		card.Activated:Connect(function()
+			selected = def.Id
+			refreshCards()
+			refreshDetail()
+		end)
+	end
+	grid.CanvasSize = UDim2.fromOffset(0, math.ceil(#list / 4) * 132 + 12)
+	if not cards[selected] then
+		selected = equippedId(category) or list[1].Id
+	end
+	refreshCards()
+	refreshDetail()
+end
+
+local function setCategory(cat)
+	category = cat
+	for name, button in pairs(tabButtons) do
+		local active = name == cat
+		button.BackgroundColor3 = active and (name == "Hero" and C.Hero or C.Villain) or C.Panel2
+		button.TextColor3 = active and Color3.new(1, 1, 1) or C.Dim
+	end
+	selected = equippedId(cat) or selected
+	buildGrid()
+end
+
+function Collection.Build(screen)
+	root = Ui.Frame(screen, {
+		Name = "Collection", Visible = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(940, 600), BackgroundColor3 = C.Bg,
+	})
+	Ui.Corner(root, 14)
+	Ui.Stroke(root, C.Panel2, 2)
+	local scale = Instance.new("UIScale")
+	scale.Parent = root
+	local function fit()
+		local size = screen.AbsoluteSize
+		scale.Scale = math.min(1, size.X / 980, size.Y / 640)
+	end
+	screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	fit()
+
+	Ui.Label(root, "COLLECTION", {
+		Position = UDim2.fromOffset(24, 14), Size = UDim2.fromOffset(240, 34), TextSize = 26, Font = Enum.Font.GothamBlack,
+		TextXAlignment = Enum.TextXAlignment.Left,
+	})
+	local close = Ui.Button(root, "X", { Position = UDim2.new(1, -52, 0, 14), Size = UDim2.fromOffset(36, 36), BackgroundColor3 = C.Villain })
+	close.Activated:Connect(function()
+		root.Visible = false
+	end)
+
+	-- Category tabs
+	tabButtons = {
+		Hero = Ui.Button(root, "HEROES", { Position = UDim2.fromOffset(280, 14), Size = UDim2.fromOffset(140, 36) }),
+		Villain = Ui.Button(root, "VILLAINS", { Position = UDim2.fromOffset(428, 14), Size = UDim2.fromOffset(140, 36) }),
+	}
+	tabButtons.Hero.Activated:Connect(function()
+		setCategory("Hero")
+	end)
+	tabButtons.Villain.Activated:Connect(function()
+		setCategory("Villain")
+	end)
+
+	-- Left: grid of square cards
+	grid = Instance.new("ScrollingFrame")
+	grid.Name = "Grid"
+	grid.Position = UDim2.fromOffset(24, 64)
+	grid.Size = UDim2.fromOffset(560, 512)
+	grid.BackgroundColor3 = C.Panel
+	grid.BorderSizePixel = 0
+	grid.ScrollBarThickness = 6
+	grid.Parent = root
+	Ui.Corner(grid, 10)
+	Ui.Pad(grid, 12)
+	local layout = Instance.new("UIGridLayout")
+	layout.CellSize = UDim2.fromOffset(120, 120)
+	layout.CellPadding = UDim2.fromOffset(12, 12)
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Parent = grid
+
+	-- Right column: icon slot + info + equip
+	local side = Ui.Frame(root, { Name = "Detail", Position = UDim2.fromOffset(600, 64), Size = UDim2.fromOffset(316, 512) })
+	Ui.Corner(side, 10)
+	local _, setIcon = Ui.IconSlot(side, "", "?", C.Dim, { Name = "HeroIcon", Position = UDim2.fromOffset(88, 12), Size = UDim2.fromOffset(140, 140) })
+	detail.SetIcon = setIcon
+	detail.Name = Ui.Label(side, "", { Position = UDim2.fromOffset(8, 158), Size = UDim2.new(1, -16, 0, 26), TextSize = 21, Font = Enum.Font.GothamBlack })
+	detail.Rarity = Ui.Label(side, "", {
+		Position = UDim2.fromOffset(98, 188), Size = UDim2.fromOffset(120, 20), TextSize = 12, BackgroundTransparency = 0,
+		TextColor3 = Color3.new(0, 0, 0),
+	})
+	Ui.Corner(detail.Rarity, 10)
+	detail.Stats = Ui.Label(side, "", { Position = UDim2.fromOffset(8, 212), Size = UDim2.new(1, -16, 0, 18), TextSize = 11, TextColor3 = C.Dim })
+
+	detail.Abilities = {}
+	for i, slot in ipairs(Config.Slots) do
+		local row = Ui.Frame(side, { Position = UDim2.fromOffset(12, 236 + (i - 1) * 42), Size = UDim2.new(1, -24, 0, 38), BackgroundColor3 = C.Panel2 })
+		Ui.Corner(row, 8)
+		local key = Ui.Label(row, Config.SlotKeys[slot], {
+			Position = UDim2.fromOffset(6, 6), Size = UDim2.fromOffset(30, 26), TextSize = 12, BackgroundTransparency = 0,
+			BackgroundColor3 = slot == "Ultimate" and C.Gold or C.Bg, TextColor3 = slot == "Ultimate" and Color3.new(0, 0, 0) or C.Text,
+		})
+		Ui.Corner(key, 6)
+		local title = Ui.Label(row, "", { Position = UDim2.fromOffset(44, 3), Size = UDim2.new(1, -50, 0, 18), TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left })
+		local info = Ui.Label(row, "", {
+			Position = UDim2.fromOffset(44, 20), Size = UDim2.new(1, -50, 0, 14), TextSize = 10, TextColor3 = C.Dim,
+			TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamMedium, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd,
+		})
+		detail.Abilities[slot] = { Title = title, Info = info }
+	end
+
+	detail.Equip = Ui.Button(side, "EQUIP", { Position = UDim2.new(0, 12, 1, -58), Size = UDim2.new(1, -24, 0, 46), TextSize = 18 })
+	detail.Equip.Activated:Connect(function()
+		if detail.Equip.Active and owned(selected) and equippedId(category) ~= selected then
+			detail.Equip.Text = "..."
+			Remotes.Equip:InvokeServer(selected)
+		end
+	end)
+
+	setCategory("Hero")
+	return root
+end
+
+function Collection.SetProfile(newProfile)
+	profile = newProfile
+	if root then
+		refreshCards()
+		refreshDetail()
+	end
+end
+
+function Collection.Toggle(force)
+	if force == nil then
+		root.Visible = not root.Visible
+	else
+		root.Visible = force
+	end
+	if root.Visible then
+		setCategory(category)
+	end
+end
+
+function Collection.IsOpen()
+	return root.Visible
+end
+
+return Collection
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="25">
+          <Properties>
+            <string name="Name">CrateShop</string>
+            <string name="Source"><![CDATA[-- Crate shop: three crates with their odds, plus the reveal animation.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Characters = require(Shared.Characters)
+local Rarities = require(Shared.Rarities)
+local Crates = require(Shared.Crates)
+local Remotes = require(Shared.Remotes)
+local Ui = require(script.Parent.Ui)
+
+local CrateShop = {}
+local C = Ui.Colors
+
+local root, reveal, revealCard, status
+local profile
+local busy = false
+local rng = Random.new()
+
+local function chanceText(chance)
+	if chance >= 1 then
+		return string.format("%.1f%%", chance)
+	elseif chance >= 0.01 then
+		return string.format("%.2f%%", chance)
+	end
+	return string.format("%.3f%%", chance)
+end
+
+local function showReveal(crateId, result)
+	local def = Characters.Get(result.CharId)
+	local rarity = Rarities.Info[def.Rarity]
+	reveal.Visible = true
+	local card = revealCard
+	local pool = Characters.List
+
+	-- Spin through random characters, slowing down, then land on the result
+	local delay = 0.05
+	for _ = 1, 18 do
+		local fake = pool[rng:NextInteger(1, #pool)]
+		local fr = Rarities.Info[fake.Rarity]
+		card.SetIcon(fake.Icon, Ui.Initials(fake.Name), fr.Color)
+		card.Stroke.Color = fr.Color
+		card.Name.Text = string.upper(fake.Name)
+		card.Rarity.Text = string.upper(fr.Name)
+		card.Rarity.TextColor3 = fr.Color
+		card.Note.Text = string.upper(Crates.Info[crateId].Name)
+		task.wait(delay)
+		delay *= 1.14
+	end
+	card.SetIcon(def.Icon, Ui.Initials(def.Name), rarity.Color)
+	card.Stroke.Color = rarity.Color
+	card.Name.Text = string.upper(def.Name)
+	card.Rarity.Text = string.upper(rarity.Name) .. "  " .. string.upper(def.Category)
+	card.Rarity.TextColor3 = rarity.Color
+	card.Note.Text = result.IsNew and "NEW CHARACTER UNLOCKED!" or ("DUPLICATE  -  +" .. result.Refund .. " COINS")
+	card.Note.TextColor3 = result.IsNew and C.Good or C.Gold
+	card.Frame.Size = UDim2.fromOffset(250, 330)
+	TweenService:Create(card.Frame, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.fromOffset(300, 396) }):Play()
+end
+
+local function open(crateId)
+	if busy then
+		return
+	end
+	local crate = Crates.Info[crateId]
+	if profile and profile.Coins < crate.Price then
+		status.Text = "Not enough coins for the " .. crate.Name .. "."
+		status.TextColor3 = C.Villain
+		return
+	end
+	busy = true
+	status.Text = "Opening..."
+	status.TextColor3 = C.Dim
+	local ok, result = pcall(function()
+		return Remotes.OpenCrate:InvokeServer(crateId)
+	end)
+	if ok and result and result.Ok then
+		status.Text = ""
+		showReveal(crateId, result)
+	else
+		status.Text = (ok and result and result.Error) or "Something went wrong."
+		status.TextColor3 = C.Villain
+	end
+	busy = false
+end
+
+function CrateShop.Build(screen)
+	root = Ui.Frame(screen, {
+		Name = "CrateShop", Visible = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(860, 540), BackgroundColor3 = C.Bg,
+	})
+	Ui.Corner(root, 14)
+	Ui.Stroke(root, C.Panel2, 2)
+	local scale = Instance.new("UIScale")
+	scale.Parent = root
+	local function fit()
+		local size = screen.AbsoluteSize
+		scale.Scale = math.min(1, size.X / 900, size.Y / 580)
+	end
+	screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	fit()
+
+	Ui.Label(root, "CRATES", {
+		Position = UDim2.fromOffset(24, 14), Size = UDim2.fromOffset(200, 34), TextSize = 26, Font = Enum.Font.GothamBlack,
+		TextXAlignment = Enum.TextXAlignment.Left,
+	})
+	status = Ui.Label(root, "", { Position = UDim2.fromOffset(230, 18), Size = UDim2.fromOffset(540, 28), TextSize = 14, TextColor3 = C.Dim })
+	local close = Ui.Button(root, "X", { Position = UDim2.new(1, -52, 0, 14), Size = UDim2.fromOffset(36, 36), BackgroundColor3 = C.Villain })
+	close.Activated:Connect(function()
+		root.Visible = false
+	end)
+
+	for i, crateId in ipairs(Crates.Order) do
+		local crate = Crates.Info[crateId]
+		local card = Ui.Frame(root, { Position = UDim2.fromOffset(24 + (i - 1) * 276, 64), Size = UDim2.fromOffset(260, 452) })
+		Ui.Corner(card, 12)
+		Ui.Stroke(card, crate.Color, 2)
+		Ui.IconSlot(card, "", "?", crate.Color, { Position = UDim2.fromOffset(75, 14), Size = UDim2.fromOffset(110, 110) })
+		Ui.Label(card, string.upper(crate.Name), { Position = UDim2.fromOffset(0, 130), Size = UDim2.new(1, 0, 0, 24), TextSize = 18, Font = Enum.Font.GothamBlack, TextColor3 = crate.Color })
+
+		-- Odds list (every rarity in the ladder, including the ones not available yet)
+		local odds = {}
+		for _, entry in ipairs(Crates.Odds(crateId)) do
+			odds[entry.Rarity] = entry.Chance
+		end
+		for row, rarityId in ipairs(Rarities.Order) do
+			local rarity = Rarities.Info[rarityId]
+			local y = 160 + (row - 1) * 24
+			Ui.Label(card, rarity.Name, {
+				Position = UDim2.fromOffset(20, y), Size = UDim2.fromOffset(120, 22), TextSize = 13, TextColor3 = rarity.Color,
+				TextXAlignment = Enum.TextXAlignment.Left,
+			})
+			local text = "-"
+			if not rarity.Available then
+				text = "COMING SOON"
+			elseif odds[rarityId] then
+				text = chanceText(odds[rarityId])
+			end
+			Ui.Label(card, text, {
+				Position = UDim2.fromOffset(130, y), Size = UDim2.fromOffset(110, 22), TextSize = 12, TextColor3 = C.Dim,
+				TextXAlignment = Enum.TextXAlignment.Right, Font = Enum.Font.GothamMedium,
+			})
+		end
+
+		local button = Ui.Button(card, "OPEN  -  " .. crate.Price .. " COINS", {
+			Position = UDim2.new(0, 14, 1, -58), Size = UDim2.new(1, -28, 0, 44), BackgroundColor3 = crate.Color,
+			TextColor3 = Color3.new(0, 0, 0), TextSize = 15,
+		})
+		button.Activated:Connect(function()
+			task.spawn(open, crateId)
+		end)
+	end
+
+	-- Reveal overlay
+	reveal = Ui.Frame(screen, {
+		Name = "CrateReveal", Visible = false, Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0),
+		BackgroundTransparency = 0.35, ZIndex = 20,
+	})
+	local frame = Ui.Frame(reveal, {
+		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(300, 396),
+		BackgroundColor3 = C.Bg, ZIndex = 21,
+	})
+	Ui.Corner(frame, 14)
+	local stroke = Ui.Stroke(frame, C.Dim, 4)
+	local _, setIcon = Ui.IconSlot(frame, "", "?", C.Dim, {
+		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 20), Size = UDim2.fromOffset(190, 190), ZIndex = 22,
+	})
+	local name = Ui.Label(frame, "", { Position = UDim2.new(0, 0, 0, 222), Size = UDim2.new(1, 0, 0, 30), TextSize = 22, Font = Enum.Font.GothamBlack, ZIndex = 22 })
+	local rarityLabel = Ui.Label(frame, "", { Position = UDim2.new(0, 0, 0, 254), Size = UDim2.new(1, 0, 0, 20), TextSize = 14, ZIndex = 22 })
+	local note = Ui.Label(frame, "", { Position = UDim2.new(0, 0, 0, 280), Size = UDim2.new(1, 0, 0, 22), TextSize = 13, ZIndex = 22 })
+	local okButton = Ui.Button(frame, "CONTINUE", {
+		Position = UDim2.new(0, 20, 1, -62), Size = UDim2.new(1, -40, 0, 44), BackgroundColor3 = C.Good,
+		TextColor3 = Color3.new(0, 0, 0), ZIndex = 22,
+	})
+	okButton.Activated:Connect(function()
+		if not busy then
+			reveal.Visible = false
+		end
+	end)
+	revealCard = { Frame = frame, Stroke = stroke, SetIcon = setIcon, Name = name, Rarity = rarityLabel, Note = note }
+	return root
+end
+
+function CrateShop.SetProfile(newProfile)
+	profile = newProfile
+end
+
+function CrateShop.Toggle(force)
+	if force == nil then
+		root.Visible = not root.Visible
+	else
+		root.Visible = force
+	end
+	if root.Visible then
+		status.Text = ""
+	end
+end
+
+function CrateShop.IsOpen()
+	return root.Visible
+end
+
+return CrateShop
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="26">
+          <Properties>
+            <string name="Name">Fx</string>
+            <string name="Source"><![CDATA[-- Client-side visual effects for abilities.
+--
+-- Everything is built from parts and particles so the game works out of the box.
+-- To use meshes exported from Blender (blender/out/vfx/*.fbx), import them as
+-- MeshParts into ReplicatedStorage.Assets.VFX using the same names
+-- (Slash, Ring, Orb, Beam, Spikes, Bolt, Shield, Tornado) and they replace the
+-- primitive shapes automatically.
+local Debris = game:GetService("Debris")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared.Config)
+local Characters = require(Shared.Characters)
+
+local Fx = {}
+
+local folder = Instance.new("Folder")
+folder.Name = "Fx"
+folder.Parent = workspace
+
+local meshFolder = ReplicatedStorage:FindFirstChild("Assets") and ReplicatedStorage.Assets:FindFirstChild("VFX")
+
+local worldParams = RaycastParams.new()
+worldParams.FilterType = Enum.RaycastFilterType.Include
+task.spawn(function()
+	worldParams.FilterDescendantsInstances = { workspace:WaitForChild("World") }
+end)
+
+local PARTICLE = {
+	Fire = "rbxasset://textures/particles/fire_main.dds",
+	Solar = "rbxasset://textures/particles/fire_main.dds",
+	Toxic = "rbxasset://textures/particles/smoke_main.dds",
+	Shadow = "rbxasset://textures/particles/smoke_main.dds",
+	Void = "rbxasset://textures/particles/smoke_main.dds",
+	Earth = "rbxasset://textures/particles/smoke_main.dds",
+}
+local DEFAULT_PARTICLE = "rbxasset://textures/particles/sparkles_main.dds"
+
+local function tween(obj, time, props, style)
+	local t = TweenService:Create(obj, TweenInfo.new(time, style or Enum.EasingStyle.Quad, Enum.EasingDirection.Out), props)
+	t:Play()
+	return t
+end
+
+local function shape(name, size, cframe, color, partType, transparency)
+	local p
+	local mesh = meshFolder and meshFolder:FindFirstChild(name)
+	if mesh and mesh:IsA("BasePart") then
+		p = mesh:Clone()
+	else
+		p = Instance.new("Part")
+		p.Shape = partType or Enum.PartType.Block
+	end
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Material = Enum.Material.Neon
+	p.Color = color
+	p.Transparency = transparency or 0
+	p.Size = size
+	p.CFrame = cframe
+	p.Parent = folder
+	return p
+end
+
+local function emit(position, def, count, speed)
+	local holder = Instance.new("Attachment")
+	holder.WorldPosition = position
+	holder.Parent = workspace.Terrain
+	local e = Instance.new("ParticleEmitter")
+	e.Texture = PARTICLE[def.Element] or DEFAULT_PARTICLE
+	e.Color = ColorSequence.new(def.Glow, def.Primary)
+	e.LightEmission = 0.9
+	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.6), NumberSequenceKeypoint.new(1, 0) })
+	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(1, 1) })
+	e.Lifetime = NumberRange.new(0.35, 0.8)
+	e.Speed = NumberRange.new(speed * 0.5, speed)
+	e.SpreadAngle = Vector2.new(180, 180)
+	e.Rate = 0
+	e.Parent = holder
+	e:Emit(count)
+	Debris:AddItem(holder, 1.2)
+end
+
+function Fx.Ring(position, radius, def, time)
+	time = time or 0.45
+	local ring = shape("Ring", Vector3.new(0.3, 2, 2), CFrame.new(position) * CFrame.Angles(0, 0, math.rad(90)), def.Glow, Enum.PartType.Cylinder, 0.25)
+	tween(ring, time, { Size = Vector3.new(0.3, radius * 2, radius * 2), Transparency = 1 })
+	Debris:AddItem(ring, time + 0.1)
+end
+
+function Fx.Burst(position, radius, def)
+	local ball = shape("Orb", Vector3.new(2, 2, 2), CFrame.new(position), def.Glow, Enum.PartType.Ball, 0.2)
+	tween(ball, 0.4, { Size = Vector3.one * radius * 2, Transparency = 1 })
+	Debris:AddItem(ball, 0.5)
+	local core = shape("Orb", Vector3.new(1, 1, 1), CFrame.new(position), def.Primary, Enum.PartType.Ball, 0)
+	tween(core, 0.25, { Size = Vector3.one * radius, Transparency = 1 })
+	Debris:AddItem(core, 0.35)
+	Fx.Ring(position - Vector3.new(0, 2.5, 0), radius, def, 0.5)
+	emit(position, def, math.clamp(math.floor(radius * 2), 10, 60), radius * 2)
+	local light = Instance.new("PointLight")
+	light.Color = def.Glow
+	light.Range = radius * 2
+	light.Brightness = 4
+	light.Parent = ball
+end
+
+-- Jagged spikes thrown outward: used for the "slam" style abilities.
+function Fx.Spikes(position, radius, def)
+	local count = 10
+	for i = 1, count do
+		local a = i / count * math.pi * 2
+		local dir = Vector3.new(math.cos(a), 0, math.sin(a))
+		local base = position + dir * radius * 0.55 - Vector3.new(0, 4, 0)
+		local spike = shape("Spikes", Vector3.new(1.4, radius * 0.5, 1.4), CFrame.lookAt(base, base + dir) * CFrame.Angles(math.rad(-25), 0, 0), def.Primary, nil, 0)
+		tween(spike, 0.18, { CFrame = spike.CFrame + Vector3.new(0, 4, 0) })
+		task.delay(0.45, function()
+			tween(spike, 0.3, { Transparency = 1, CFrame = spike.CFrame - Vector3.new(0, 3, 0) })
+		end)
+		Debris:AddItem(spike, 0.9)
+	end
+end
+
+function Fx.Slash(origin, dir, def, reach)
+	local right = dir:Cross(Vector3.yAxis)
+	local centre = origin + dir * (reach * 0.6)
+	local arc = shape("Slash", Vector3.new(reach * 0.9, 0.25, 1.2), CFrame.lookAt(centre - right * 2, centre + dir * 4 - right * 2), def.Glow, nil, 0.1)
+	tween(arc, 0.16, { CFrame = CFrame.lookAt(centre + right * 2, centre + dir * 4 + right * 2), Transparency = 1, Size = Vector3.new(reach * 1.2, 0.25, 2.2) })
+	Debris:AddItem(arc, 0.25)
+end
+
+function Fx.Beam(origin, dir, range, radius, def)
+	local hit = workspace:Raycast(origin, dir * range, worldParams)
+	local length = hit and hit.Distance or range
+	local mid = origin + dir * (length / 2)
+	local cf = CFrame.lookAt(mid, mid + dir) * CFrame.Angles(0, math.rad(90), 0)
+	local outer = shape("Beam", Vector3.new(length, radius * 2, radius * 2), cf, def.Glow, Enum.PartType.Cylinder, 0.35)
+	local inner = shape("Beam", Vector3.new(length, radius, radius), cf, Color3.new(1, 1, 1), Enum.PartType.Cylinder, 0)
+	tween(outer, 0.45, { Size = Vector3.new(length, 0.2, 0.2), Transparency = 1 })
+	tween(inner, 0.35, { Size = Vector3.new(length, 0.1, 0.1), Transparency = 1 })
+	Debris:AddItem(outer, 0.5)
+	Debris:AddItem(inner, 0.5)
+	Fx.Burst(origin + dir * length, radius * 1.5, def)
+	emit(origin + dir * 2, def, 16, 14)
+end
+
+function Fx.Projectile(origin, dir, ab, def)
+	local radius = ab.Radius or 1.5
+	local ball = shape("Orb", Vector3.one * radius * 2, CFrame.new(origin + dir * 3), def.Glow, Enum.PartType.Ball, 0)
+	local a0 = Instance.new("Attachment")
+	a0.Position = Vector3.new(0, radius * 0.8, 0)
+	a0.Parent = ball
+	local a1 = Instance.new("Attachment")
+	a1.Position = Vector3.new(0, -radius * 0.8, 0)
+	a1.Parent = ball
+	local trail = Instance.new("Trail")
+	trail.Attachment0 = a0
+	trail.Attachment1 = a1
+	trail.Color = ColorSequence.new(def.Glow, def.Primary)
+	trail.Transparency = NumberSequence.new(0.1, 1)
+	trail.Lifetime = 0.3
+	trail.LightEmission = 1
+	trail.Parent = ball
+	local light = Instance.new("PointLight")
+	light.Color = def.Glow
+	light.Range = 10
+	light.Parent = ball
+
+	local travelled = 0
+	local conn
+	conn = RunService.Heartbeat:Connect(function(dt)
+		local step = ab.Speed * dt
+		local pos = ball.Position
+		local wall = workspace:Raycast(pos, dir * step, worldParams)
+		travelled += step
+		if wall or travelled >= ab.Range then
+			conn:Disconnect()
+			emit(wall and wall.Position or pos, def, 10, 12)
+			ball:Destroy()
+			return
+		end
+		ball.CFrame = CFrame.new(pos + dir * step)
+	end)
+	-- Server tells us about real hits through HitFx / BurstFx; this is visual only.
+	Debris:AddItem(ball, ab.Range / ab.Speed + 0.2)
+end
+
+function Fx.DashTrail(from, to, def)
+	local length = (to - from).Magnitude
+	if length < 1 then
+		return
+	end
+	local mid = (from + to) / 2
+	local streak = shape("Beam", Vector3.new(2.4, 4.5, length), CFrame.lookAt(mid, to), def.Glow, nil, 0.35)
+	tween(streak, 0.4, { Size = Vector3.new(0.1, 0.1, length), Transparency = 1 })
+	Debris:AddItem(streak, 0.45)
+	emit(from, def, 12, 10)
+	emit(to, def, 12, 10)
+end
+
+function Fx.Bubble(model, duration, def)
+	local root = model:FindFirstChild("HumanoidRootPart")
+	if not root then
+		return
+	end
+	local bubble = shape("Shield", Vector3.one * 9, root.CFrame, def.Glow, Enum.PartType.Ball, 0.6)
+	bubble.Material = Enum.Material.ForceField
+	bubble.Anchored = false
+	bubble.Massless = true
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = root
+	weld.Part1 = bubble
+	weld.Parent = bubble
+	bubble.Parent = model
+	task.delay(duration, function()
+		if bubble.Parent then
+			tween(bubble, 0.3, { Transparency = 1 })
+			Debris:AddItem(bubble, 0.35)
+		end
+	end)
+end
+
+function Fx.HealAura(position, radius, def)
+	local green = { Glow = Color3.fromRGB(120, 255, 160), Primary = def.Glow, Element = "Light" }
+	Fx.Ring(position - Vector3.new(0, 2.5, 0), math.max(radius, 6), green, 0.7)
+	for i = 1, 6 do
+		local a = i / 6 * math.pi * 2
+		local p = shape("Orb", Vector3.new(0.5, 2, 0.5), CFrame.new(position + Vector3.new(math.cos(a) * 3, -2, math.sin(a) * 3)), green.Glow, nil, 0.1)
+		tween(p, 0.8, { CFrame = p.CFrame + Vector3.new(0, 6, 0), Transparency = 1 })
+		Debris:AddItem(p, 0.9)
+	end
+end
+
+function Fx.DamageNumber(position, amount, def)
+	local anchor = Instance.new("Attachment")
+	anchor.WorldPosition = position + Vector3.new(math.random(-15, 15) / 10, 3, math.random(-15, 15) / 10)
+	anchor.Parent = workspace.Terrain
+	local gui = Instance.new("BillboardGui")
+	gui.Size = UDim2.fromOffset(90, 40)
+	gui.AlwaysOnTop = true
+	gui.Adornee = anchor
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Size = UDim2.fromScale(1, 1)
+	label.Font = Enum.Font.GothamBlack
+	label.TextScaled = true
+	label.Text = tostring(amount)
+	label.TextColor3 = def.Glow
+	label.TextStrokeTransparency = 0.2
+	label.Parent = gui
+	gui.Parent = anchor
+	tween(anchor, 0.7, { WorldPosition = anchor.WorldPosition + Vector3.new(0, 3.5, 0) })
+	tween(label, 0.7, { TextTransparency = 1, TextStrokeTransparency = 1 }, Enum.EasingStyle.Quint)
+	Debris:AddItem(anchor, 0.8)
+	emit(position, def, 6, 8)
+end
+
+-- ------------------------------------------------------------- animation
+
+local POSE = {
+	Melee = "Punch", Projectile = "Cast", Beam = "Cast", Dash = "Dash",
+	AoE = "Slam", Leap = "Slam", Heal = "Channel", Buff = "Channel",
+}
+local swing = {} -- [model] = alternating arm
+
+local function proceduralPose(model, pose)
+	local right = model:FindFirstChild("RightUpperArm")
+	local left = model:FindFirstChild("LeftUpperArm")
+	local rs = right and right:FindFirstChild("RightShoulder")
+	local ls = left and left:FindFirstChild("LeftShoulder")
+	if not rs or not ls then
+		return
+	end
+	local function swingArm(motor, angle, hold)
+		if motor:GetAttribute("Busy") then
+			return
+		end
+		motor:SetAttribute("Busy", true)
+		local rest = motor.C0
+		tween(motor, 0.08, { C0 = rest * angle })
+		task.delay(hold, function()
+			if motor.Parent then
+				tween(motor, 0.16, { C0 = rest }).Completed:Wait()
+				motor.C0 = rest
+				motor:SetAttribute("Busy", nil)
+			end
+		end)
+	end
+	local forward = CFrame.Angles(math.rad(95), 0, 0)
+	local up = CFrame.Angles(math.rad(170), 0, 0)
+	if pose == "Punch" then
+		swing[model] = not swing[model]
+		swingArm(swing[model] and rs or ls, forward, 0.1)
+	elseif pose == "Cast" then
+		swingArm(rs, forward, 0.3)
+	elseif pose == "Dash" then
+		swingArm(rs, CFrame.Angles(math.rad(-60), 0, 0), 0.3)
+		swingArm(ls, CFrame.Angles(math.rad(-60), 0, 0), 0.3)
+	elseif pose == "Slam" then
+		swingArm(rs, up, 0.25)
+		swingArm(ls, up, 0.25)
+	else
+		swingArm(rs, up * CFrame.Angles(0, 0, math.rad(25)), 0.6)
+		swingArm(ls, up * CFrame.Angles(0, 0, math.rad(-25)), 0.6)
+	end
+end
+
+local trackCache = {} -- [model] = { [pose] = AnimationTrack }
+
+local function playPose(model, pose)
+	local id = Config.Animations[pose]
+	if id and id ~= 0 then
+		local hum = model:FindFirstChildOfClass("Humanoid")
+		local animator = hum and hum:FindFirstChildOfClass("Animator")
+		if animator then
+			trackCache[model] = trackCache[model] or {}
+			local track = trackCache[model][pose]
+			if not track then
+				local anim = Instance.new("Animation")
+				anim.AnimationId = "rbxassetid://" .. id
+				track = animator:LoadAnimation(anim)
+				track.Priority = Enum.AnimationPriority.Action
+				trackCache[model][pose] = track
+				model.Destroying:Once(function()
+					trackCache[model] = nil
+					swing[model] = nil
+				end)
+			end
+			track:Play(0.05)
+			return
+		end
+	end
+	proceduralPose(model, pose)
+end
+
+-- ------------------------------------------------------------ dispatcher
+
+function Fx.Ability(model, charId, slot, origin, dir, target)
+	local def = Characters.Get(charId)
+	local ab = def and def.Abilities[slot]
+	if not ab then
+		return
+	end
+	local ult = slot == "Ultimate"
+	if model and model.Parent then
+		playPose(model, ult and Config.Animations.Ultimate ~= 0 and "Ultimate" or POSE[ab.Kind])
+	end
+	if ult then
+		Fx.Ring(origin - Vector3.new(0, 2.5, 0), 16, def, 0.6)
+		emit(origin, def, 40, 26)
+	end
+
+	local kind = ab.Kind
+	if kind == "Melee" then
+		Fx.Slash(origin, dir * Vector3.new(1, 0, 1), def, ab.Range)
+	elseif kind == "Projectile" then
+		local count, spread = ab.Count or 1, ab.Spread or 0
+		for i = 1, count do
+			local angle = (i - (count + 1) / 2) * spread
+			Fx.Projectile(origin, CFrame.Angles(0, math.rad(angle), 0) * dir, ab, def)
+		end
+	elseif kind == "Beam" then
+		Fx.Beam(origin, dir, ab.Range, ab.Radius or 2, def)
+	elseif kind == "Dash" then
+		Fx.DashTrail(origin, target, def)
+	elseif kind == "AoE" then
+		Fx.Burst(origin, ab.Radius, def)
+		Fx.Ring(origin - Vector3.new(0, 2.5, 0), ab.Radius * 1.15, def, 0.6)
+	elseif kind == "Leap" then
+		Fx.DashTrail(origin, target, def)
+		task.delay(0.12, function()
+			Fx.Burst(target, ab.Radius, def)
+			Fx.Spikes(target, ab.Radius, def)
+		end)
+	elseif kind == "Heal" then
+		Fx.HealAura(origin, ab.Radius or 0, def)
+	elseif kind == "Buff" then
+		if model and ab.Shield then
+			Fx.Bubble(model, ab.Duration, def)
+		end
+		Fx.Ring(origin - Vector3.new(0, 2.5, 0), 8, def, 0.5)
+	end
+end
+
+return Fx
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="27">
+          <Properties>
+            <string name="Name">Hud</string>
+            <string name="Source"><![CDATA[-- Always-on HUD: round banner, coins, lobby buttons, map vote squares,
+-- the 5-slot ability bar with the ultimate charge, and toasts.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared.Config)
+local Characters = require(Shared.Characters)
+local Maps = require(Shared.Maps)
+local Remotes = require(Shared.Remotes)
+local Ui = require(script.Parent.Ui)
+
+local Hud = {}
+local C = Ui.Colors
+local player = Players.LocalPlayer
+
+local banner, coins, lobbyButtons, votePanel, voteCards, bar, slots, ultFill, ultText, toast, result
+local myVote
+local cooldownEnd = {} -- [slot] = os.clock() time
+
+Hud.OnAbility = nil -- function(slot), set by the client entry point
+Hud.OnOpen = nil -- function(name)
+
+function Hud.Build(screen)
+	-- Top banner
+	banner = Ui.Frame(screen, {
+		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 10), Size = UDim2.fromOffset(430, 56), BackgroundColor3 = C.Bg,
+		BackgroundTransparency = 0.15,
+	})
+	Ui.Corner(banner, 12)
+	local heroes = Ui.Label(banner, "0", { Name = "Heroes", Position = UDim2.fromOffset(12, 6), Size = UDim2.fromOffset(110, 44), TextSize = 30, Font = Enum.Font.GothamBlack, TextColor3 = C.Hero })
+	local villains = Ui.Label(banner, "0", { Name = "Villains", Position = UDim2.new(1, -122, 0, 6), Size = UDim2.fromOffset(110, 44), TextSize = 30, Font = Enum.Font.GothamBlack, TextColor3 = C.Villain })
+	Ui.Label(banner, "", { Name = "Phase", Position = UDim2.fromOffset(120, 4), Size = UDim2.new(1, -240, 0, 20), TextSize = 12, TextColor3 = C.Dim })
+	Ui.Label(banner, "", { Name = "Timer", Position = UDim2.fromOffset(120, 22), Size = UDim2.new(1, -240, 0, 28), TextSize = 24, Font = Enum.Font.GothamBlack })
+	heroes.Visible = false
+	villains.Visible = false
+
+	-- Coins
+	coins = Ui.Label(screen, "0", {
+		AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 14), Size = UDim2.fromOffset(170, 40), BackgroundTransparency = 0.15,
+		BackgroundColor3 = C.Bg, TextColor3 = C.Gold, TextSize = 20, Font = Enum.Font.GothamBlack,
+	})
+	Ui.Corner(coins, 10)
+
+	-- Lobby buttons
+	lobbyButtons = Ui.Frame(screen, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 14, 0.5, 0), Size = UDim2.fromOffset(150, 112), BackgroundTransparency = 1 })
+	local collection = Ui.Button(lobbyButtons, "COLLECTION", { Size = UDim2.new(1, 0, 0, 50), BackgroundColor3 = C.Hero })
+	local crates = Ui.Button(lobbyButtons, "CRATES", { Position = UDim2.fromOffset(0, 60), Size = UDim2.new(1, 0, 0, 50), BackgroundColor3 = C.Gold, TextColor3 = Color3.new(0, 0, 0) })
+	collection.Activated:Connect(function()
+		if Hud.OnOpen then Hud.OnOpen("Collection") end
+	end)
+	crates.Activated:Connect(function()
+		if Hud.OnOpen then Hud.OnOpen("Crates") end
+	end)
+
+	-- Map vote: three square cards
+	votePanel = Ui.Frame(screen, {
+		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 76), Size = UDim2.fromOffset(520, 196), BackgroundColor3 = C.Bg,
+		BackgroundTransparency = 0.15, Visible = false,
+	})
+	Ui.Corner(votePanel, 12)
+	Ui.Label(votePanel, "VOTE FOR THE NEXT MAP", { Position = UDim2.fromOffset(0, 6), Size = UDim2.new(1, 0, 0, 22), TextSize = 14 })
+	voteCards = {}
+	for i = 1, 3 do
+		local card = Ui.Button(votePanel, "", { Position = UDim2.fromOffset(22 + (i - 1) * 164, 34), Size = UDim2.fromOffset(148, 148), AutoButtonColor = false })
+		local stroke = Ui.Stroke(card, C.Panel2, 3)
+		local image = Ui.Image(card, "", { Size = UDim2.fromScale(1, 1) })
+		Ui.Corner(image, 8)
+		local gradient = Instance.new("UIGradient")
+		gradient.Rotation = 90
+		gradient.Parent = card
+		local name = Ui.Label(card, "", {
+			Position = UDim2.new(0, 0, 1, -44), Size = UDim2.new(1, 0, 0, 44), TextSize = 14, BackgroundColor3 = Color3.new(0, 0, 0),
+			BackgroundTransparency = 0.4, ZIndex = 3,
+		})
+		Ui.Corner(name, 8)
+		local votes = Ui.Label(card, "0", {
+			Position = UDim2.new(1, -40, 0, 6), Size = UDim2.fromOffset(34, 26), TextSize = 16, BackgroundColor3 = Color3.new(0, 0, 0),
+			BackgroundTransparency = 0.3, ZIndex = 3, Font = Enum.Font.GothamBlack,
+		})
+		Ui.Corner(votes, 8)
+		voteCards[i] = { Card = card, Stroke = stroke, Image = image, Gradient = gradient, Name = name, Votes = votes, MapId = nil }
+		card.Activated:Connect(function()
+			local id = voteCards[i].MapId
+			if id then
+				myVote = id
+				Remotes.VoteMap:FireServer(id)
+				for _, c in ipairs(voteCards) do
+					c.Stroke.Color = c.MapId == myVote and C.Gold or C.Panel2
+				end
+			end
+		end)
+	end
+
+	-- Ability bar
+	bar = Ui.Frame(screen, {
+		AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -18), Size = UDim2.fromOffset(420, 104), BackgroundTransparency = 1,
+		Visible = false,
+	})
+	local ultBack = Ui.Frame(bar, { Position = UDim2.fromOffset(0, 0), Size = UDim2.new(1, 0, 0, 18), BackgroundColor3 = C.Bg })
+	Ui.Corner(ultBack, 9)
+	ultFill = Ui.Frame(ultBack, { Size = UDim2.fromScale(0, 1), BackgroundColor3 = C.Gold })
+	Ui.Corner(ultFill, 9)
+	ultText = Ui.Label(ultBack, "ULTIMATE 0%", { Size = UDim2.fromScale(1, 1), TextSize = 11, ZIndex = 3 })
+	slots = {}
+	for i, slot in ipairs(Config.Slots) do
+		local button = Ui.Button(bar, "", { Position = UDim2.fromOffset((i - 1) * 86, 26), Size = UDim2.fromOffset(76, 76), BackgroundColor3 = C.Bg, AutoButtonColor = false })
+		local stroke = Ui.Stroke(button, slot == "Ultimate" and C.Gold or C.Panel2, 3)
+		local name = Ui.Label(button, "", { Position = UDim2.fromOffset(4, 22), Size = UDim2.new(1, -8, 1, -28), TextSize = 11 })
+		local key = Ui.Label(button, Config.SlotKeys[slot], {
+			Position = UDim2.fromOffset(4, 4), Size = UDim2.fromOffset(28, 18), TextSize = 11, BackgroundTransparency = 0,
+			BackgroundColor3 = slot == "Ultimate" and C.Gold or C.Panel2, TextColor3 = slot == "Ultimate" and Color3.new(0, 0, 0) or C.Text, ZIndex = 4,
+		})
+		Ui.Corner(key, 5)
+		local shade = Ui.Frame(button, {
+			AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0), BackgroundColor3 = Color3.new(0, 0, 0),
+			BackgroundTransparency = 0.4, ZIndex = 3,
+		})
+		Ui.Corner(shade, 8)
+		local count = Ui.Label(button, "", { Size = UDim2.fromScale(1, 1), TextSize = 22, Font = Enum.Font.GothamBlack, ZIndex = 5 })
+		slots[slot] = { Button = button, Stroke = stroke, Name = name, Shade = shade, Count = count }
+		button.Activated:Connect(function()
+			if Hud.OnAbility then Hud.OnAbility(slot) end
+		end)
+	end
+
+	-- Toast + result
+	toast = Ui.Label(screen, "", {
+		AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -140), Size = UDim2.fromOffset(420, 34), BackgroundColor3 = C.Bg,
+		BackgroundTransparency = 1, TextTransparency = 1, TextSize = 16,
+	})
+	Ui.Corner(toast, 10)
+	result = Ui.Label(screen, "", {
+		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.32), Size = UDim2.fromOffset(700, 90), TextSize = 60,
+		Font = Enum.Font.GothamBlack, Visible = false, TextStrokeTransparency = 0.3,
+	})
+end
+
+function Hud.SetProfile(profile)
+	coins.Text = string.format("%d COINS", profile.Coins)
+end
+
+function Hud.Toast(text)
+	toast.Text = text
+	toast.BackgroundTransparency = 0.15
+	toast.TextTransparency = 0
+	task.delay(2.2, function()
+		if toast.Text == text then
+			TweenService:Create(toast, TweenInfo.new(0.5), { BackgroundTransparency = 1, TextTransparency = 1 }):Play()
+		end
+	end)
+end
+
+function Hud.SetState(state)
+	local inRound = state.Phase == "Round"
+	local phase, timer = banner.Phase, banner.Timer
+	banner.Heroes.Visible = state.Phase ~= "Intermission"
+	banner.Villains.Visible = state.Phase ~= "Intermission"
+	banner.Heroes.Text = tostring(state.Score.Heroes)
+	banner.Villains.Text = tostring(state.Score.Villains)
+	timer.Text = Ui.Time(state.TimeLeft)
+	if state.Phase == "Intermission" then
+		phase.Text = state.Waiting and "WAITING FOR PLAYERS" or "NEXT ROUND IN"
+	elseif inRound then
+		local map = Maps.Info[state.MapId]
+		phase.Text = string.upper(map and map.Name or "BATTLE") .. "  -  FIRST TO " .. Config.KillsToWin
+	else
+		phase.Text = "ROUND OVER"
+	end
+
+	-- Vote cards
+	votePanel.Visible = state.Phase == "Intermission"
+	if votePanel.Visible then
+		if myVote and not table.find(state.MapOptions, myVote) then
+			myVote = nil
+		end
+		for i, card in ipairs(voteCards) do
+			local id = state.MapOptions[i]
+			local map = id and Maps.Info[id]
+			card.Card.Visible = map ~= nil
+			if map then
+				card.MapId = id
+				card.Name.Text = string.upper(map.Name)
+				card.Votes.Text = tostring(state.Votes[id] or 0)
+				card.Image.Image = map.Image
+				card.Card.BackgroundColor3 = Color3.new(1, 1, 1)
+				card.Gradient.Color = ColorSequence.new(map.Accent, map.Floor)
+				card.Stroke.Color = id == myVote and C.Gold or C.Panel2
+			end
+		end
+	end
+
+	-- Result banner
+	result.Visible = state.Phase == "Results"
+	if result.Visible then
+		if state.Winner == "Heroes" then
+			result.Text, result.TextColor3 = "HEROES WIN!", C.Hero
+		elseif state.Winner == "Villains" then
+			result.Text, result.TextColor3 = "VILLAINS WIN!", C.Villain
+		else
+			result.Text, result.TextColor3 = "DRAW!", C.Text
+		end
+	end
+end
+
+-- Called every frame by the client entry point.
+function Hud.Update()
+	local model = player.Character
+	local team = model and model:GetAttribute("Team")
+	local fighting = team == "Heroes" or team == "Villains"
+	bar.Visible = fighting
+	lobbyButtons.Visible = not fighting
+	if not fighting then
+		return
+	end
+	local def = Characters.Get(model:GetAttribute("CharId"))
+	if not def then
+		return
+	end
+	local ult = model:GetAttribute("Ult") or 0
+	ultFill.Size = UDim2.fromScale(math.clamp(ult / 100, 0, 1), 1)
+	ultText.Text = ult >= 100 and "ULTIMATE READY  -  PRESS G" or string.format("ULTIMATE %d%%", ult)
+	local now = os.clock()
+	for _, slot in ipairs(Config.Slots) do
+		local ui = slots[slot]
+		local ab = def.Abilities[slot]
+		if not ab then
+			ui.Name.Text = "COMING SOON"
+			ui.Name.TextColor3 = C.Dim
+			ui.Shade.Size = UDim2.fromScale(1, 1)
+			ui.Count.Text = ""
+		else
+			ui.Name.Text = ab.Name
+			ui.Name.TextColor3 = C.Text
+			local left = (cooldownEnd[slot] or 0) - now
+			if slot == "Ultimate" then
+				ui.Shade.Size = UDim2.fromScale(1, 1 - math.clamp(ult / 100, 0, 1))
+				ui.Count.Text = ""
+				ui.Stroke.Color = ult >= 100 and Color3.new(1, 1, 1) or C.Gold
+			elseif left > 0 then
+				ui.Shade.Size = UDim2.fromScale(1, math.clamp(left / ab.Cooldown, 0, 1))
+				ui.Count.Text = ab.Cooldown >= 1 and string.format("%.1f", left) or ""
+			else
+				ui.Shade.Size = UDim2.fromScale(1, 0)
+				ui.Count.Text = ""
+			end
+		end
+	end
+end
+
+function Hud.StartCooldown(slot, duration)
+	cooldownEnd[slot] = os.clock() + duration
+end
+
+function Hud.ResetCooldowns()
+	table.clear(cooldownEnd)
+end
+
+return Hud
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="28">
+          <Properties>
+            <string name="Name">Ui</string>
+            <string name="Source"><![CDATA[-- Small helpers for building the interface in code.
+local Ui = {}
+
+Ui.Colors = {
+	Bg = Color3.fromRGB(16, 18, 28),
+	Panel = Color3.fromRGB(26, 29, 44),
+	Panel2 = Color3.fromRGB(38, 42, 62),
+	Text = Color3.fromRGB(240, 242, 250),
+	Dim = Color3.fromRGB(150, 156, 178),
+	Gold = Color3.fromRGB(255, 211, 42),
+	Hero = Color3.fromRGB(64, 156, 255),
+	Villain = Color3.fromRGB(255, 71, 87),
+	Good = Color3.fromRGB(46, 213, 115),
+}
+
+function Ui.Corner(obj, radius)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, radius or 10)
+	c.Parent = obj
+	return c
+end
+
+function Ui.Stroke(obj, color, thickness)
+	local s = Instance.new("UIStroke")
+	s.Color = color
+	s.Thickness = thickness or 2
+	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	s.Parent = obj
+	return s
+end
+
+function Ui.Pad(obj, px)
+	local p = Instance.new("UIPadding")
+	p.PaddingTop = UDim.new(0, px)
+	p.PaddingBottom = UDim.new(0, px)
+	p.PaddingLeft = UDim.new(0, px)
+	p.PaddingRight = UDim.new(0, px)
+	p.Parent = obj
+	return p
+end
+
+function Ui.Frame(parent, props)
+	local f = Instance.new("Frame")
+	f.BackgroundColor3 = Ui.Colors.Panel
+	f.BorderSizePixel = 0
+	for k, v in pairs(props or {}) do
+		f[k] = v
+	end
+	f.Parent = parent
+	return f
+end
+
+function Ui.Label(parent, text, props)
+	local l = Instance.new("TextLabel")
+	l.BackgroundTransparency = 1
+	l.Font = Enum.Font.GothamBold
+	l.TextColor3 = Ui.Colors.Text
+	l.TextSize = 16
+	l.Text = text
+	l.TextWrapped = true
+	for k, v in pairs(props or {}) do
+		l[k] = v
+	end
+	l.Parent = parent
+	return l
+end
+
+function Ui.Button(parent, text, props)
+	local b = Instance.new("TextButton")
+	b.BackgroundColor3 = Ui.Colors.Panel2
+	b.BorderSizePixel = 0
+	b.AutoButtonColor = true
+	b.Font = Enum.Font.GothamBlack
+	b.TextColor3 = Ui.Colors.Text
+	b.TextSize = 16
+	b.Text = text
+	for k, v in pairs(props or {}) do
+		b[k] = v
+	end
+	b.Parent = parent
+	Ui.Corner(b, 8)
+	return b
+end
+
+function Ui.Image(parent, image, props)
+	local i = Instance.new("ImageLabel")
+	i.BackgroundTransparency = 1
+	i.Image = image or ""
+	i.ScaleType = Enum.ScaleType.Crop
+	for k, v in pairs(props or {}) do
+		i[k] = v
+	end
+	i.Parent = parent
+	return i
+end
+
+-- Square icon slot. Shows the image when one is set, otherwise a placeholder
+-- with the given initials so the layout is ready for real icons later.
+function Ui.IconSlot(parent, image, placeholder, color, props)
+	local slot = Ui.Frame(parent, props)
+	slot.BackgroundColor3 = Ui.Colors.Bg
+	Ui.Corner(slot, 8)
+	local ratio = Instance.new("UIAspectRatioConstraint")
+	ratio.AspectRatio = 1
+	ratio.Parent = slot
+	local tint = Ui.Frame(slot, { Name = "Tint", Size = UDim2.fromScale(1, 1), BackgroundColor3 = color, BackgroundTransparency = 0.78 })
+	Ui.Corner(tint, 8)
+	local text = Ui.Label(slot, placeholder, {
+		Name = "Placeholder", Size = UDim2.fromScale(1, 1), TextScaled = true, Font = Enum.Font.GothamBlack,
+		TextColor3 = color, TextTransparency = 0.25,
+	})
+	Ui.Pad(text, 14)
+	local img = Ui.Image(slot, image, { Name = "Icon", Size = UDim2.fromScale(1, 1), ZIndex = 2 })
+	Ui.Corner(img, 8)
+	local function set(newImage, newPlaceholder, newColor)
+		img.Image = newImage or ""
+		text.Visible = (newImage or "") == ""
+		if newPlaceholder then
+			text.Text = newPlaceholder
+		end
+		if newColor then
+			text.TextColor3 = newColor
+			tint.BackgroundColor3 = newColor
+		end
+	end
+	set(image)
+	return slot, set
+end
+
+function Ui.Initials(name)
+	local out = ""
+	for word in string.gmatch(name, "%S+") do
+		out ..= string.sub(word, 1, 1)
+	end
+	return string.upper(string.sub(out, 1, 2))
+end
+
+function Ui.Time(seconds)
+	seconds = math.max(0, math.floor(seconds))
+	return string.format("%d:%02d", seconds // 60, seconds % 60)
+end
+
+return Ui
+]]></string>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
+  </Item>
+</roblox>
