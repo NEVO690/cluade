@@ -11,6 +11,12 @@ local ICONS = {
 	-- VoltKid = "rbxassetid://0000000",
 }
 
+-- Optional classic Roblox clothing per character. Upload the generated
+-- templates from skins/ (see README) and paste the image ids here.
+local SKINS = {
+	-- VoltKid = { Shirt = "rbxassetid://0000000", Pants = "rbxassetid://0000000" },
+}
+
 local function ab(kind, name, cooldown, t)
 	t = t or {}
 	t.Kind = kind
@@ -204,6 +210,10 @@ for _, look in ipairs(Looks) do
 		Secondary = Color3.fromHex(look.Secondary),
 		Glow = Color3.fromHex(look.Glow),
 		Skin = Color3.fromHex(look.Skin),
+		Hair = look.Hair or "None", -- None | Bald | Short | Spiky | Mohawk | Long | Swept
+		HairColor = Color3.fromHex(look.HairColor or "#333333"),
+		Shirt = SKINS[look.Id] and SKINS[look.Id].Shirt or "",
+		Pants = SKINS[look.Id] and SKINS[look.Id].Pants or "",
 		Icon = ICONS[look.Id] or "", -- left empty on purpose: add your own icons
 		ModelName = look.Id, -- ServerStorage.CharacterModels[ModelName] overrides the default rig
 		Health = BASE_HEALTH[look.Rarity] + BUILD_HEALTH[look.Build],

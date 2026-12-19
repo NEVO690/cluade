@@ -23,6 +23,7 @@ Combat.SetWorld(WorldBuilder.Folder)
 -- ------------------------------------------------------------------ crates
 
 local opening = {}
+local missing = {} -- [player] = checks spent without a character
 
 Remotes.OpenCrate.OnServerInvoke = function(player, crateId)
 	local crate = type(crateId) == "string" and Crates.Info[crateId]
@@ -82,6 +83,11 @@ local function onPlayer(player)
 	RoundService.SpawnInLobby(player)
 end
 
+-- Show server script errors on every player's screen so problems are easy to report
+game:GetService("ScriptContext").Error:Connect(function(message, _, source)
+	Remotes.Notify:FireAllClients("SERVER ERROR: " .. tostring(message) .. "  (" .. (source and source.Name or "?") .. ")")
+end)
+
 Players.PlayerAdded:Connect(onPlayer)
 for _, player in ipairs(Players:GetPlayers()) do
 	task.spawn(onPlayer, player)
@@ -89,6 +95,7 @@ end
 
 Players.PlayerRemoving:Connect(function(player)
 	opening[player] = nil
+	missing[player] = nil
 	RoundService.PlayerRemoving(player)
 	DataService.Release(player)
 end)
@@ -99,12 +106,22 @@ game:BindToClose(function()
 	end
 end)
 
--- Keep lobby players from falling out of the world
+-- Keep lobby players from falling out of the world, and make sure nobody is
+-- ever left without a character
 task.spawn(function()
 	while true do
 		task.wait(2)
 		for _, player in ipairs(Players:GetPlayers()) do
 			local model = player.Character
+			if not model and DataService.Get(player) then
+				missing[player] = (missing[player] or 0) + 1
+				if missing[player] >= 4 then
+					missing[player] = 0
+					task.spawn(RoundService.SpawnInLobby, player)
+				end
+			else
+				missing[player] = nil
+			end
 			if model and model:GetAttribute("Team") == "Lobby" then
 				local root = model:FindFirstChild("HumanoidRootPart")
 				if root and root.Position.Y < WorldBuilder.LobbySpawn().Position.Y - 60 then

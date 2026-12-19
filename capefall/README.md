@@ -6,12 +6,23 @@ game — characters, names, models, animations and VFX — is original to this p
 
 ## Open it
 
-- **Fastest:** open `Capefall.rbxlx` in Roblox Studio and press **Play**.
+- **Fastest:** open `Capefall.rbxl` in **Roblox Studio** (File → Open from File)
+  and press **Play**. `Capefall.rbxlx` is the same place in XML form.
+  The file only opens in Roblox Studio on a PC or Mac — it will not open in the
+  Roblox player app, and the game only appears on Roblox after you
+  *File → Publish to Roblox*.
 - **With Rojo:** `rojo serve` in this folder and connect from the Studio plugin
   (or `rojo build -o Capefall.rbxlx` to rebuild the place file).
 
 To save player data in Studio enable *Game Settings → Security → Enable Studio
 Access to API Services* (without it the game still runs, data just isn't saved).
+
+### If something goes wrong
+
+- A red box at the bottom of the screen shows the first script error (client or
+  server). The same text is in *View → Output*. Send that line and it can be fixed.
+- If a costume cannot be applied the game falls back to the plain avatar instead
+  of leaving you without a character, and a broken round restarts the lobby.
 
 ## What is in the game
 
@@ -36,10 +47,22 @@ Access to API Services* (without it the game still runs, data just isn't saved).
 `src/shared/Rarities.luau`) and shows as *Coming Soon* in the crate odds.
 *Cosmo* is the rarest tier in the game.
 
+## Skins (Roblox avatar style)
+
+Every character is a classic blocky Roblox avatar: default face, blocky hair,
+and a suit built from its own colours (collar, chest emblem, belt, gloves,
+boots, stripes) plus accessories such as capes, horns, crowns and wings.
+
+For real classic clothing, `skins/make_skins.py` generates a Shirt and Pants
+template (585x559) for every character into `skins/out/`. Upload them to Roblox
+and paste the ids into the `SKINS` table in `src/shared/Characters.luau`; the
+game then puts that Shirt and Pants on the avatar.
+
 ## Things left for you to fill in
 
 | What | Where |
 | --- | --- |
+| Shirt / Pants ids | `SKINS` table in `src/shared/Characters.luau` (optional) |
 | Hero icons | `ICONS` table at the top of `src/shared/Characters.luau` (`VoltKid = "rbxassetid://..."`). Empty icons show a placeholder square with initials. |
 | Map thumbnails | `Image = ""` per map in `src/shared/Maps.luau` |
 | Animation ids | `Animations` in `src/shared/Config.luau` (0 = built-in procedural pose) |
@@ -80,8 +103,8 @@ Output in `blender/out/`:
 
 ### Using the Blender assets in Roblox
 
-The game runs without this step: it dresses a blank R15 rig in each character's
-colours and costume parts and draws VFX from parts and particles.
+The game runs without this step: it dresses a blocky R15 avatar in each
+character's skin and draws VFX from parts and particles.
 
 1. **Models:** *Avatar → Import 3D* the `.fbx`, make sure the model has a
    `Humanoid` and `HumanoidRootPart`, and put it in
@@ -98,6 +121,7 @@ colours and costume parts and draws VFX from parts and particles.
 src/shared   Config, Rarities, Characters (+ CharacterLooks.json), Crates, Maps, Remotes
 src/server   DataService, CharacterService, CombatService, WorldBuilder, RoundService
 src/client   Hud, Collection, CrateShop, Fx, Ui
+skins        make_skins.py and the generated clothing templates
 blender      build_assets.py and its output
 ```
 

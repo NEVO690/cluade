@@ -349,8 +349,27 @@ end
 
 function RoundService.Run()
 	while true do
-		local mapId = intermission()
-		round(mapId)
+		local ok, err = pcall(function()
+			local mapId = intermission()
+			round(mapId)
+		end)
+		if not ok then
+			-- Never let one bad round stop the game: clean up and start over
+			warn("[Capefall] Round error:", err)
+			Remotes.Notify:FireAllClients("SERVER ERROR: " .. tostring(err))
+			Combat.Enabled = false
+			Combat.Clear()
+			table.clear(playerTeam)
+			if botFolder then
+				botFolder:Destroy()
+			end
+			state.Phase = "Intermission"
+			pcall(WorldBuilder.DestroyMap)
+			for _, player in ipairs(Players:GetPlayers()) do
+				task.spawn(RoundService.SpawnInLobby, player)
+			end
+			task.wait(3)
+		end
 	end
 end
 

@@ -1,29 +1,42 @@
 <roblox version="4">
-  <Item class="Players" referent="0">
+  <Item class="HttpService" referent="0">
+    <Properties>
+      <string name="Name">HttpService</string>
+      <bool name="HttpEnabled">false</bool>
+    </Properties>
+  </Item>
+  <Item class="Lighting" referent="1">
+    <Properties>
+      <string name="Name">Lighting</string>
+      <bool name="GlobalShadows">true</bool>
+      <token name="Technology">3</token>
+    </Properties>
+  </Item>
+  <Item class="Players" referent="2">
     <Properties>
       <string name="Name">Players</string>
       <bool name="CharacterAutoLoads">false</bool>
     </Properties>
   </Item>
-  <Item class="ReplicatedStorage" referent="1">
+  <Item class="ReplicatedStorage" referent="3">
     <Properties>
       <string name="Name">ReplicatedStorage</string>
     </Properties>
-    <Item class="Folder" referent="2">
+    <Item class="Folder" referent="4">
       <Properties>
         <string name="Name">Assets</string>
       </Properties>
-      <Item class="Folder" referent="3">
+      <Item class="Folder" referent="5">
         <Properties>
           <string name="Name">VFX</string>
         </Properties>
       </Item>
     </Item>
-    <Item class="Folder" referent="4">
+    <Item class="Folder" referent="6">
       <Properties>
         <string name="Name">Shared</string>
       </Properties>
-      <Item class="ModuleScript" referent="5">
+      <Item class="ModuleScript" referent="7">
         <Properties>
           <string name="Name">CharacterLooks</string>
           <string name="Source">return {{
@@ -32,6 +45,8 @@
 	Category = "Hero",
 	Element = "Lightning",
 	Glow = "#FFF275",
+	Hair = "Spiky",
+	HairColor = "#F2C94C",
 	Id = "VoltKid",
 	Name = "Volt Kid",
 	Primary = "#FFD23F",
@@ -44,6 +59,8 @@
 	Category = "Hero",
 	Element = "Earth",
 	Glow = "#D9A066",
+	Hair = "Bald",
+	HairColor = "#3B2A1E",
 	Id = "Stonewall",
 	Name = "Stonewall",
 	Primary = "#8B6B4A",
@@ -56,6 +73,8 @@
 	Category = "Hero",
 	Element = "Ice",
 	Glow = "#C9F2FF",
+	Hair = "None",
+	HairColor = "#DDF3FF",
 	Id = "Frostbyte",
 	Name = "Frostbyte",
 	Primary = "#7FD6FF",
@@ -68,6 +87,8 @@
 	Category = "Hero",
 	Element = "Fire",
 	Glow = "#FF9F1C",
+	Hair = "Mohawk",
+	HairColor = "#FF6B1A",
 	Id = "Emberfist",
 	Name = "Emberfist",
 	Primary = "#E4572E",
@@ -80,6 +101,8 @@
 	Category = "Hero",
 	Element = "Wind",
 	Glow = "#B8FFE0",
+	Hair = "Swept",
+	HairColor = "#EFFFF7",
 	Id = "GaleRunner",
 	Name = "Gale Runner",
 	Primary = "#3DDC97",
@@ -92,6 +115,8 @@
 	Category = "Hero",
 	Element = "Light",
 	Glow = "#FFFFFF",
+	Hair = "Long",
+	HairColor = "#FFE9A8",
 	Id = "Lumina",
 	Name = "Lumina",
 	Primary = "#FFF1C1",
@@ -104,6 +129,8 @@
 	Category = "Hero",
 	Element = "Metal",
 	Glow = "#FF5E5B",
+	Hair = "Bald",
+	HairColor = "#555555",
 	Id = "Ironhowl",
 	Name = "Ironhowl",
 	Primary = "#9AA5B1",
@@ -116,6 +143,8 @@
 	Category = "Hero",
 	Element = "Time",
 	Glow = "#7DF9FF",
+	Hair = "Short",
+	HairColor = "#3A2E24",
 	Id = "ChronoKnight",
 	Name = "Chrono Knight",
 	Primary = "#B08D57",
@@ -128,6 +157,8 @@
 	Category = "Hero",
 	Element = "Solar",
 	Glow = "#FFD000",
+	Hair = "Spiky",
+	HairColor = "#FFB000",
 	Id = "SolarTitan",
 	Name = "Solar Titan",
 	Primary = "#FF8C00",
@@ -140,6 +171,8 @@
 	Category = "Hero",
 	Element = "Rift",
 	Glow = "#FF4FD8",
+	Hair = "None",
+	HairColor = "#FF4FD8",
 	Id = "Riftwalker",
 	Name = "Riftwalker",
 	Primary = "#C2185B",
@@ -152,6 +185,8 @@
 	Category = "Hero",
 	Element = "Cosmic",
 	Glow = "#9AE6FF",
+	Hair = "Long",
+	HairColor = "#C9D6FF",
 	Id = "AstralSovereign",
 	Name = "Astral Sovereign",
 	Primary = "#5B2A86",
@@ -164,6 +199,8 @@
 	Category = "Villain",
 	Element = "Shadow",
 	Glow = "#FF3B3B",
+	Hair = "Short",
+	HairColor = "#1E1E1E",
 	Id = "Grimjack",
 	Name = "Grimjack",
 	Primary = "#5A5A66",
@@ -176,6 +213,8 @@
 	Category = "Villain",
 	Element = "Toxic",
 	Glow = "#B6FF3B",
+	Hair = "Mohawk",
+	HairColor = "#B6FF3B",
 	Id = "Toxin",
 	Name = "Toxin",
 	Primary = "#6BBF3B",
@@ -188,6 +227,8 @@
 	Category = "Villain",
 	Element = "Hex",
 	Glow = "#D58CFF",
+	Hair = "None",
+	HairColor = "#D58CFF",
 	Id = "Hexa",
 	Name = "Hexa",
 	Primary = "#8E44AD",
@@ -200,6 +241,8 @@
 	Category = "Villain",
 	Element = "Metal",
 	Glow = "#FFB347",
+	Hair = "Bald",
+	HairColor = "#444444",
 	Id = "Scrapjaw",
 	Name = "Scrapjaw",
 	Primary = "#B7410E",
@@ -212,6 +255,8 @@
 	Category = "Villain",
 	Element = "Shadow",
 	Glow = "#7F5AF0",
+	Hair = "None",
+	HairColor = "#2C2C54",
 	Id = "Nightshade",
 	Name = "Nightshade",
 	Primary = "#2C2C54",
@@ -224,6 +269,8 @@
 	Category = "Villain",
 	Element = "Fire",
 	Glow = "#FF4500",
+	Hair = "Bald",
+	HairColor = "#1A1A1A",
 	Id = "PyreLord",
 	Name = "Pyre Lord",
 	Primary = "#8B0000",
@@ -236,6 +283,8 @@
 	Category = "Villain",
 	Element = "Blood",
 	Glow = "#FF1744",
+	Hair = "Swept",
+	HairColor = "#EDEDED",
 	Id = "DreadBaron",
 	Name = "Dread Baron",
 	Primary = "#4A0E0E",
@@ -248,6 +297,8 @@
 	Category = "Villain",
 	Element = "Void",
 	Glow = "#8A2BE2",
+	Hair = "Bald",
+	HairColor = "#000000",
 	Id = "Voidmaw",
 	Name = "Voidmaw",
 	Primary = "#1B1035",
@@ -260,6 +311,8 @@
 	Category = "Villain",
 	Element = "Chaos",
 	Glow = "#00FFD1",
+	Hair = "Spiky",
+	HairColor = "#E6007E",
 	Id = "Entropy",
 	Name = "Entropy",
 	Primary = "#111111",
@@ -272,6 +325,8 @@
 	Category = "Villain",
 	Element = "Null",
 	Glow = "#FF2E63",
+	Hair = "Short",
+	HairColor = "#0A0A0A",
 	Id = "NullKing",
 	Name = "Null King",
 	Primary = "#F5F5F5",
@@ -281,7 +336,7 @@
 }}</string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="6">
+      <Item class="ModuleScript" referent="8">
         <Properties>
           <string name="Name">Characters</string>
           <string name="Source"><![CDATA[-- Character roster: looks come from CharacterLooks.json (shared with the
@@ -295,6 +350,12 @@ local Looks = require(script.Parent.CharacterLooks)
 
 local ICONS = {
 	-- VoltKid = "rbxassetid://0000000",
+}
+
+-- Optional classic Roblox clothing per character. Upload the generated
+-- templates from skins/ (see README) and paste the image ids here.
+local SKINS = {
+	-- VoltKid = { Shirt = "rbxassetid://0000000", Pants = "rbxassetid://0000000" },
 }
 
 local function ab(kind, name, cooldown, t)
@@ -490,6 +551,10 @@ for _, look in ipairs(Looks) do
 		Secondary = Color3.fromHex(look.Secondary),
 		Glow = Color3.fromHex(look.Glow),
 		Skin = Color3.fromHex(look.Skin),
+		Hair = look.Hair or "None", -- None | Bald | Short | Spiky | Mohawk | Long | Swept
+		HairColor = Color3.fromHex(look.HairColor or "#333333"),
+		Shirt = SKINS[look.Id] and SKINS[look.Id].Shirt or "",
+		Pants = SKINS[look.Id] and SKINS[look.Id].Pants or "",
 		Icon = ICONS[look.Id] or "", -- left empty on purpose: add your own icons
 		ModelName = look.Id, -- ServerStorage.CharacterModels[ModelName] overrides the default rig
 		Health = BASE_HEALTH[look.Rarity] + BUILD_HEALTH[look.Build],
@@ -528,7 +593,7 @@ return Characters
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="7">
+      <Item class="ModuleScript" referent="9">
         <Properties>
           <string name="Name">Config</string>
           <string name="Source"><![CDATA[-- Global tuning values for Capefall.
@@ -582,7 +647,7 @@ return {
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="8">
+      <Item class="ModuleScript" referent="10">
         <Properties>
           <string name="Name">Crates</string>
           <string name="Source"><![CDATA[-- Crates sold in the lobby. Weights are relative chances per rarity.
@@ -653,7 +718,7 @@ return Crates
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="9">
+      <Item class="ModuleScript" referent="11">
         <Properties>
           <string name="Name">Maps</string>
           <string name="Source"><![CDATA[-- The five battle maps. Three are offered for voting each intermission.
@@ -719,7 +784,7 @@ return Maps
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="10">
+      <Item class="ModuleScript" referent="12">
         <Properties>
           <string name="Name">Rarities</string>
           <string name="Source"><![CDATA[-- Rarity ladder, lowest to highest.
@@ -757,7 +822,7 @@ return Rarities
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="11">
+      <Item class="ModuleScript" referent="13">
         <Properties>
           <string name="Name">Remotes</string>
           <string name="Source"><![CDATA[-- Creates (server) or waits for (client) all RemoteEvents / RemoteFunctions.
@@ -815,11 +880,11 @@ return Remotes
       </Item>
     </Item>
   </Item>
-  <Item class="ServerScriptService" referent="12">
+  <Item class="ServerScriptService" referent="14">
     <Properties>
       <string name="Name">ServerScriptService</string>
     </Properties>
-    <Item class="Script" referent="13">
+    <Item class="Script" referent="15">
       <Properties>
         <string name="Name">Server</string>
         <token name="RunContext">0</token>
@@ -848,6 +913,7 @@ Combat.SetWorld(WorldBuilder.Folder)
 -- ------------------------------------------------------------------ crates
 
 local opening = {}
+local missing = {} -- [player] = checks spent without a character
 
 Remotes.OpenCrate.OnServerInvoke = function(player, crateId)
 	local crate = type(crateId) == "string" and Crates.Info[crateId]
@@ -907,6 +973,11 @@ local function onPlayer(player)
 	RoundService.SpawnInLobby(player)
 end
 
+-- Show server script errors on every player's screen so problems are easy to report
+game:GetService("ScriptContext").Error:Connect(function(message, _, source)
+	Remotes.Notify:FireAllClients("SERVER ERROR: " .. tostring(message) .. "  (" .. (source and source.Name or "?") .. ")")
+end)
+
 Players.PlayerAdded:Connect(onPlayer)
 for _, player in ipairs(Players:GetPlayers()) do
 	task.spawn(onPlayer, player)
@@ -914,6 +985,7 @@ end
 
 Players.PlayerRemoving:Connect(function(player)
 	opening[player] = nil
+	missing[player] = nil
 	RoundService.PlayerRemoving(player)
 	DataService.Release(player)
 end)
@@ -924,12 +996,22 @@ game:BindToClose(function()
 	end
 end)
 
--- Keep lobby players from falling out of the world
+-- Keep lobby players from falling out of the world, and make sure nobody is
+-- ever left without a character
 task.spawn(function()
 	while true do
 		task.wait(2)
 		for _, player in ipairs(Players:GetPlayers()) do
 			local model = player.Character
+			if not model and DataService.Get(player) then
+				missing[player] = (missing[player] or 0) + 1
+				if missing[player] >= 4 then
+					missing[player] = 0
+					task.spawn(RoundService.SpawnInLobby, player)
+				end
+			else
+				missing[player] = nil
+			end
 			if model and model:GetAttribute("Team") == "Lobby" then
 				local root = model:FindFirstChild("HumanoidRootPart")
 				if root and root.Position.Y < WorldBuilder.LobbySpawn().Position.Y - 60 then
@@ -943,7 +1025,7 @@ end)
 RoundService.Run()
 ]]></string>
       </Properties>
-      <Item class="ModuleScript" referent="14">
+      <Item class="ModuleScript" referent="16">
         <Properties>
           <string name="Name">CharacterService</string>
           <string name="Source"><![CDATA[-- Spawns fighters (players and bots) and dresses the rig as the chosen character.
@@ -965,10 +1047,11 @@ local CharacterService = {}
 -- Set by the round system: function(model, player?)
 CharacterService.OnDeath = nil
 
+-- Characters are classic blocky Roblox avatars; builds only nudge the scale.
 local BUILD_SCALE = {
-	Slim = { Width = 0.88, Depth = 0.9, Height = 1.02 },
+	Slim = { Width = 0.94, Depth = 0.95, Height = 1.0 },
 	Normal = { Width = 1, Depth = 1, Height = 1 },
-	Bulk = { Width = 1.22, Depth = 1.15, Height = 1.08 },
+	Bulk = { Width = 1.12, Depth = 1.08, Height = 1.04 },
 }
 
 local function describe(def)
@@ -1073,7 +1156,71 @@ local ACCESSORY = {
 	end,
 }
 
+-- Blocky Roblox-style hair built from parts, sitting on the head.
+local HAIR = {
+	Short = function(m, c)
+		piece(m, "Head", Vector3.new(1.3, 0.42, 1.3), CFrame.new(0, 0.5, 0.02), c)
+		piece(m, "Head", Vector3.new(1.3, 0.55, 0.28), CFrame.new(0, 0.1, 0.56), c)
+	end,
+	Spiky = function(m, c)
+		piece(m, "Head", Vector3.new(1.3, 0.36, 1.3), CFrame.new(0, 0.5, 0.02), c)
+		for i = -2, 2 do
+			piece(m, "Head", Vector3.new(0.3, 0.6, 0.3), CFrame.new(i * 0.26, 0.85, (i % 2) * 0.25 - 0.1) * CFrame.Angles(rad(-18), 0, rad(i * -12)), c)
+		end
+		piece(m, "Head", Vector3.new(0.9, 0.3, 0.3), CFrame.new(0, 0.5, -0.62) * CFrame.Angles(rad(-25), 0, 0), c)
+	end,
+	Mohawk = function(m, c)
+		piece(m, "Head", Vector3.new(0.34, 0.7, 1.35), CFrame.new(0, 0.82, 0.05), c)
+		piece(m, "Head", Vector3.new(0.34, 0.5, 0.3), CFrame.new(0, 0.2, 0.68), c)
+	end,
+	Long = function(m, c)
+		piece(m, "Head", Vector3.new(1.32, 0.42, 1.32), CFrame.new(0, 0.5, 0.02), c)
+		piece(m, "Head", Vector3.new(1.32, 1.7, 0.32), CFrame.new(0, -0.45, 0.58), c)
+		piece(m, "Head", Vector3.new(0.22, 1.2, 0.8), CFrame.new(-0.62, -0.1, 0.2), c)
+		piece(m, "Head", Vector3.new(0.22, 1.2, 0.8), CFrame.new(0.62, -0.1, 0.2), c)
+	end,
+	Swept = function(m, c)
+		piece(m, "Head", Vector3.new(1.3, 0.4, 1.3), CFrame.new(0, 0.5, 0.02), c)
+		piece(m, "Head", Vector3.new(1.1, 0.34, 0.7), CFrame.new(0.14, 0.72, -0.34) * CFrame.Angles(rad(-14), 0, rad(-10)), c)
+		piece(m, "Head", Vector3.new(1.3, 0.5, 0.28), CFrame.new(0, 0.12, 0.56), c)
+	end,
+}
+
+local CLASSIC_FACE = "rbxasset://textures/face.png"
+
 local function dress(model, def)
+	-- Classic Roblox face
+	local head = model:FindFirstChild("Head")
+	if head and not head:FindFirstChildWhichIsA("Decal") and not head:FindFirstChildWhichIsA("FaceControls") then
+		local face = Instance.new("Decal")
+		face.Name = "face"
+		face.Face = Enum.NormalId.Front
+		face.Texture = CLASSIC_FACE
+		face.Parent = head
+	end
+	local hair = HAIR[def.Hair]
+	if hair then
+		hair(model, def.HairColor)
+	end
+	-- Classic Shirt / Pants when texture ids are provided
+	if def.Shirt ~= "" then
+		local shirt = Instance.new("Shirt")
+		shirt.ShirtTemplate = def.Shirt
+		shirt.Parent = model
+	end
+	if def.Pants ~= "" then
+		local pants = Instance.new("Pants")
+		pants.PantsTemplate = def.Pants
+		pants.Parent = model
+	end
+	-- Suit details: stripe down the chest, collar, sleeve and leg trims
+	piece(model, "UpperTorso", Vector3.new(2.04, 0.3, 1.04), CFrame.new(0, 0.62, 0), def.Secondary)
+	piece(model, "UpperTorso", Vector3.new(0.34, 1.5, 0.08), CFrame.new(-0.72, 0, -0.5), def.Secondary)
+	piece(model, "UpperTorso", Vector3.new(0.34, 1.5, 0.08), CFrame.new(0.72, 0, -0.5), def.Secondary)
+	piece(model, "RightUpperArm", Vector3.new(1.06, 0.22, 1.06), CFrame.new(0, -0.3, 0), def.Glow, NEON)
+	piece(model, "LeftUpperArm", Vector3.new(1.06, 0.22, 1.06), CFrame.new(0, -0.3, 0), def.Glow, NEON)
+	piece(model, "RightLowerLeg", Vector3.new(1.06, 0.2, 1.06), CFrame.new(0, 0.35, 0), def.Primary)
+	piece(model, "LeftLowerLeg", Vector3.new(1.06, 0.2, 1.06), CFrame.new(0, 0.35, 0), def.Primary)
 	-- Always: chest emblem, belt, gloves, boots
 	piece(model, "UpperTorso", Vector3.new(0.7, 0.7, 0.12), CFrame.new(0, 0.15, -0.52) * CFrame.Angles(0, 0, rad(45)), def.Glow, NEON)
 	piece(model, "LowerTorso", Vector3.new(2.08, 0.32, 1.08), CFrame.new(0, 0.1, 0), def.Secondary)
@@ -1175,9 +1322,28 @@ local function customModel(def)
 	return nil
 end
 
+local function loadWithDescription(player, description)
+	-- Newer engine versions rename the yielding call with an Async suffix.
+	local ok, err = pcall(function()
+		player:LoadCharacterWithHumanoidDescriptionAsync(description)
+	end)
+	if not ok then
+		ok, err = pcall(function()
+			player:LoadCharacterWithHumanoidDescription(description)
+		end)
+	end
+	if not ok then
+		warn("[Capefall] Could not spawn with a costume, using the plain avatar:", err)
+		ok, err = pcall(function()
+			player:LoadCharacter()
+		end)
+	end
+	return ok, err
+end
+
 -- Spawns `player` as character `charId`. Yields. Returns the character model.
 function CharacterService.SpawnPlayer(player, charId, cframe, team)
-	local def = Characters.Get(charId)
+	local def = Characters.Get(charId) or Characters.List[1]
 	local custom = customModel(def)
 	if custom then
 		local old = player.Character
@@ -1188,9 +1354,7 @@ function CharacterService.SpawnPlayer(player, charId, cframe, team)
 			old:Destroy()
 		end
 	else
-		local ok, err = pcall(function()
-			player:LoadCharacterWithHumanoidDescription(describe(def))
-		end)
+		local ok, err = loadWithDescription(player, describe(def))
 		if not ok then
 			warn("[Capefall] Spawn failed:", err)
 			return nil
@@ -1200,7 +1364,13 @@ function CharacterService.SpawnPlayer(player, charId, cframe, team)
 	if not model or not player.Parent then
 		return nil
 	end
-	finish(model, def, cframe, team, player.DisplayName, player)
+	local ok, err = pcall(finish, model, def, cframe, team, player.DisplayName, player)
+	if not ok then
+		warn("[Capefall] Costume error:", err)
+		pcall(function()
+			model:PivotTo(cframe)
+		end)
+	end
 	return model
 end
 
@@ -1210,8 +1380,13 @@ function CharacterService.SpawnBot(charId, cframe, team, parent)
 	local model = customModel(def)
 	if not model then
 		local ok, result = pcall(function()
-			return Players:CreateHumanoidModelFromDescription(describe(def), Enum.HumanoidRigType.R15)
+			return Players:CreateHumanoidModelFromDescriptionAsync(describe(def), Enum.HumanoidRigType.R15)
 		end)
+		if not ok or not result then
+			ok, result = pcall(function()
+				return Players:CreateHumanoidModelFromDescription(describe(def), Enum.HumanoidRigType.R15)
+			end)
+		end
 		if not ok or not result then
 			warn("[Capefall] Bot spawn failed:", result)
 			return nil
@@ -1221,7 +1396,12 @@ function CharacterService.SpawnBot(charId, cframe, team, parent)
 	model.Name = "[BOT] " .. def.Name
 	model:SetAttribute("Bot", true)
 	model.Parent = parent or workspace
-	finish(model, def, cframe, team, model.Name, nil)
+	local ok, err = pcall(finish, model, def, cframe, team, model.Name, nil)
+	if not ok then
+		warn("[Capefall] Bot costume error:", err)
+		model:Destroy()
+		return nil
+	end
 	return model
 end
 
@@ -1229,7 +1409,7 @@ return CharacterService
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="15">
+      <Item class="ModuleScript" referent="17">
         <Properties>
           <string name="Name">CombatService</string>
           <string name="Source"><![CDATA[-- Server-authoritative abilities, damage, status effects and ultimate charge.
@@ -1654,7 +1834,7 @@ return Combat
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="16">
+      <Item class="ModuleScript" referent="18">
         <Properties>
           <string name="Name">DataService</string>
           <string name="Source"><![CDATA[-- Player profiles: coins, owned characters, equipped hero / villain.
@@ -1789,7 +1969,7 @@ return DataService
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="17">
+      <Item class="ModuleScript" referent="19">
         <Properties>
           <string name="Name">RoundService</string>
           <string name="Source"><![CDATA[-- Game loop: lobby intermission + map vote -> team battle -> results.
@@ -2143,8 +2323,27 @@ end
 
 function RoundService.Run()
 	while true do
-		local mapId = intermission()
-		round(mapId)
+		local ok, err = pcall(function()
+			local mapId = intermission()
+			round(mapId)
+		end)
+		if not ok then
+			-- Never let one bad round stop the game: clean up and start over
+			warn("[Capefall] Round error:", err)
+			Remotes.Notify:FireAllClients("SERVER ERROR: " .. tostring(err))
+			Combat.Enabled = false
+			Combat.Clear()
+			table.clear(playerTeam)
+			if botFolder then
+				botFolder:Destroy()
+			end
+			state.Phase = "Intermission"
+			pcall(WorldBuilder.DestroyMap)
+			for _, player in ipairs(Players:GetPlayers()) do
+				task.spawn(RoundService.SpawnInLobby, player)
+			end
+			task.wait(3)
+		end
 	end
 end
 
@@ -2157,7 +2356,7 @@ return RoundService
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="18">
+      <Item class="ModuleScript" referent="20">
         <Properties>
           <string name="Name">WorldBuilder</string>
           <string name="Source"><![CDATA[-- Builds the lobby and the five battle maps out of parts at runtime.
@@ -2479,25 +2678,36 @@ return WorldBuilder
       </Item>
     </Item>
   </Item>
-  <Item class="ServerStorage" referent="19">
+  <Item class="ServerStorage" referent="21">
     <Properties>
       <string name="Name">ServerStorage</string>
     </Properties>
-    <Item class="Folder" referent="20">
+    <Item class="Folder" referent="22">
       <Properties>
         <string name="Name">CharacterModels</string>
       </Properties>
     </Item>
   </Item>
-  <Item class="StarterPlayer" referent="21">
+  <Item class="SoundService" referent="23">
+    <Properties>
+      <string name="Name">SoundService</string>
+      <bool name="RespectFilteringEnabled">true</bool>
+    </Properties>
+  </Item>
+  <Item class="StarterGui" referent="24">
+    <Properties>
+      <string name="Name">StarterGui</string>
+    </Properties>
+  </Item>
+  <Item class="StarterPlayer" referent="25">
     <Properties>
       <string name="Name">StarterPlayer</string>
     </Properties>
-    <Item class="StarterPlayerScripts" referent="22">
+    <Item class="StarterPlayerScripts" referent="26">
       <Properties>
         <string name="Name">StarterPlayerScripts</string>
       </Properties>
-      <Item class="LocalScript" referent="23">
+      <Item class="LocalScript" referent="27">
         <Properties>
           <string name="Name">Client</string>
           <string name="Source"><![CDATA[-- Capefall client entry point.
@@ -2528,9 +2738,39 @@ screen.IgnoreGuiInset = true
 screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 screen.Parent = player:WaitForChild("PlayerGui")
 
-Hud.Build(screen)
-Collection.Build(screen)
-CrateShop.Build(screen)
+-- Red box that shows the first script error, so problems are easy to report
+local errorBox = Instance.new("TextLabel")
+errorBox.Name = "ErrorBox"
+errorBox.Visible = false
+errorBox.AnchorPoint = Vector2.new(0.5, 1)
+errorBox.Position = UDim2.new(0.5, 0, 1, -190)
+errorBox.Size = UDim2.new(0.7, 0, 0, 60)
+errorBox.BackgroundColor3 = Color3.fromRGB(120, 20, 30)
+errorBox.TextColor3 = Color3.new(1, 1, 1)
+errorBox.Font = Enum.Font.GothamMedium
+errorBox.TextSize = 13
+errorBox.TextWrapped = true
+errorBox.ZIndex = 50
+errorBox.Parent = screen
+
+local function showError(text)
+	warn("[Capefall] " .. text)
+	if not errorBox.Visible then
+		errorBox.Text = text
+		errorBox.Visible = true
+	end
+end
+
+game:GetService("ScriptContext").Error:Connect(function(message, _, source)
+	showError("CLIENT ERROR: " .. tostring(message) .. "  (" .. (source and source.Name or "?") .. ")")
+end)
+
+for name, build in pairs({ Hud = Hud.Build, Collection = Collection.Build, CrateShop = CrateShop.Build }) do
+	local ok, err = pcall(build, screen)
+	if not ok then
+		showError(name .. " failed to build: " .. tostring(err))
+	end
+end
 
 pcall(function()
 	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
@@ -2571,7 +2811,13 @@ end
 
 Remotes.Profile.OnClientEvent:Connect(setProfile)
 Remotes.RoundState.OnClientEvent:Connect(Hud.SetState)
-Remotes.Notify.OnClientEvent:Connect(Hud.Toast)
+Remotes.Notify.OnClientEvent:Connect(function(text)
+	if string.sub(text, 1, 12) == "SERVER ERROR" then
+		showError(text)
+	else
+		Hud.Toast(text)
+	end
+end)
 
 task.spawn(function()
 	local profile, state
@@ -2697,7 +2943,7 @@ RunService.RenderStepped:Connect(Hud.Update)
 local _ = Ui
 ]]></string>
         </Properties>
-        <Item class="ModuleScript" referent="24">
+        <Item class="ModuleScript" referent="28">
           <Properties>
             <string name="Name">Collection</string>
             <string name="Source"><![CDATA[-- Collection screen: HEROES / VILLAINS tabs, a grid of square character cards,
@@ -2978,7 +3224,7 @@ return Collection
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="25">
+        <Item class="ModuleScript" referent="29">
           <Properties>
             <string name="Name">CrateShop</string>
             <string name="Source"><![CDATA[-- Crate shop: three crates with their odds, plus the reveal animation.
@@ -3187,7 +3433,7 @@ return CrateShop
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="26">
+        <Item class="ModuleScript" referent="30">
           <Properties>
             <string name="Name">Fx</string>
             <string name="Source"><![CDATA[-- Client-side visual effects for abilities.
@@ -3582,7 +3828,7 @@ return Fx
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="27">
+        <Item class="ModuleScript" referent="31">
           <Properties>
             <string name="Name">Hud</string>
             <string name="Source"><![CDATA[-- Always-on HUD: round banner, coins, lobby buttons, map vote squares,
@@ -3848,7 +4094,7 @@ return Hud
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="28">
+        <Item class="ModuleScript" referent="32">
           <Properties>
             <string name="Name">Ui</string>
             <string name="Source"><![CDATA[-- Small helpers for building the interface in code.
@@ -3999,5 +4245,17 @@ return Ui
         </Item>
       </Item>
     </Item>
+  </Item>
+  <Item class="Teams" referent="33">
+    <Properties>
+      <string name="Name">Teams</string>
+    </Properties>
+  </Item>
+  <Item class="Workspace" referent="34">
+    <Properties>
+      <string name="Name">Workspace</string>
+      <float name="FallenPartsDestroyHeight">-500</float>
+      <bool name="NeedsPivotMigration">false</bool>
+    </Properties>
   </Item>
 </roblox>

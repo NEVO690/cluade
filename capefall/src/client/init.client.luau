@@ -26,9 +26,39 @@ screen.IgnoreGuiInset = true
 screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 screen.Parent = player:WaitForChild("PlayerGui")
 
-Hud.Build(screen)
-Collection.Build(screen)
-CrateShop.Build(screen)
+-- Red box that shows the first script error, so problems are easy to report
+local errorBox = Instance.new("TextLabel")
+errorBox.Name = "ErrorBox"
+errorBox.Visible = false
+errorBox.AnchorPoint = Vector2.new(0.5, 1)
+errorBox.Position = UDim2.new(0.5, 0, 1, -190)
+errorBox.Size = UDim2.new(0.7, 0, 0, 60)
+errorBox.BackgroundColor3 = Color3.fromRGB(120, 20, 30)
+errorBox.TextColor3 = Color3.new(1, 1, 1)
+errorBox.Font = Enum.Font.GothamMedium
+errorBox.TextSize = 13
+errorBox.TextWrapped = true
+errorBox.ZIndex = 50
+errorBox.Parent = screen
+
+local function showError(text)
+	warn("[Capefall] " .. text)
+	if not errorBox.Visible then
+		errorBox.Text = text
+		errorBox.Visible = true
+	end
+end
+
+game:GetService("ScriptContext").Error:Connect(function(message, _, source)
+	showError("CLIENT ERROR: " .. tostring(message) .. "  (" .. (source and source.Name or "?") .. ")")
+end)
+
+for name, build in pairs({ Hud = Hud.Build, Collection = Collection.Build, CrateShop = CrateShop.Build }) do
+	local ok, err = pcall(build, screen)
+	if not ok then
+		showError(name .. " failed to build: " .. tostring(err))
+	end
+end
 
 pcall(function()
 	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
@@ -69,7 +99,13 @@ end
 
 Remotes.Profile.OnClientEvent:Connect(setProfile)
 Remotes.RoundState.OnClientEvent:Connect(Hud.SetState)
-Remotes.Notify.OnClientEvent:Connect(Hud.Toast)
+Remotes.Notify.OnClientEvent:Connect(function(text)
+	if string.sub(text, 1, 12) == "SERVER ERROR" then
+		showError(text)
+	else
+		Hud.Toast(text)
+	end
+end)
 
 task.spawn(function()
 	local profile, state

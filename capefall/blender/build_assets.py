@@ -2,7 +2,7 @@
 Capefall asset builder for Blender 5.3.
 
 Generates every original Capefall character (heroes and villains) as a rigged,
-animated low-poly model, plus the VFX meshes, straight from
+animated blocky avatar-style model wearing its own skin, plus the VFX meshes, straight from
 src/shared/CharacterLooks.json (the same file the Roblox game reads).
 
 Run either way:
@@ -35,10 +35,9 @@ OUT = os.path.join(HERE, "out")
 FPS = 30
 
 RARITY_RANK = ["Common", "Rare", "SuperRare", "Epic", "Mythic", "Season", "Legendary", "Chaos", "Cosmo"]
-BUILD_WIDTH = {"Slim": 0.86, "Normal": 1.0, "Bulk": 1.26}
-BUILD_DEPTH = {"Slim": 0.9, "Normal": 1.0, "Bulk": 1.18}
+BUILD_WIDTH = {"Slim": 0.94, "Normal": 1.0, "Bulk": 1.12}
 
-MAT_PRIMARY, MAT_SECONDARY, MAT_SKIN, MAT_GLOW, MAT_DARK = range(5)
+MAT_PRIMARY, MAT_SECONDARY, MAT_SKIN, MAT_GLOW, MAT_DARK, MAT_HAIR = range(6)
 
 
 def hex_rgb(value):
@@ -146,6 +145,26 @@ class MeshBuilder:
         faces.append(tuple(range(segments)))
         self.add(pts, faces, bone, mat)
 
+    def prism(self, center, radius, height, bone, mat, segments=12, chamfer=0.05):
+        """Upright rounded block (the classic avatar head shape)."""
+        cx, cy, cz = center
+        levels = [(-height / 2, radius - chamfer), (-height / 2 + chamfer, radius), (height / 2 - chamfer, radius), (height / 2, radius - chamfer)]
+        if chamfer <= 0:
+            levels = [(-height / 2, radius), (height / 2, radius)]
+        pts = []
+        for z, r in levels:
+            for i in range(segments):
+                a = 2 * math.pi * (i + 0.5) / segments
+                pts.append(Vector((cx + r * math.cos(a), cy + r * math.sin(a), cz + z)))
+        faces = []
+        for lv in range(len(levels) - 1):
+            for i in range(segments):
+                n = (i + 1) % segments
+                faces.append((lv * segments + i, lv * segments + n, (lv + 1) * segments + n, (lv + 1) * segments + i))
+        faces.append(tuple(range(segments)))
+        faces.append(tuple((len(levels) - 1) * segments + i for i in range(segments)))
+        self.add(pts, faces, bone, mat)
+
     def torus(self, center, major, minor, bone, mat, segments=20, sides=6):
         pts, faces = [], []
         for i in range(segments):
@@ -185,93 +204,120 @@ class MeshBuilder:
 
 
 def build_body(look):
-    """Returns (MeshBuilder, dims) for an original stylised hero/villain body."""
+    """Returns (MeshBuilder, dims): a blocky, Roblox-avatar-style body (2x2x1 torso,
+    1x2x1 limbs, rounded head with a simple face) wearing the character's skin."""
     w = BUILD_WIDTH[look["Build"]]
-    d = BUILD_DEPTH[look["Build"]]
     acc = set(look["Acc"])
     mb = MeshBuilder()
-    sx = 0.245 * w + 0.08  # shoulder x
-    hx = 0.1 * w  # hip x
-    arm = 0.12 * (0.9 + 0.25 * (w - 0.86))
-    leg = 0.145 * (0.9 + 0.2 * (w - 0.86))
+    S = 0.3  # one "stud"
+    tw = 2 * S * w  # torso width
+    lw = S * w  # limb width
+    sx = tw / 2 + lw / 2  # shoulder x
+    hx = lw / 2  # hip x
+    front = -S / 2  # y of the front of the body
+    head_z, head_r = 1.39, 0.2
 
-    # Torso: broad shoulders tapering to the waist (heroic silhouette)
-    mb.box((0, 0, 1.265), (0.52 * w, 0.27 * d, 0.37), "Chest", MAT_PRIMARY, top=1.0, bottom=0.72)
-    mb.box((0, 0, 1.01), (0.34 * w, 0.2 * d, 0.16), "Hips", MAT_PRIMARY, top=1.0, bottom=0.92)
-    mb.box((0, 0, 1.085), (0.36 * w, 0.215 * d, 0.05), "Hips", MAT_SECONDARY)  # belt
-    mb.box((0, -0.11 * d, 1.085), (0.07, 0.03, 0.06), "Hips", MAT_GLOW)  # buckle
-    # Chest emblem: a diamond
-    mb.box((0, -0.128 * d, 1.31), (0.11, 0.02, 0.11), "Chest", MAT_GLOW, rot=Matrix.Rotation(math.radians(45), 3, "Y"))
-    # Neck + head
-    mb.box((0, 0, 1.475), (0.1, 0.1, 0.07), "Head", MAT_SKIN)
-    mb.sphere((0, 0, 1.635), 0.165, "Head", MAT_SKIN, scale=(0.98, 1.0, 1.06))
-    # Eyes (glow for masked / hooded / visored designs)
+    # Torso + skin details (collar, side panels, belt, emblem)
+    mb.box((0, 0, 0.99), (tw, S, 0.42), "Chest", MAT_PRIMARY)
+    mb.box((0, 0, 0.69), (tw, S, 0.18), "Hips", MAT_PRIMARY)
+    mb.box((0, 0, 1.175), (tw * 1.01, S * 1.02, 0.05), "Chest", MAT_SECONDARY)  # collar
+    mb.box((0, 0, 0.79), (tw * 1.02, S * 1.04, 0.06), "Hips", MAT_SECONDARY)  # belt
+    mb.box((0, front - 0.012, 0.79), (0.09, 0.02, 0.07), "Hips", MAT_GLOW)  # buckle
+    for side in (-1, 1):
+        mb.box((side * (tw / 2 - 0.04), front - 0.004, 0.99), (0.07, 0.012, 0.32), "Chest", MAT_SECONDARY)
+    mb.box((0, front - 0.008, 1.0), (0.15, 0.016, 0.15), "Chest", MAT_GLOW, rot=Matrix.Rotation(math.radians(45), 3, "Y"))
+    mb.box((0, front - 0.014, 1.0), (0.08, 0.016, 0.08), "Chest", MAT_SECONDARY, rot=Matrix.Rotation(math.radians(45), 3, "Y"))
+
+    # Head: rounded block with a friendly face
+    mb.prism((0, 0, head_z), head_r, 0.36, "Head", MAT_SKIN)
+    fy = -head_r - 0.004
     eye_mat = MAT_GLOW if acc & {"Mask", "Hood", "Horns"} else MAT_DARK
     if "Visor" not in acc:
         for side in (-1, 1):
-            mb.box((side * 0.058, -0.143, 1.655), (0.045, 0.02, 0.026), "Head", eye_mat)
+            mb.box((side * 0.07, fy, head_z + 0.045), (0.04, 0.012, 0.07), "Head", eye_mat)
+    # Smile: three small blocks forming a curve
+    mb.box((0, fy, head_z - 0.075), (0.09, 0.012, 0.022), "Head", MAT_DARK)
+    for side in (-1, 1):
+        mb.box((side * 0.062, fy, head_z - 0.06), (0.04, 0.012, 0.022), "Head", MAT_DARK, rot=Matrix.Rotation(math.radians(side * -28), 3, "Y"))
 
     for side, tag in ((-1, "R"), (1, "L")):
         x = side * sx
-        # Arms: suit sleeve, glove cuff, fist
-        mb.box((x, 0, 1.26), (arm, arm, 0.29), f"UpperArm.{tag}", MAT_PRIMARY, top=1.12, bottom=0.92)
-        mb.box((x, 0, 1.0), (arm * 0.95, arm * 0.95, 0.25), f"LowerArm.{tag}", MAT_PRIMARY, top=0.95, bottom=1.02)
-        mb.box((x, 0, 0.905), (arm * 1.12, arm * 1.12, 0.06), f"LowerArm.{tag}", MAT_SECONDARY)
-        mb.box((x, 0, 0.815), (arm * 1.05, arm * 1.1, 0.12), f"Hand.{tag}", MAT_SECONDARY)
-        # Legs: thigh, shin, boot
+        mb.box((x, 0, 1.05), (lw, S, 0.3), f"UpperArm.{tag}", MAT_PRIMARY)
+        mb.box((x, 0, 1.17), (lw * 1.02, S * 1.02, 0.06), f"UpperArm.{tag}", MAT_SECONDARY)  # shoulder trim
+        mb.box((x, 0, 0.94), (lw * 1.03, S * 1.03, 0.04), f"UpperArm.{tag}", MAT_GLOW)  # arm stripe
+        mb.box((x, 0, 0.8), (lw, S, 0.2), f"LowerArm.{tag}", MAT_PRIMARY)
+        mb.box((x, 0, 0.65), (lw * 1.04, S * 1.04, 0.1), f"Hand.{tag}", MAT_SECONDARY)  # glove
         lx = side * hx
-        mb.box((lx, 0, 0.735), (leg, leg * 1.05, 0.4), f"UpperLeg.{tag}", MAT_SECONDARY, top=1.08, bottom=0.9)
-        mb.box((lx, 0, 0.34), (leg * 0.92, leg * 0.95, 0.38), f"LowerLeg.{tag}", MAT_SECONDARY, top=1.0, bottom=0.9)
-        mb.box((lx, 0, 0.2), (leg * 1.04, leg * 1.08, 0.12), f"LowerLeg.{tag}", MAT_PRIMARY)  # boot cuff
-        mb.box((lx, -0.04, 0.07), (leg * 1.0, leg * 1.75, 0.14), f"Foot.{tag}", MAT_PRIMARY)
+        mb.box((lx, 0, 0.45), (lw * 0.98, S, 0.3), f"UpperLeg.{tag}", MAT_SECONDARY)
+        mb.box((lx, 0, 0.31), (lw * 1.01, S * 1.03, 0.035), f"UpperLeg.{tag}", MAT_GLOW)  # knee stripe
+        mb.box((lx, 0, 0.21), (lw * 0.98, S, 0.18), f"LowerLeg.{tag}", MAT_SECONDARY)
+        mb.box((lx, 0, 0.115), (lw * 1.03, S * 1.04, 0.07), f"LowerLeg.{tag}", MAT_PRIMARY)  # boot cuff
+        mb.box((lx, -0.015, 0.04), (lw * 1.0, S * 1.12, 0.08), f"Foot.{tag}", MAT_PRIMARY)
+
+    # ---- hair (blocky, like avatar hair accessories) ----------------------
+    hair = look.get("Hair", "None")
+    top = head_z + 0.18
+    if hair in ("Short", "Spiky", "Long", "Swept"):
+        mb.box((0, 0.01, top - 0.02), (0.43, 0.43, 0.1), "Head", MAT_HAIR, top=0.9)
+        mb.box((0, head_r + 0.01, head_z + 0.03), (0.42, 0.06, 0.2), "Head", MAT_HAIR)
+    if hair == "Spiky":
+        for i in range(-2, 3):
+            mb.cone((i * 0.08, 0.02 - abs(i) * 0.01, top), (i * 0.11, 0.06, top + 0.17 - abs(i) * 0.02), 0.05, "Head", MAT_HAIR, segments=4)
+        mb.cone((0, -0.16, top - 0.02), (0.03, -0.3, top + 0.03), 0.05, "Head", MAT_HAIR, segments=4)
+    elif hair == "Mohawk":
+        mb.box((0, 0.02, top + 0.06), (0.08, 0.42, 0.2), "Head", MAT_HAIR, top=0.75)
+    elif hair == "Long":
+        mb.box((0, head_r + 0.02, head_z - 0.22), (0.42, 0.07, 0.56), "Head", MAT_HAIR, bottom=0.85)
+        for side in (-1, 1):
+            mb.box((side * (head_r + 0.01), 0.07, head_z - 0.08), (0.05, 0.22, 0.4), "Head", MAT_HAIR)
+    elif hair == "Swept":
+        mb.box((0.05, -0.1, top + 0.03), (0.36, 0.26, 0.09), "Head", MAT_HAIR, rot=Matrix.Rotation(math.radians(14), 3, "X") @ Matrix.Rotation(math.radians(10), 3, "Y"))
 
     # ---- accessories -----------------------------------------------------
     if "Shoulders" in acc:
         for side, tag in ((-1, "R"), (1, "L")):
-            mb.box((side * (sx + 0.01), 0, 1.415), (arm * 1.7, arm * 1.7, 0.1), f"UpperArm.{tag}", MAT_SECONDARY, top=0.6)
-            mb.box((side * (sx + 0.01), 0, 1.36), (arm * 1.5, arm * 1.5, 0.03), f"UpperArm.{tag}", MAT_GLOW)
+            mb.box((side * (sx + 0.01), 0, 1.23), (lw * 1.3, S * 1.3, 0.1), f"UpperArm.{tag}", MAT_SECONDARY, top=0.65)
+            mb.box((side * (sx + 0.01), 0, 1.185), (lw * 1.2, S * 1.2, 0.025), f"UpperArm.{tag}", MAT_GLOW)
     if "Visor" in acc:
-        mb.box((0, -0.125, 1.655), (0.27, 0.07, 0.055), "Head", MAT_GLOW)
+        mb.box((0, -head_r + 0.02, head_z + 0.045), (0.34, 0.1, 0.07), "Head", MAT_GLOW)
     if "Mask" in acc:
-        mb.box((0, -0.03, 1.655), (0.31, 0.27, 0.085), "Head", MAT_SECONDARY)
-    if "Hood" in acc:
-        mb.sphere((0, 0.025, 1.65), 0.185, "Head", MAT_SECONDARY, scale=(1.0, 1.0, 1.1))
-        # carve the face opening by placing a dark inset in front
-        mb.box((0, -0.15, 1.63), (0.2, 0.06, 0.2), "Head", MAT_DARK)
+        mb.prism((0, 0, head_z + 0.045), head_r + 0.008, 0.1, "Head", MAT_SECONDARY, chamfer=0.0)
         for side in (-1, 1):
-            mb.box((side * 0.05, -0.183, 1.65), (0.045, 0.012, 0.022), "Head", MAT_GLOW)
-        mb.cone((0, 0.12, 1.78), (0, 0.27, 1.6), 0.07, "Head", MAT_SECONDARY)
+            mb.box((side * 0.07, fy - 0.008, head_z + 0.045), (0.05, 0.012, 0.035), "Head", MAT_GLOW)
+    if "Hood" in acc:
+        mb.prism((0, 0.03, head_z + 0.03), head_r + 0.035, 0.4, "Head", MAT_SECONDARY)
+        mb.box((0, -head_r - 0.012, head_z - 0.005), (0.27, 0.05, 0.25), "Head", MAT_DARK)  # shadowed face opening
+        for side in (-1, 1):
+            mb.box((side * 0.065, -head_r - 0.04, head_z + 0.04), (0.05, 0.012, 0.03), "Head", MAT_GLOW)
+        mb.cone((0, 0.14, top + 0.03), (0, 0.33, head_z + 0.02), 0.08, "Head", MAT_SECONDARY, segments=6)
     if "Horns" in acc:
         for side in (-1, 1):
-            mb.cone((side * 0.1, 0, 1.76), (side * 0.2, -0.03, 1.98), 0.04, "Head", MAT_GLOW)
+            mb.cone((side * 0.12, 0, top - 0.02), (side * 0.25, -0.04, top + 0.22), 0.05, "Head", MAT_GLOW)
     if "Halo" in acc:
-        mb.torus((0, 0, 1.92), 0.13, 0.014, "Head", MAT_GLOW)
+        mb.torus((0, 0, top + 0.16), 0.16, 0.016, "Head", MAT_GLOW)
     if "Crown" in acc:
-        mb.torus((0, 0, 1.775), 0.11, 0.018, "Head", MAT_GLOW, segments=12, sides=4)
+        mb.torus((0, 0, top + 0.01), 0.15, 0.022, "Head", MAT_GLOW, segments=12, sides=4)
         for i in range(5):
             a = 2 * math.pi * i / 5 - math.pi / 2
-            mb.cone((0.11 * math.cos(a), 0.11 * math.sin(a), 1.78), (0.13 * math.cos(a), 0.13 * math.sin(a), 1.88), 0.022, "Head", MAT_GLOW, segments=4)
+            mb.cone((0.15 * math.cos(a), 0.15 * math.sin(a), top + 0.01), (0.17 * math.cos(a), 0.17 * math.sin(a), top + 0.13), 0.028, "Head", MAT_GLOW, segments=4)
     if "Antenna" in acc:
-        mb.cone((-0.07, 0, 1.78), (-0.11, 0.02, 1.98), 0.012, "Head", MAT_GLOW, segments=5)
-        mb.sphere((-0.11, 0.02, 1.98), 0.022, "Head", MAT_GLOW, segments=6, rings=4)
+        mb.cone((-0.09, 0, top - 0.02), (-0.14, 0.02, top + 0.2), 0.014, "Head", MAT_GLOW, segments=5)
+        mb.sphere((-0.14, 0.02, top + 0.2), 0.028, "Head", MAT_GLOW, segments=6, rings=4)
     if "Spikes" in acc:
-        for i, z in enumerate((1.4, 1.28, 1.16)):
-            mb.cone((0, 0.12 * d, z), (0, 0.12 * d + 0.16 - i * 0.03, z + 0.07), 0.035, "Chest", MAT_GLOW, segments=5)
+        for i, z in enumerate((1.12, 1.0, 0.88)):
+            mb.cone((0, S / 2, z), (0, S / 2 + 0.2 - i * 0.04, z + 0.08), 0.045, "Chest", MAT_GLOW, segments=5)
     if "Cape" in acc:
-        half = 0.2 * w
-        mb.box((0, 0.1 * d, 1.435), (0.44 * w, 0.1, 0.045), "Chest", MAT_SECONDARY)  # collar
+        half = tw / 2 * 0.92
+        mb.box((0, S / 2 - 0.01, 1.18), (tw * 1.04, 0.09, 0.06), "Chest", MAT_SECONDARY)  # collar
         rows = []
         for i in range(6):
             t = i / 5
-            z = 1.43 - t * 0.9
-            y = 0.135 * d + 0.03 + t * 0.14
-            spread = half * (1 + t * 0.55)
-            rows.append(((-spread, y, z), (spread, y, z)))
+            rows.append(((-half * (1 + t * 0.35), S / 2 + 0.03 + t * 0.12, 1.18 - t * 0.95), (half * (1 + t * 0.35), S / 2 + 0.03 + t * 0.12, 1.18 - t * 0.95)))
         mb.sheet(rows, "Cape", MAT_SECONDARY)
         mb.sheet([((a[0], a[1] + 0.012, a[2]), (b[0], b[1] + 0.012, b[2])) for a, b in rows], "Cape", MAT_PRIMARY)
     if "Wings" in acc:
         for side, tag in ((-1, "R"), (1, "L")):
-            root = Vector((side * 0.06, 0.14 * d, 1.36))
+            root = Vector((side * 0.08, S / 2 + 0.02, 1.12))
             # Four broad energy feathers fanning out behind the shoulders
             feathers = [(0.66, 0.5), (0.8, 0.24), (0.74, -0.04), (0.56, -0.3)]
             for i, (length, rise) in enumerate(feathers):
@@ -283,7 +329,7 @@ def build_body(look):
                     off = Vector((0, back, 0))
                     mb.add([high + off, low + off, belly + off, tip + off], [(0, 1, 2, 3)], f"Wing.{tag}", MAT_GLOW)
 
-    return mb, {"sx": sx, "hx": hx, "d": d}
+    return mb, {"sx": sx, "hx": hx, "S": S}
 
 
 # --------------------------------------------------------------------------
@@ -291,7 +337,7 @@ def build_body(look):
 # --------------------------------------------------------------------------
 
 def build_armature(name, dims, acc):
-    sx, hx, d = dims["sx"], dims["hx"], dims["d"]
+    sx, hx, S = dims["sx"], dims["hx"], dims["S"]
     arm = bpy.data.armatures.new(name + "_Rig")
     obj = bpy.data.objects.new(name + "_Rig", arm)
     bpy.context.scene.collection.objects.link(obj)
@@ -306,22 +352,22 @@ def build_armature(name, dims, acc):
         return b
 
     bone("Root", (0, 0, 0), (0, 0, 0.2))
-    bone("Hips", (0, 0, 0.95), (0, 0, 1.09), "Root")
-    bone("Chest", (0, 0, 1.09), (0, 0, 1.45), "Hips")
-    bone("Head", (0, 0, 1.45), (0, 0, 1.8), "Chest")
+    bone("Hips", (0, 0, 0.6), (0, 0, 0.78), "Root")
+    bone("Chest", (0, 0, 0.78), (0, 0, 1.2), "Hips")
+    bone("Head", (0, 0, 1.2), (0, 0, 1.57), "Chest")
     for side, tag in ((-1, "R"), (1, "L")):
         x = side * sx
-        bone(f"UpperArm.{tag}", (x, 0, 1.4), (x, 0, 1.125), "Chest")
-        bone(f"LowerArm.{tag}", (x, 0, 1.125), (x, 0, 0.875), f"UpperArm.{tag}")
-        bone(f"Hand.{tag}", (x, 0, 0.875), (x, 0, 0.75), f"LowerArm.{tag}")
+        bone(f"UpperArm.{tag}", (x, 0, 1.17), (x, 0, 0.9), "Chest")
+        bone(f"LowerArm.{tag}", (x, 0, 0.9), (x, 0, 0.7), f"UpperArm.{tag}")
+        bone(f"Hand.{tag}", (x, 0, 0.7), (x, 0, 0.6), f"LowerArm.{tag}")
         lx = side * hx
-        bone(f"UpperLeg.{tag}", (lx, 0, 0.94), (lx, 0, 0.53), "Hips")
-        bone(f"LowerLeg.{tag}", (lx, 0, 0.53), (lx, 0, 0.14), f"UpperLeg.{tag}")
-        bone(f"Foot.{tag}", (lx, 0, 0.14), (lx, -0.14, 0.03), f"LowerLeg.{tag}")
+        bone(f"UpperLeg.{tag}", (lx, 0, 0.6), (lx, 0, 0.3), "Hips")
+        bone(f"LowerLeg.{tag}", (lx, 0, 0.3), (lx, 0, 0.08), f"UpperLeg.{tag}")
+        bone(f"Foot.{tag}", (lx, 0, 0.08), (lx, -0.1, 0.01), f"LowerLeg.{tag}")
         if "Wings" in acc:
-            bone(f"Wing.{tag}", (side * 0.06, 0.14 * d, 1.36), (side * 0.5, 0.18 * d, 1.5), "Chest")
+            bone(f"Wing.{tag}", (side * 0.08, S / 2 + 0.02, 1.12), (side * 0.5, S / 2 + 0.06, 1.3), "Chest")
     if "Cape" in acc:
-        bone("Cape", (0, 0.14 * d, 1.43), (0, 0.3 * d, 0.6), "Chest")
+        bone("Cape", (0, S / 2 + 0.03, 1.18), (0, S / 2 + 0.15, 0.3), "Chest")
     bpy.ops.object.mode_set(mode="OBJECT")
     return obj
 
@@ -351,7 +397,7 @@ def merge(*parts):
 
 
 GUARD = merge(both("UpperArm", (-35, 12, 0)), both("LowerArm", (-105, 0, 0)))
-CROUCH = merge(both("UpperLeg", (-55, 6, 0)), both("LowerLeg", (85, 0, 0)), {"Hips.loc": (0, 0, -0.2)})
+CROUCH = merge(both("UpperLeg", (-55, 6, 0)), both("LowerLeg", (85, 0, 0)), {"Hips.loc": (0, 0, -0.13)})
 
 ANIMATIONS = {
     "Idle": [
@@ -407,7 +453,7 @@ ANIMATIONS = {
     "Ultimate": [
         (0, {}),
         (9, merge(CROUCH, both("UpperArm", (-40, 20, 0)), both("LowerArm", (-115, 0, 0)), {"Chest": (30, 0, 0), "Head": (10, 0, 0), "Cape": (10, 0, 0)})),
-        (17, merge(CROUCH, both("UpperArm", (-46, 26, 0)), both("LowerArm", (-120, 0, 0)), {"Chest": (34, 0, 0), "Head": (12, 0, 0), "Hips.loc": (0, 0, -0.23), "Cape": (6, 0, 0)})),
+        (17, merge(CROUCH, both("UpperArm", (-46, 26, 0)), both("LowerArm", (-120, 0, 0)), {"Chest": (34, 0, 0), "Head": (12, 0, 0), "Hips.loc": (0, 0, -0.15), "Cape": (6, 0, 0)})),
         (22, merge(both("UpperArm", (-20, 128, 0)), both("LowerArm", (-10, 0, 0)), both("UpperLeg", (-8, 14, 0)), both("LowerLeg", (16, 0, 0)), {"Chest": (-22, 0, 0), "Head": (-26, 0, 0), "Hips.loc": (0, 0, "float"), "Cape": (55, 0, 0)}, both("Wing", (0, 0, -38)))),
         (36, merge(both("UpperArm", (-20, 120, 0)), both("LowerArm", (-14, 0, 0)), both("UpperLeg", (-8, 14, 0)), both("LowerLeg", (20, 0, 0)), {"Chest": (-18, 0, 0), "Head": (-24, 0, 0), "Hips.loc": (0, 0, "float"), "Cape": (45, 0, 0)}, both("Wing", (0, 0, -30)))),
         (46, {}),
@@ -495,8 +541,8 @@ def setup_render(look, path):
     cam_data.lens = 70
     cam = bpy.data.objects.new("Camera", cam_data)
     scene.collection.objects.link(cam)
-    cam.location = (1.7, -4.6, 1.5)
-    target = Vector((0, 0, 1.06))
+    cam.location = (1.5, -4.2, 1.35)
+    target = Vector((0, 0, 0.88))
     cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
     scene.camera = cam
 
@@ -544,6 +590,7 @@ def build_character(look, render=True):
         make_material(name + "_Skin", skin, roughness=0.7),
         make_material(name + "_Glow", glow, emission=4.0),
         make_material(name + "_Dark", (0.01, 0.01, 0.015), roughness=0.4),
+        make_material(name + "_Hair", hex_rgb(look.get("HairColor", "#333333")), roughness=0.65),
     ]
 
     mb, dims = build_body(look)

@@ -17,10 +17,11 @@ local CharacterService = {}
 -- Set by the round system: function(model, player?)
 CharacterService.OnDeath = nil
 
+-- Characters are classic blocky Roblox avatars; builds only nudge the scale.
 local BUILD_SCALE = {
-	Slim = { Width = 0.88, Depth = 0.9, Height = 1.02 },
+	Slim = { Width = 0.94, Depth = 0.95, Height = 1.0 },
 	Normal = { Width = 1, Depth = 1, Height = 1 },
-	Bulk = { Width = 1.22, Depth = 1.15, Height = 1.08 },
+	Bulk = { Width = 1.12, Depth = 1.08, Height = 1.04 },
 }
 
 local function describe(def)
@@ -125,7 +126,71 @@ local ACCESSORY = {
 	end,
 }
 
+-- Blocky Roblox-style hair built from parts, sitting on the head.
+local HAIR = {
+	Short = function(m, c)
+		piece(m, "Head", Vector3.new(1.3, 0.42, 1.3), CFrame.new(0, 0.5, 0.02), c)
+		piece(m, "Head", Vector3.new(1.3, 0.55, 0.28), CFrame.new(0, 0.1, 0.56), c)
+	end,
+	Spiky = function(m, c)
+		piece(m, "Head", Vector3.new(1.3, 0.36, 1.3), CFrame.new(0, 0.5, 0.02), c)
+		for i = -2, 2 do
+			piece(m, "Head", Vector3.new(0.3, 0.6, 0.3), CFrame.new(i * 0.26, 0.85, (i % 2) * 0.25 - 0.1) * CFrame.Angles(rad(-18), 0, rad(i * -12)), c)
+		end
+		piece(m, "Head", Vector3.new(0.9, 0.3, 0.3), CFrame.new(0, 0.5, -0.62) * CFrame.Angles(rad(-25), 0, 0), c)
+	end,
+	Mohawk = function(m, c)
+		piece(m, "Head", Vector3.new(0.34, 0.7, 1.35), CFrame.new(0, 0.82, 0.05), c)
+		piece(m, "Head", Vector3.new(0.34, 0.5, 0.3), CFrame.new(0, 0.2, 0.68), c)
+	end,
+	Long = function(m, c)
+		piece(m, "Head", Vector3.new(1.32, 0.42, 1.32), CFrame.new(0, 0.5, 0.02), c)
+		piece(m, "Head", Vector3.new(1.32, 1.7, 0.32), CFrame.new(0, -0.45, 0.58), c)
+		piece(m, "Head", Vector3.new(0.22, 1.2, 0.8), CFrame.new(-0.62, -0.1, 0.2), c)
+		piece(m, "Head", Vector3.new(0.22, 1.2, 0.8), CFrame.new(0.62, -0.1, 0.2), c)
+	end,
+	Swept = function(m, c)
+		piece(m, "Head", Vector3.new(1.3, 0.4, 1.3), CFrame.new(0, 0.5, 0.02), c)
+		piece(m, "Head", Vector3.new(1.1, 0.34, 0.7), CFrame.new(0.14, 0.72, -0.34) * CFrame.Angles(rad(-14), 0, rad(-10)), c)
+		piece(m, "Head", Vector3.new(1.3, 0.5, 0.28), CFrame.new(0, 0.12, 0.56), c)
+	end,
+}
+
+local CLASSIC_FACE = "rbxasset://textures/face.png"
+
 local function dress(model, def)
+	-- Classic Roblox face
+	local head = model:FindFirstChild("Head")
+	if head and not head:FindFirstChildWhichIsA("Decal") and not head:FindFirstChildWhichIsA("FaceControls") then
+		local face = Instance.new("Decal")
+		face.Name = "face"
+		face.Face = Enum.NormalId.Front
+		face.Texture = CLASSIC_FACE
+		face.Parent = head
+	end
+	local hair = HAIR[def.Hair]
+	if hair then
+		hair(model, def.HairColor)
+	end
+	-- Classic Shirt / Pants when texture ids are provided
+	if def.Shirt ~= "" then
+		local shirt = Instance.new("Shirt")
+		shirt.ShirtTemplate = def.Shirt
+		shirt.Parent = model
+	end
+	if def.Pants ~= "" then
+		local pants = Instance.new("Pants")
+		pants.PantsTemplate = def.Pants
+		pants.Parent = model
+	end
+	-- Suit details: stripe down the chest, collar, sleeve and leg trims
+	piece(model, "UpperTorso", Vector3.new(2.04, 0.3, 1.04), CFrame.new(0, 0.62, 0), def.Secondary)
+	piece(model, "UpperTorso", Vector3.new(0.34, 1.5, 0.08), CFrame.new(-0.72, 0, -0.5), def.Secondary)
+	piece(model, "UpperTorso", Vector3.new(0.34, 1.5, 0.08), CFrame.new(0.72, 0, -0.5), def.Secondary)
+	piece(model, "RightUpperArm", Vector3.new(1.06, 0.22, 1.06), CFrame.new(0, -0.3, 0), def.Glow, NEON)
+	piece(model, "LeftUpperArm", Vector3.new(1.06, 0.22, 1.06), CFrame.new(0, -0.3, 0), def.Glow, NEON)
+	piece(model, "RightLowerLeg", Vector3.new(1.06, 0.2, 1.06), CFrame.new(0, 0.35, 0), def.Primary)
+	piece(model, "LeftLowerLeg", Vector3.new(1.06, 0.2, 1.06), CFrame.new(0, 0.35, 0), def.Primary)
 	-- Always: chest emblem, belt, gloves, boots
 	piece(model, "UpperTorso", Vector3.new(0.7, 0.7, 0.12), CFrame.new(0, 0.15, -0.52) * CFrame.Angles(0, 0, rad(45)), def.Glow, NEON)
 	piece(model, "LowerTorso", Vector3.new(2.08, 0.32, 1.08), CFrame.new(0, 0.1, 0), def.Secondary)
@@ -227,9 +292,28 @@ local function customModel(def)
 	return nil
 end
 
+local function loadWithDescription(player, description)
+	-- Newer engine versions rename the yielding call with an Async suffix.
+	local ok, err = pcall(function()
+		player:LoadCharacterWithHumanoidDescriptionAsync(description)
+	end)
+	if not ok then
+		ok, err = pcall(function()
+			player:LoadCharacterWithHumanoidDescription(description)
+		end)
+	end
+	if not ok then
+		warn("[Capefall] Could not spawn with a costume, using the plain avatar:", err)
+		ok, err = pcall(function()
+			player:LoadCharacter()
+		end)
+	end
+	return ok, err
+end
+
 -- Spawns `player` as character `charId`. Yields. Returns the character model.
 function CharacterService.SpawnPlayer(player, charId, cframe, team)
-	local def = Characters.Get(charId)
+	local def = Characters.Get(charId) or Characters.List[1]
 	local custom = customModel(def)
 	if custom then
 		local old = player.Character
@@ -240,9 +324,7 @@ function CharacterService.SpawnPlayer(player, charId, cframe, team)
 			old:Destroy()
 		end
 	else
-		local ok, err = pcall(function()
-			player:LoadCharacterWithHumanoidDescription(describe(def))
-		end)
+		local ok, err = loadWithDescription(player, describe(def))
 		if not ok then
 			warn("[Capefall] Spawn failed:", err)
 			return nil
@@ -252,7 +334,13 @@ function CharacterService.SpawnPlayer(player, charId, cframe, team)
 	if not model or not player.Parent then
 		return nil
 	end
-	finish(model, def, cframe, team, player.DisplayName, player)
+	local ok, err = pcall(finish, model, def, cframe, team, player.DisplayName, player)
+	if not ok then
+		warn("[Capefall] Costume error:", err)
+		pcall(function()
+			model:PivotTo(cframe)
+		end)
+	end
 	return model
 end
 
@@ -262,8 +350,13 @@ function CharacterService.SpawnBot(charId, cframe, team, parent)
 	local model = customModel(def)
 	if not model then
 		local ok, result = pcall(function()
-			return Players:CreateHumanoidModelFromDescription(describe(def), Enum.HumanoidRigType.R15)
+			return Players:CreateHumanoidModelFromDescriptionAsync(describe(def), Enum.HumanoidRigType.R15)
 		end)
+		if not ok or not result then
+			ok, result = pcall(function()
+				return Players:CreateHumanoidModelFromDescription(describe(def), Enum.HumanoidRigType.R15)
+			end)
+		end
 		if not ok or not result then
 			warn("[Capefall] Bot spawn failed:", result)
 			return nil
@@ -273,7 +366,12 @@ function CharacterService.SpawnBot(charId, cframe, team, parent)
 	model.Name = "[BOT] " .. def.Name
 	model:SetAttribute("Bot", true)
 	model.Parent = parent or workspace
-	finish(model, def, cframe, team, model.Name, nil)
+	local ok, err = pcall(finish, model, def, cframe, team, model.Name, nil)
+	if not ok then
+		warn("[Capefall] Bot costume error:", err)
+		model:Destroy()
+		return nil
+	end
 	return model
 end
 
