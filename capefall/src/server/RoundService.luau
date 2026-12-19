@@ -28,6 +28,7 @@ local state = {
 	Waiting = false,
 }
 local playerVotes = {} -- [player] = mapId
+local afk = {} -- [player] = true while the player has AFK switched on
 local playerTeam = {} -- [player] = "Heroes" | "Villains" (only during a round)
 local spawns, hazards
 local botFolder
@@ -208,7 +209,7 @@ end
 local function readyPlayers()
 	local list = {}
 	for _, player in ipairs(Players:GetPlayers()) do
-		if DataService.Get(player) then
+		if DataService.Get(player) and not afk[player] then
 			table.insert(list, player)
 		end
 	end
@@ -378,7 +379,23 @@ function RoundService.Run()
 	end
 end
 
+-- AFK players stay in the lobby: they are never put on a team or sent to a map.
+Remotes.SetAfk.OnServerEvent:Connect(function(player, on)
+	on = on == true
+	if (afk[player] == true) == on then
+		return
+	end
+	afk[player] = on or nil
+	player:SetAttribute("AFK", on)
+	if on and playerTeam[player] then
+		-- Switched on in the middle of a round: go back to the lobby
+		playerTeam[player] = nil
+		task.spawn(RoundService.SpawnInLobby, player)
+	end
+end)
+
 function RoundService.PlayerRemoving(player)
+	afk[player] = nil
 	playerVotes[player] = nil
 	playerTeam[player] = nil
 	RoundService.KeepPosition[player] = nil

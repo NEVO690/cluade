@@ -2,16 +2,38 @@
 local Ui = {}
 
 Ui.Colors = {
-	Bg = Color3.fromRGB(16, 18, 28),
-	Panel = Color3.fromRGB(26, 29, 44),
-	Panel2 = Color3.fromRGB(38, 42, 62),
-	Text = Color3.fromRGB(240, 242, 250),
-	Dim = Color3.fromRGB(150, 156, 178),
-	Gold = Color3.fromRGB(255, 211, 42),
-	Hero = Color3.fromRGB(64, 156, 255),
-	Villain = Color3.fromRGB(255, 71, 87),
-	Good = Color3.fromRGB(46, 213, 115),
+	Bg = Color3.fromRGB(24, 30, 66),
+	Panel = Color3.fromRGB(38, 48, 104),
+	Panel2 = Color3.fromRGB(58, 74, 148),
+	Text = Color3.fromRGB(255, 255, 255),
+	Dim = Color3.fromRGB(176, 190, 236),
+	Gold = Color3.fromRGB(255, 204, 0),
+	Hero = Color3.fromRGB(0, 162, 255),
+	Villain = Color3.fromRGB(255, 62, 80),
+	Good = Color3.fromRGB(70, 222, 80),
+	Outline = Color3.fromRGB(12, 14, 32),
 }
+
+-- Dark outline around text, the chunky cartoon look
+function Ui.TextOutline(obj, thickness)
+	local s = Instance.new("UIStroke")
+	s.Name = "TextOutline"
+	s.Color = Ui.Colors.Outline
+	s.Thickness = thickness or 1.5
+	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+	s.Parent = obj
+	return s
+end
+
+-- Window chrome: thick outline, soft top-to-bottom shading
+function Ui.Window(frame)
+	Ui.Corner(frame, 18)
+	Ui.Stroke(frame, Ui.Colors.Outline, 5)
+	local g = Instance.new("UIGradient")
+	g.Rotation = 90
+	g.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(190, 200, 235))
+	g.Parent = frame
+end
 
 function Ui.Corner(obj, radius)
 	local c = Instance.new("UICorner")
@@ -53,7 +75,7 @@ end
 function Ui.Label(parent, text, props)
 	local l = Instance.new("TextLabel")
 	l.BackgroundTransparency = 1
-	l.Font = Enum.Font.GothamBold
+	l.Font = Enum.Font.FredokaOne
 	l.TextColor3 = Ui.Colors.Text
 	l.TextSize = 16
 	l.Text = text
@@ -62,6 +84,9 @@ function Ui.Label(parent, text, props)
 		l[k] = v
 	end
 	l.Parent = parent
+	if l.TextSize >= 13 or l.TextScaled then
+		Ui.TextOutline(l, l.TextSize >= 22 and 2.5 or 1.5)
+	end
 	return l
 end
 
@@ -70,7 +95,7 @@ function Ui.Button(parent, text, props)
 	b.BackgroundColor3 = Ui.Colors.Panel2
 	b.BorderSizePixel = 0
 	b.AutoButtonColor = true
-	b.Font = Enum.Font.GothamBlack
+	b.Font = Enum.Font.FredokaOne
 	b.TextColor3 = Ui.Colors.Text
 	b.TextSize = 16
 	b.Text = text
@@ -78,7 +103,16 @@ function Ui.Button(parent, text, props)
 		b[k] = v
 	end
 	b.Parent = parent
-	Ui.Corner(b, 8)
+	Ui.Corner(b, 12)
+	if b.Text ~= "" then
+		-- Chunky game button: outlined text, dark border, glossy shading
+		Ui.TextOutline(b, 2)
+		Ui.Stroke(b, Ui.Colors.Outline, 3)
+		local g = Instance.new("UIGradient")
+		g.Rotation = 90
+		g.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(170, 170, 185))
+		g.Parent = b
+	end
 	return b
 end
 
@@ -106,7 +140,7 @@ function Ui.IconSlot(parent, image, placeholder, color, props)
 	local tint = Ui.Frame(slot, { Name = "Tint", Size = UDim2.fromScale(1, 1), BackgroundColor3 = color, BackgroundTransparency = 0.78 })
 	Ui.Corner(tint, 8)
 	local text = Ui.Label(slot, placeholder, {
-		Name = "Placeholder", Size = UDim2.fromScale(1, 1), TextScaled = true, Font = Enum.Font.GothamBlack,
+		Name = "Placeholder", Size = UDim2.fromScale(1, 1), TextScaled = true, Font = Enum.Font.FredokaOne,
 		TextColor3 = color, TextTransparency = 0.25,
 	})
 	Ui.Pad(text, 14)

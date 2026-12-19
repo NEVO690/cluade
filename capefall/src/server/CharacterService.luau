@@ -246,8 +246,9 @@ local function nameTag(model, def, displayName, team)
 	local top = Instance.new("TextLabel")
 	top.BackgroundTransparency = 1
 	top.Size = UDim2.new(1, 0, 0.55, 0)
-	top.Font = Enum.Font.GothamBold
+	top.Font = Enum.Font.FredokaOne
 	top.TextScaled = true
+	top.Name = "Top"
 	top.Text = displayName
 	top.TextColor3 = team == "Villains" and Color3.fromRGB(255, 90, 90) or team == "Heroes" and Color3.fromRGB(90, 170, 255) or Color3.new(1, 1, 1)
 	top.TextStrokeTransparency = 0.4
@@ -256,7 +257,7 @@ local function nameTag(model, def, displayName, team)
 	bottom.BackgroundTransparency = 1
 	bottom.Position = UDim2.new(0, 0, 0.55, 0)
 	bottom.Size = UDim2.new(1, 0, 0.45, 0)
-	bottom.Font = Enum.Font.GothamMedium
+	bottom.Font = Enum.Font.FredokaOne
 	bottom.TextScaled = true
 	bottom.Text = def.Name
 	bottom.TextColor3 = Rarities.Info[def.Rarity].Color
@@ -279,6 +280,20 @@ local function finish(model, def, cframe, team, displayName, player)
 		dress(model, def)
 	end
 	nameTag(model, def, displayName, team)
+	if player then
+		local function showAfk()
+			local head = model:FindFirstChild("Head")
+			local label = head and head:FindFirstChild("Tag") and head.Tag:FindFirstChild("Top")
+			if label then
+				label.Text = player:GetAttribute("AFK") and ("[AFK] " .. displayName) or displayName
+			end
+		end
+		showAfk()
+		local conn = player:GetAttributeChangedSignal("AFK"):Connect(showAfk)
+		model.Destroying:Once(function()
+			conn:Disconnect()
+		end)
+	end
 	model:PivotTo(cframe)
 	hum.Died:Once(function()
 		if CharacterService.OnDeath then

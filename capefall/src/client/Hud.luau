@@ -10,6 +10,7 @@ local Characters = require(Shared.Characters)
 local Maps = require(Shared.Maps)
 local Remotes = require(Shared.Remotes)
 local Ui = require(script.Parent.Ui)
+local MapPreview = require(script.Parent.MapPreview)
 
 local Hud = {}
 local C = Ui.Colors
@@ -17,6 +18,10 @@ local player = Players.LocalPlayer
 
 local banner, coins, lobbyButtons, votePanel, voteCards, bar, slots, ultFill, ultText, toast, result
 local myVote
+local voteHidden = false -- closed with the X button
+local lastPhase
+local mapsButton, afkButton, afkTimer
+local afkOn, afkSince = false, 0
 local cooldownEnd = {} -- [slot] = os.clock() time
 
 Hud.OnAbility = nil -- function(slot), set by the client entry point
@@ -25,28 +30,28 @@ Hud.OnOpen = nil -- function(name)
 function Hud.Build(screen)
 	-- Top banner
 	banner = Ui.Frame(screen, {
-		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 10), Size = UDim2.fromOffset(430, 56), BackgroundColor3 = C.Bg,
-		BackgroundTransparency = 0.15,
+		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 10), Size = UDim2.fromOffset(430, 56), BackgroundColor3 = C.Panel,
 	})
-	Ui.Corner(banner, 12)
-	local heroes = Ui.Label(banner, "0", { Name = "Heroes", Position = UDim2.fromOffset(12, 6), Size = UDim2.fromOffset(110, 44), TextSize = 30, Font = Enum.Font.GothamBlack, TextColor3 = C.Hero })
-	local villains = Ui.Label(banner, "0", { Name = "Villains", Position = UDim2.new(1, -122, 0, 6), Size = UDim2.fromOffset(110, 44), TextSize = 30, Font = Enum.Font.GothamBlack, TextColor3 = C.Villain })
+	Ui.Window(banner)
+	local heroes = Ui.Label(banner, "0", { Name = "Heroes", Position = UDim2.fromOffset(12, 6), Size = UDim2.fromOffset(110, 44), TextSize = 30, Font = Enum.Font.FredokaOne, TextColor3 = C.Hero })
+	local villains = Ui.Label(banner, "0", { Name = "Villains", Position = UDim2.new(1, -122, 0, 6), Size = UDim2.fromOffset(110, 44), TextSize = 30, Font = Enum.Font.FredokaOne, TextColor3 = C.Villain })
 	Ui.Label(banner, "", { Name = "Phase", Position = UDim2.fromOffset(120, 4), Size = UDim2.new(1, -240, 0, 20), TextSize = 12, TextColor3 = C.Dim })
-	Ui.Label(banner, "", { Name = "Timer", Position = UDim2.fromOffset(120, 22), Size = UDim2.new(1, -240, 0, 28), TextSize = 24, Font = Enum.Font.GothamBlack })
+	Ui.Label(banner, "", { Name = "Timer", Position = UDim2.fromOffset(120, 22), Size = UDim2.new(1, -240, 0, 28), TextSize = 24, Font = Enum.Font.FredokaOne })
 	heroes.Visible = false
 	villains.Visible = false
 
 	-- Coins
 	coins = Ui.Label(screen, "0", {
 		AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 14), Size = UDim2.fromOffset(170, 40), BackgroundTransparency = 0.15,
-		BackgroundColor3 = C.Bg, TextColor3 = C.Gold, TextSize = 20, Font = Enum.Font.GothamBlack,
+		BackgroundColor3 = C.Bg, TextColor3 = C.Gold, TextSize = 20, Font = Enum.Font.FredokaOne,
 	})
 	Ui.Corner(coins, 10)
 
 	-- Lobby buttons
-	lobbyButtons = Ui.Frame(screen, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 14, 0.5, 0), Size = UDim2.fromOffset(150, 112), BackgroundTransparency = 1 })
-	local collection = Ui.Button(lobbyButtons, "COLLECTION", { Size = UDim2.new(1, 0, 0, 50), BackgroundColor3 = C.Hero })
-	local crates = Ui.Button(lobbyButtons, "CRATES", { Position = UDim2.fromOffset(0, 60), Size = UDim2.new(1, 0, 0, 50), BackgroundColor3 = C.Gold, TextColor3 = Color3.new(0, 0, 0) })
+	lobbyButtons = Ui.Frame(screen, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 14, 0.5, 0), Size = UDim2.fromOffset(160, 180), BackgroundTransparency = 1 })
+	local collection = Ui.Button(lobbyButtons, "COLLECTION", { Size = UDim2.new(1, 0, 0, 52), BackgroundColor3 = C.Hero, TextSize = 18 })
+	local crates = Ui.Button(lobbyButtons, "CRATES", { Position = UDim2.fromOffset(0, 64), Size = UDim2.new(1, 0, 0, 52), BackgroundColor3 = C.Gold, TextSize = 18 })
+	mapsButton = Ui.Button(lobbyButtons, "MAPS", { Position = UDim2.fromOffset(0, 128), Size = UDim2.new(1, 0, 0, 52), BackgroundColor3 = C.Good, TextSize = 18 })
 	collection.Activated:Connect(function()
 		if Hud.OnOpen then Hud.OnOpen("Collection") end
 	end)
@@ -54,40 +59,72 @@ function Hud.Build(screen)
 		if Hud.OnOpen then Hud.OnOpen("Crates") end
 	end)
 
-	-- Map vote: three square cards
+	-- AFK switch: title above, timer counting up below. While it is on the
+	-- server keeps you in the lobby instead of sending you into rounds.
+	local afkBox = Ui.Frame(screen, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -14, 0.5, 0), Size = UDim2.fromOffset(110, 130), BackgroundTransparency = 1 })
+	Ui.Label(afkBox, "AFK", { Size = UDim2.new(1, 0, 0, 30), TextSize = 26 })
+	afkButton = Ui.Button(afkBox, "OFF", { Position = UDim2.fromOffset(10, 34), Size = UDim2.fromOffset(90, 56), BackgroundColor3 = C.Panel2, TextSize = 22 })
+	afkTimer = Ui.Label(afkBox, "0:00", { Position = UDim2.fromOffset(0, 96), Size = UDim2.new(1, 0, 0, 28), TextSize = 22, TextColor3 = C.Dim })
+	afkButton.Activated:Connect(function()
+		afkOn = not afkOn
+		afkSince = os.clock()
+		afkButton.Text = afkOn and "ON" or "OFF"
+		afkButton.BackgroundColor3 = afkOn and C.Good or C.Panel2
+		afkTimer.TextColor3 = afkOn and C.Gold or C.Dim
+		afkTimer.Text = "0:00"
+		Remotes.SetAfk:FireServer(afkOn)
+		Hud.Toast(afkOn and "AFK on  -  you will stay in the lobby" or "AFK off  -  you will join the next round")
+	end)
+
+	-- Map vote: three square cards with a live preview of each map
 	votePanel = Ui.Frame(screen, {
-		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 76), Size = UDim2.fromOffset(520, 196), BackgroundColor3 = C.Bg,
-		BackgroundTransparency = 0.15, Visible = false,
+		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 80), Size = UDim2.fromOffset(600, 250), BackgroundColor3 = C.Panel,
+		Visible = false,
 	})
-	Ui.Corner(votePanel, 12)
-	Ui.Label(votePanel, "VOTE FOR THE NEXT MAP", { Position = UDim2.fromOffset(0, 6), Size = UDim2.new(1, 0, 0, 22), TextSize = 14 })
+	Ui.Window(votePanel)
+	Ui.Label(votePanel, "VOTE FOR THE NEXT MAP", { Position = UDim2.fromOffset(0, 8), Size = UDim2.new(1, 0, 0, 30), TextSize = 24 })
+	local closeVote = Ui.Button(votePanel, "X", { Position = UDim2.new(1, -46, 0, 8), Size = UDim2.fromOffset(36, 36), BackgroundColor3 = C.Villain, TextSize = 20 })
+	closeVote.Activated:Connect(function()
+		voteHidden = true
+		votePanel.Visible = false
+	end)
+	mapsButton.Activated:Connect(function()
+		voteHidden = not voteHidden
+		votePanel.Visible = not voteHidden and lastPhase == "Intermission"
+		if lastPhase ~= "Intermission" then
+			Hud.Toast("Map voting opens between rounds")
+		end
+	end)
 	voteCards = {}
 	for i = 1, 3 do
-		local card = Ui.Button(votePanel, "", { Position = UDim2.fromOffset(22 + (i - 1) * 164, 34), Size = UDim2.fromOffset(148, 148), AutoButtonColor = false })
-		local stroke = Ui.Stroke(card, C.Panel2, 3)
-		local image = Ui.Image(card, "", { Size = UDim2.fromScale(1, 1) })
-		Ui.Corner(image, 8)
-		local gradient = Instance.new("UIGradient")
-		gradient.Rotation = 90
-		gradient.Parent = card
+		local card = Ui.Button(votePanel, "", { Position = UDim2.fromOffset(24 + (i - 1) * 188, 50), Size = UDim2.fromOffset(176, 176), AutoButtonColor = false, BackgroundColor3 = C.Bg })
+		local stroke = Ui.Stroke(card, C.Outline, 4)
+		local view = Instance.new("ViewportFrame")
+		view.Name = "Preview"
+		view.Size = UDim2.fromScale(1, 1)
+		view.BorderSizePixel = 0
+		view.Parent = card
+		Ui.Corner(view, 12)
+		local image = Ui.Image(card, "", { Size = UDim2.fromScale(1, 1), ZIndex = 2 })
+		Ui.Corner(image, 12)
 		local name = Ui.Label(card, "", {
-			Position = UDim2.new(0, 0, 1, -44), Size = UDim2.new(1, 0, 0, 44), TextSize = 14, BackgroundColor3 = Color3.new(0, 0, 0),
-			BackgroundTransparency = 0.4, ZIndex = 3,
+			Position = UDim2.new(0, 0, 1, -40), Size = UDim2.new(1, 0, 0, 40), TextSize = 17, BackgroundColor3 = Color3.new(0, 0, 0),
+			BackgroundTransparency = 0.45, ZIndex = 3,
 		})
-		Ui.Corner(name, 8)
+		Ui.Corner(name, 12)
 		local votes = Ui.Label(card, "0", {
-			Position = UDim2.new(1, -40, 0, 6), Size = UDim2.fromOffset(34, 26), TextSize = 16, BackgroundColor3 = Color3.new(0, 0, 0),
-			BackgroundTransparency = 0.3, ZIndex = 3, Font = Enum.Font.GothamBlack,
+			Position = UDim2.new(1, -44, 0, 8), Size = UDim2.fromOffset(36, 30), TextSize = 20, BackgroundColor3 = C.Gold,
+			BackgroundTransparency = 0, ZIndex = 3,
 		})
-		Ui.Corner(votes, 8)
-		voteCards[i] = { Card = card, Stroke = stroke, Image = image, Gradient = gradient, Name = name, Votes = votes, MapId = nil }
+		Ui.Corner(votes, 10)
+		voteCards[i] = { Card = card, Stroke = stroke, View = view, Image = image, Name = name, Votes = votes, MapId = nil, Shown = nil }
 		card.Activated:Connect(function()
 			local id = voteCards[i].MapId
 			if id then
 				myVote = id
 				Remotes.VoteMap:FireServer(id)
 				for _, c in ipairs(voteCards) do
-					c.Stroke.Color = c.MapId == myVote and C.Gold or C.Panel2
+					c.Stroke.Color = c.MapId == myVote and C.Gold or C.Outline
 				end
 			end
 		end)
@@ -118,7 +155,7 @@ function Hud.Build(screen)
 			BackgroundTransparency = 0.4, ZIndex = 3,
 		})
 		Ui.Corner(shade, 8)
-		local count = Ui.Label(button, "", { Size = UDim2.fromScale(1, 1), TextSize = 22, Font = Enum.Font.GothamBlack, ZIndex = 5 })
+		local count = Ui.Label(button, "", { Size = UDim2.fromScale(1, 1), TextSize = 22, Font = Enum.Font.FredokaOne, ZIndex = 5 })
 		slots[slot] = { Button = button, Stroke = stroke, Name = name, Shade = shade, Count = count }
 		button.Activated:Connect(function()
 			if Hud.OnAbility then Hud.OnAbility(slot) end
@@ -133,7 +170,7 @@ function Hud.Build(screen)
 	Ui.Corner(toast, 10)
 	result = Ui.Label(screen, "", {
 		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.32), Size = UDim2.fromOffset(700, 90), TextSize = 60,
-		Font = Enum.Font.GothamBlack, Visible = false, TextStrokeTransparency = 0.3,
+		Font = Enum.Font.FredokaOne, Visible = false, TextStrokeTransparency = 0.3,
 	})
 end
 
@@ -169,9 +206,13 @@ function Hud.SetState(state)
 		phase.Text = "ROUND OVER"
 	end
 
-	-- Vote cards
-	votePanel.Visible = state.Phase == "Intermission"
-	if votePanel.Visible then
+	-- Vote cards (a new intermission re-opens the panel if it was closed)
+	if state.Phase == "Intermission" and lastPhase ~= "Intermission" then
+		voteHidden = false
+	end
+	lastPhase = state.Phase
+	votePanel.Visible = state.Phase == "Intermission" and not voteHidden
+	if state.Phase == "Intermission" then
 		if myVote and not table.find(state.MapOptions, myVote) then
 			myVote = nil
 		end
@@ -184,9 +225,14 @@ function Hud.SetState(state)
 				card.Name.Text = string.upper(map.Name)
 				card.Votes.Text = tostring(state.Votes[id] or 0)
 				card.Image.Image = map.Image
-				card.Card.BackgroundColor3 = Color3.new(1, 1, 1)
-				card.Gradient.Color = ColorSequence.new(map.Accent, map.Floor)
-				card.Stroke.Color = id == myVote and C.Gold or C.Panel2
+				if card.Shown ~= id then
+					card.Shown = id
+					local ok, err = pcall(MapPreview.Show, card.View, map)
+					if not ok then
+						warn("[Capefall] Map preview failed:", err)
+					end
+				end
+				card.Stroke.Color = id == myVote and C.Gold or C.Outline
 			end
 		end
 	end
@@ -211,6 +257,9 @@ function Hud.Update()
 	local fighting = team == "Heroes" or team == "Villains"
 	bar.Visible = fighting
 	lobbyButtons.Visible = not fighting
+	if afkOn then
+		afkTimer.Text = Ui.Time(os.clock() - afkSince)
+	end
 	if not fighting then
 		return
 	end

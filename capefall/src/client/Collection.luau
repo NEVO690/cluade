@@ -124,7 +124,7 @@ local function buildGrid()
 		Ui.Corner(lock, 8)
 		local badge = Ui.Label(card, "EQUIPPED", {
 			Size = UDim2.fromOffset(72, 18), Position = UDim2.fromOffset(6, 6), BackgroundColor3 = C.Good,
-			BackgroundTransparency = 0, TextSize = 10, TextColor3 = Color3.new(0, 0, 0), ZIndex = 5,
+			BackgroundTransparency = 0, TextSize = 10, TextColor3 = Color3.new(1, 1, 1), ZIndex = 5,
 		})
 		Ui.Corner(badge, 6)
 		cards[def.Id] = { Card = card, Stroke = stroke, Lock = lock, Badge = badge }
@@ -158,8 +158,7 @@ function Collection.Build(screen)
 		Name = "Collection", Visible = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.fromOffset(940, 600), BackgroundColor3 = C.Bg,
 	})
-	Ui.Corner(root, 14)
-	Ui.Stroke(root, C.Panel2, 2)
+	Ui.Window(root)
 	local scale = Instance.new("UIScale")
 	scale.Parent = root
 	local function fit()
@@ -170,7 +169,7 @@ function Collection.Build(screen)
 	fit()
 
 	Ui.Label(root, "COLLECTION", {
-		Position = UDim2.fromOffset(24, 14), Size = UDim2.fromOffset(240, 34), TextSize = 26, Font = Enum.Font.GothamBlack,
+		Position = UDim2.fromOffset(24, 14), Size = UDim2.fromOffset(240, 34), TextSize = 26, Font = Enum.Font.FredokaOne,
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
 	local close = Ui.Button(root, "X", { Position = UDim2.new(1, -52, 0, 14), Size = UDim2.fromOffset(36, 36), BackgroundColor3 = C.Villain })
@@ -212,10 +211,10 @@ function Collection.Build(screen)
 	Ui.Corner(side, 10)
 	local _, setIcon = Ui.IconSlot(side, "", "?", C.Dim, { Name = "HeroIcon", Position = UDim2.fromOffset(88, 12), Size = UDim2.fromOffset(140, 140) })
 	detail.SetIcon = setIcon
-	detail.Name = Ui.Label(side, "", { Position = UDim2.fromOffset(8, 158), Size = UDim2.new(1, -16, 0, 26), TextSize = 21, Font = Enum.Font.GothamBlack })
+	detail.Name = Ui.Label(side, "", { Position = UDim2.fromOffset(8, 158), Size = UDim2.new(1, -16, 0, 26), TextSize = 21, Font = Enum.Font.FredokaOne })
 	detail.Rarity = Ui.Label(side, "", {
 		Position = UDim2.fromOffset(98, 188), Size = UDim2.fromOffset(120, 20), TextSize = 12, BackgroundTransparency = 0,
-		TextColor3 = Color3.new(0, 0, 0),
+		TextColor3 = Color3.new(1, 1, 1),
 	})
 	Ui.Corner(detail.Rarity, 10)
 	detail.Stats = Ui.Label(side, "", { Position = UDim2.fromOffset(8, 212), Size = UDim2.new(1, -16, 0, 18), TextSize = 11, TextColor3 = C.Dim })
@@ -232,7 +231,7 @@ function Collection.Build(screen)
 		local title = Ui.Label(row, "", { Position = UDim2.fromOffset(44, 3), Size = UDim2.new(1, -50, 0, 18), TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left })
 		local info = Ui.Label(row, "", {
 			Position = UDim2.fromOffset(44, 20), Size = UDim2.new(1, -50, 0, 14), TextSize = 10, TextColor3 = C.Dim,
-			TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamMedium, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd,
+			TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.FredokaOne, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd,
 		})
 		detail.Abilities[slot] = { Title = title, Info = info }
 	end

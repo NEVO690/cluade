@@ -12,6 +12,7 @@ local EVENTS = {
 	"Notify", -- server -> one : (text)
 	"UseAbility", -- client -> server : (slot, aimPosition)
 	"VoteMap", -- client -> server : (mapId)
+	"SetAfk", -- client -> server : (boolean)
 }
 local FUNCTIONS = {
 	"OpenCrate", -- (crateId) -> { Ok, CharId, IsNew, Refund, Error }

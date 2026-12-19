@@ -246,7 +246,7 @@ function Fx.DamageNumber(position, amount, def)
 	local label = Instance.new("TextLabel")
 	label.BackgroundTransparency = 1
 	label.Size = UDim2.fromScale(1, 1)
-	label.Font = Enum.Font.GothamBlack
+	label.Font = Enum.Font.FredokaOne
 	label.TextScaled = true
 	label.Text = tostring(amount)
 	label.TextColor3 = def.Glow
@@ -267,6 +267,36 @@ local POSE = {
 }
 local swing = {} -- [model] = alternating arm
 
+-- Arm swings are layered on top of the running animation by writing
+-- Motor6D.Transform right after the Animator has updated it.
+local swings = {} -- [motor] = { Start, Hold, Angle }
+local IN, OUT = 0.08, 0.16
+
+RunService.Stepped:Connect(function()
+	local now = os.clock()
+	for motor, swing in pairs(swings) do
+		local t = now - swing.Start
+		local alpha = 0
+		if t < IN then
+			alpha = t / IN
+		elseif t < IN + swing.Hold then
+			alpha = 1
+		elseif t < IN + swing.Hold + OUT then
+			alpha = 1 - (t - IN - swing.Hold) / OUT
+		end
+		if alpha <= 0 or not motor.Parent then
+			swings[motor] = nil
+		else
+			local ok = pcall(function()
+				motor.Transform = motor.Transform:Lerp(swing.Angle, alpha)
+			end)
+			if not ok then
+				swings[motor] = nil
+			end
+		end
+	end
+end)
+
 local function proceduralPose(model, pose)
 	local right = model:FindFirstChild("RightUpperArm")
 	local left = model:FindFirstChild("LeftUpperArm")
@@ -276,19 +306,9 @@ local function proceduralPose(model, pose)
 		return
 	end
 	local function swingArm(motor, angle, hold)
-		if motor:GetAttribute("Busy") then
-			return
+		if not swings[motor] then
+			swings[motor] = { Start = os.clock(), Hold = hold, Angle = angle }
 		end
-		motor:SetAttribute("Busy", true)
-		local rest = motor.C0
-		tween(motor, 0.08, { C0 = rest * angle })
-		task.delay(hold, function()
-			if motor.Parent then
-				tween(motor, 0.16, { C0 = rest }).Completed:Wait()
-				motor.C0 = rest
-				motor:SetAttribute("Busy", nil)
-			end
-		end)
 	end
 	local forward = CFrame.Angles(math.rad(95), 0, 0)
 	local up = CFrame.Angles(math.rad(170), 0, 0)

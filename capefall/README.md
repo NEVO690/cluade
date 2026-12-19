@@ -37,7 +37,8 @@ Access to API Services* (without it the game still runs, data just isn't saved).
 | Starters | Volt Kid (hero) and Grimjack (villain) are owned from the start |
 | Abilities | 5 slots: Punch `M1`, `Q`, `E`, `R`, Ultimate `G` (charges separately from damage dealt) |
 | "Coming Soon" | Stonewall, Emberfist, Ironhowl, Riftwalker, Toxin, Scrapjaw and Voidmaw ship with fewer than 5 abilities; the empty slots show *Coming Soon* |
-| Map vote | 3 random maps out of 5 are shown as square cards every intermission |
+| Map vote | 3 random maps out of 5 are shown as square cards with a 3D preview every intermission; `X` closes the panel and the `MAPS` button re-opens it |
+| AFK | `AFK` switch on the right with a timer counting up; while it is on you stay in the lobby and are not sent into rounds |
 | Maps | Neon Rooftops, Frozen Harbor, Volcano Core, Sky Temple, Scrapyard |
 | Crates | Street (250), Elite (900), Cosmic (3500) — duplicates refund coins |
 | Bots | Fill each team up to 2 fighters so a round can be tested alone |

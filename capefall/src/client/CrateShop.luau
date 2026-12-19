@@ -89,8 +89,7 @@ function CrateShop.Build(screen)
 		Name = "CrateShop", Visible = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.fromOffset(860, 540), BackgroundColor3 = C.Bg,
 	})
-	Ui.Corner(root, 14)
-	Ui.Stroke(root, C.Panel2, 2)
+	Ui.Window(root)
 	local scale = Instance.new("UIScale")
 	scale.Parent = root
 	local function fit()
@@ -101,7 +100,7 @@ function CrateShop.Build(screen)
 	fit()
 
 	Ui.Label(root, "CRATES", {
-		Position = UDim2.fromOffset(24, 14), Size = UDim2.fromOffset(200, 34), TextSize = 26, Font = Enum.Font.GothamBlack,
+		Position = UDim2.fromOffset(24, 14), Size = UDim2.fromOffset(200, 34), TextSize = 26, Font = Enum.Font.FredokaOne,
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
 	status = Ui.Label(root, "", { Position = UDim2.fromOffset(230, 18), Size = UDim2.fromOffset(540, 28), TextSize = 14, TextColor3 = C.Dim })
@@ -116,7 +115,7 @@ function CrateShop.Build(screen)
 		Ui.Corner(card, 12)
 		Ui.Stroke(card, crate.Color, 2)
 		Ui.IconSlot(card, "", "?", crate.Color, { Position = UDim2.fromOffset(75, 14), Size = UDim2.fromOffset(110, 110) })
-		Ui.Label(card, string.upper(crate.Name), { Position = UDim2.fromOffset(0, 130), Size = UDim2.new(1, 0, 0, 24), TextSize = 18, Font = Enum.Font.GothamBlack, TextColor3 = crate.Color })
+		Ui.Label(card, string.upper(crate.Name), { Position = UDim2.fromOffset(0, 130), Size = UDim2.new(1, 0, 0, 24), TextSize = 18, Font = Enum.Font.FredokaOne, TextColor3 = crate.Color })
 
 		-- Odds list (every rarity in the ladder, including the ones not available yet)
 		local odds = {}
@@ -138,13 +137,13 @@ function CrateShop.Build(screen)
 			end
 			Ui.Label(card, text, {
 				Position = UDim2.fromOffset(130, y), Size = UDim2.fromOffset(110, 22), TextSize = 12, TextColor3 = C.Dim,
-				TextXAlignment = Enum.TextXAlignment.Right, Font = Enum.Font.GothamMedium,
+				TextXAlignment = Enum.TextXAlignment.Right, Font = Enum.Font.FredokaOne,
 			})
 		end
 
 		local button = Ui.Button(card, "OPEN  -  " .. crate.Price .. " COINS", {
 			Position = UDim2.new(0, 14, 1, -58), Size = UDim2.new(1, -28, 0, 44), BackgroundColor3 = crate.Color,
-			TextColor3 = Color3.new(0, 0, 0), TextSize = 15,
+			TextColor3 = Color3.new(1, 1, 1), TextSize = 15,
 		})
 		button.Activated:Connect(function()
 			task.spawn(open, crateId)
@@ -165,12 +164,12 @@ function CrateShop.Build(screen)
 	local _, setIcon = Ui.IconSlot(frame, "", "?", C.Dim, {
 		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 20), Size = UDim2.fromOffset(190, 190), ZIndex = 22,
 	})
-	local name = Ui.Label(frame, "", { Position = UDim2.new(0, 0, 0, 222), Size = UDim2.new(1, 0, 0, 30), TextSize = 22, Font = Enum.Font.GothamBlack, ZIndex = 22 })
+	local name = Ui.Label(frame, "", { Position = UDim2.new(0, 0, 0, 222), Size = UDim2.new(1, 0, 0, 30), TextSize = 22, Font = Enum.Font.FredokaOne, ZIndex = 22 })
 	local rarityLabel = Ui.Label(frame, "", { Position = UDim2.new(0, 0, 0, 254), Size = UDim2.new(1, 0, 0, 20), TextSize = 14, ZIndex = 22 })
 	local note = Ui.Label(frame, "", { Position = UDim2.new(0, 0, 0, 280), Size = UDim2.new(1, 0, 0, 22), TextSize = 13, ZIndex = 22 })
 	local okButton = Ui.Button(frame, "CONTINUE", {
 		Position = UDim2.new(0, 20, 1, -62), Size = UDim2.new(1, -40, 0, 44), BackgroundColor3 = C.Good,
-		TextColor3 = Color3.new(0, 0, 0), ZIndex = 22,
+		TextColor3 = Color3.new(1, 1, 1), ZIndex = 22,
 	})
 	okButton.Activated:Connect(function()
 		if not busy then
