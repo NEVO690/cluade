@@ -49,28 +49,30 @@
           "TopSurface": "Smooth",
           "BottomSurface": "Smooth",
           "CFrame": {
-            "position": [
-              0,
-              400,
-              0
-            ],
-            "orientation": [
-              [
-                1,
+            "CFrame": {
+              "position": [
                 0,
+                400,
                 0
               ],
-              [
-                0,
-                1,
-                0
-              ],
-              [
-                0,
-                0,
-                1
+              "orientation": [
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  1
+                ]
               ]
-            ]
+            }
           }
         }
       },
@@ -86,28 +88,30 @@
           "Neutral": true,
           "Duration": 0,
           "CFrame": {
-            "position": [
-              0,
-              402.5,
-              0
-            ],
-            "orientation": [
-              [
-                1,
+            "CFrame": {
+              "position": [
                 0,
+                402.5,
                 0
               ],
-              [
-                0,
-                1,
-                0
-              ],
-              [
-                0,
-                0,
-                1
+              "orientation": [
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  1
+                ]
               ]
-            ]
+            }
           }
         }
       }
