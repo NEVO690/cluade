@@ -1,0 +1,1 @@
+import{Gt as e}from"./ui-BwMuUmnu.js";function t(t){return e(t)&&`ownerSVGElement`in t}export{t};
