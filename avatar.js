@@ -5,8 +5,8 @@ let D,BIN,tex;const geo=new Map(),mats=new Map();
 const TA={i2:Int16Array,u2:Uint16Array,u1:Uint8Array,u4:Uint32Array};
 const arr=([o,n,t])=>new TA[t](BIN,o,n);
 export function initPeople(buf,textures){const v=new DataView(buf),jl=v.getUint32(12,true);D=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,jl))).extras;BIN=buf.slice(28+jl);tex=textures}
-export const OUTFITS={ride:'חליפת רכיבה',suit:'חליפת עסקים',jacket:'ז׳קט וג׳ינס',tee:'טי שירט',white:'חולצה לבנה',shirt:'חולצת פסים',work:'סרבל עבודה'};
-export const HAIR={none:'קירח',short01:'קצר',short02:'שיער צד',short03:'פזורה',short04:'גלוח בצדדים',afro01:'אפרו',bob01:'קארה',bob02:'קארה חלק',long01:'ארוך',ponytail01:'קוקו'};
+export const OUTFITS={ride:'Race kit',suit:'Business suit',jacket:'Jacket and jeans',tee:'T-shirt',white:'White shirt',shirt:'Striped shirt',work:'Work overalls'};
+export const HAIR={none:'Bald',short01:'Short',short02:'Side part',short03:'Messy',short04:'Fade',afro01:'Afro',bob01:'Bob',bob02:'Sleek bob',long01:'Long',ponytail01:'Ponytail'};
 // build geometry for a mesh and body type; normals are welded across texture seams
 function geom(n,sex,triKey,lo){const key=n+sex+(triKey||'')+(lo?'~':'');if(geo.has(key))return geo.get(key);const e=D.meshes[n],g=new T.BufferGeometry(),q=arr(e.pos[sex]),p=new Float32Array(q.length);for(let i=0;i<q.length;i++)p[i]=q[i]*Q;
   const tri=arr(triKey?(lo?D.bodyLo:D.bodyTri)[triKey]:lo&&e.lo||e.tri),full=arr(e.tri),weld=arr(e.weld),N=new Float32Array(65536*3),nn=new Float32Array(p.length);
@@ -20,7 +20,7 @@ function clothMat(k,o){const m=new T.MeshStandardMaterial({map:tex['c_'+k],rough
   const top=new T.Color(o.tint?o.top||'#fff':'#fff'),bot=new T.Color(o.bottom||'#222'),acc=new T.Color(o.accent||'#fff');const H=o.sex==='f'?1.605:1.748;
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,{cT:{value:top},cB:{value:bot},cA:{value:acc}});
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 rest;varying vec3 rp;varying vec2 rv;').replace('#include <begin_vertex>','#include <begin_vertex>\nrp=rest/'+H.toFixed(3)+';rv=uv;');
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 rp;varying vec2 rv;uniform vec3 cT,cB,cA;').replace('#include <map_fragment>',k==='ride'?`#include <map_fragment>
+    if(o.cut)s.uniforms.hh=hideHead;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 rp;varying vec2 rv;uniform vec3 cT,cB,cA;'+(o.cut?'uniform float hh;':'')).replace('void main() {','void main() {\n'+(o.cut?`vec3 ry=rp*${H.toFixed(3)};if(hh>.5&&${o.cut})discard;`:'')).replace('#include <map_fragment>',k==='ride'?`#include <map_fragment>
       float bt=step(rv.y,.58);float lum=clamp(dot(diffuseColor.rgb,vec3(.33))*3.2,.75,1.1);
       float ax=abs(rp.x),sl=rp.y-.70-rp.x*.38;
       vec3 j=cT;j=mix(j,cA,smoothstep(.0,.002,sl)*smoothstep(.034,.032,sl));j=mix(j,vec3(.025),smoothstep(.0,.002,sl-.042)*smoothstep(.016,.014,sl-.042));
@@ -29,7 +29,7 @@ function clothMat(k,o){const m=new T.MeshStandardMaterial({map:tex['c_'+k],rough
       diffuseColor.rgb=mix(j*lum,q*lum,bt);`:k==='suit'?`#include <map_fragment>
       float lm=dot(diffuseColor.rgb,vec3(.33)),fab=smoothstep(.16,.09,lm);diffuseColor.rgb=mix(diffuseColor.rgb,cT*(.35+lm*22.),fab*step(rv.x,.98));`:`#include <map_fragment>
       ${o.tint?`float bt=${bottoms[k]};float lm=dot(diffuseColor.rgb,vec3(.33));diffuseColor.rgb=mix(cT*clamp(lm*${k==='white'?'1.5':k==='jacket'?'7.':'7.5'},.3,1.25),diffuseColor.rgb,bt);`:''}`)};
-  m.customProgramCacheKey=()=>k+(o.tint?1:0)+o.sex;return m}
+  m.customProgramCacheKey=()=>k+(o.tint?1:0)+o.sex+(o.cut?1:0);return m}
 export const MORPHS=()=>D.morphs;
 export const DEFAULT={sex:'m',skin:'light',eyes:'brown',hair:'short02',hairColor:'#3a2618',beard:false,outfit:'ride',top:'#c8201a',bottom:'#1c1f26',accent:'#f2f2ee',shoes:'5',helmet:'#e6e6e6'};
 export class Avatar{
@@ -39,8 +39,8 @@ export class Avatar{
       this.skel=new T.Skeleton(this.bones,R.map(p=>new T.Matrix4().makeTranslation(-p[0],-p[1],-p[2])));this.R=R}
     const add=(n,mat,tri,mo)=>{let g=geom(n,L.sex,tri,this.opt.simple);if(mo&&!this.opt.simple)withMorphs(n,g);const m=new T.SkinnedMesh(g,mat);m.bind(this.skel,new T.Matrix4());m.frustumCulled=false;m.castShadow=!/brow|lash|teeth|tongue|eyes/.test(n);m.receiveShadow=true;this.root.add(m);this.m[n]=m;return m};
     const mm=(k,f)=>{if(!mats.has(k))mats.set(k,f());return mats.get(k)};
-    const sk=`skin_${L.sex}_${L.skin}`,hy=this.R[5][1]-.035;add('body',mm(sk+(this.opt.simple?'n':''),()=>{const m=new T.MeshPhysicalMaterial({map:tex[sk],roughness:.52,sheen:.35,sheenRoughness:.5,sheenColor:new T.Color('#ff9a7a'),specularIntensity:.55,envMapIntensity:.8});if(!this.opt.simple)m.onBeforeCompile=s=>{s.uniforms.hh=hideHead;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 rest;varying float ry;').replace('#include <begin_vertex>','#include <begin_vertex>\nry=rest.y;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float hh;varying float ry;').replace('#include <map_fragment>',`if(hh>.5&&ry>${hy.toFixed(3)})discard;\n#include <map_fragment>`)};m.customProgramCacheKey=()=>sk;return m}),L.outfit,1);
-    const ck=JSON.stringify([L.outfit,L.top,L.bottom,L.accent,L.sex]);add(L.outfit,mm(ck,()=>clothMat(L.outfit,{...L,tint:L.top!=='orig'})));
+    const sk=`skin_${L.sex}_${L.skin}`,hero=this.opt.hero?1:0,at=n=>this.R[D.bones.indexOf(n)],shX=Math.abs(at('LeftArm')[0]),cut=`ry.y>${(at('Hips')[1]+.02).toFixed(3)}&&abs(ry.x)<${(shX-.005).toFixed(3)}`;add('body',mm(sk+(this.opt.simple?'n':'')+hero,()=>{const m=new T.MeshPhysicalMaterial({map:tex[sk],roughness:.52,sheen:.35,sheenRoughness:.5,sheenColor:new T.Color('#ff9a7a'),specularIntensity:.55,envMapIntensity:.8});if(hero)m.onBeforeCompile=s=>{if(hero)s.uniforms.hh=hideHead;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 rest;varying vec3 ry;').replace('#include <begin_vertex>','#include <begin_vertex>\nry=rest;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float hh;varying vec3 ry;').replace('#include <map_fragment>',`if(hh>.5&&${cut})discard;\n#include <map_fragment>`)};m.customProgramCacheKey=()=>'sk'+L.sex+hero;return m}),L.outfit,1);
+    const ck=JSON.stringify([L.outfit,L.top,L.bottom,L.accent,L.sex]);add(L.outfit,mm(ck+hero,()=>clothMat(L.outfit,{...L,tint:L.top!=='orig',cut:hero?cut:''})));
     const sh=L.outfit==='suit'?'3':L.shoes;add('shoe'+sh,mm('s'+sh,()=>new T.MeshStandardMaterial({map:tex['shoe'+sh],roughness:.6})));
     if(!this.opt.simple){add('eyes',mm('e'+L.eyes,()=>new T.MeshPhysicalMaterial({map:tex['eye_'+L.eyes],alphaTest:.5,roughness:.12,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:1.2})));
       add('teeth',mm('teeth',()=>new T.MeshStandardMaterial({map:tex.teeth,roughness:.35,color:'#e8e2da'})),0,1);add('tongue',mm('tong',()=>new T.MeshStandardMaterial({color:'#a8403f',roughness:.45})),0,1);

@@ -16,12 +16,12 @@ export function base(x,z){
   return mix(CITY.h,y,sm(7.5,58,cityD(x,z)))}
 /* ---- trails: smooth curves with jumps carved along them ---- */
 export const TRAILS=[
- {id:'fire',name:'קו האש',level:'קפיצות גדולות',color:'#ff4a33',w:1.8,jump:'big',par:[78,95,120],p:[[396,-396],[340,-330],[318,-240],[225,-205],[178,-120],[80,-112],[20,-30],[-70,-18],[-108,-6]]},
- {id:'flow',name:'שביל האורנים',level:'זורם, למתחילים',color:'#3fa9ff',w:1.7,jump:'flow',par:[88,105,135],p:[[402,-432],[310,-465],[225,-395],[130,-420],[70,-320],[-30,-300],[-80,-205],[-40,-125],[-112,-70]]},
- {id:'black',name:'הירידה השחורה',level:'תלול, דרופים',color:'#15151a',w:1.5,jump:'drop',par:[74,90,115],p:[[442,-400],[486,-305],[430,-225],[470,-120],[372,-65],[350,55],[262,120],[232,250],[250,330]]},
- {id:'lake',name:'הקפת האגם',level:'טיול שטח',color:'#5fd08a',w:1.6,jump:'xc',par:[95,115,145],loop:1,p:[[270,420],[300,520],[215,620],[95,635],[-15,560],[-35,440],[40,335],[160,318]]},
- {id:'road',name:'דרך ההר',level:'',color:'#d8c8a0',w:3.2,road:1,p:[[-112,146],[-20,170],[80,95],[175,15],[250,-60],[370,-140],[500,-190],[566,-290],[545,-400],[480,-470],[415,-418]]},
- {id:'link',name:'קישור לאגם',level:'',color:'#d8c8a0',w:2.6,road:1,p:[[-112,314],[-80,330],[-42,420]]}];
+ {id:'fire',name:'Fire Line',level:'Big jumps',color:'#ff4a33',w:1.8,jump:'big',par:[78,95,120],p:[[396,-396],[340,-330],[318,-240],[225,-205],[178,-120],[80,-112],[20,-30],[-70,-18],[-108,-6]]},
+ {id:'flow',name:'Pine Run',level:'Flowing, for beginners',color:'#3fa9ff',w:1.7,jump:'flow',par:[88,105,135],p:[[402,-432],[310,-465],[225,-395],[130,-420],[70,-320],[-30,-300],[-80,-205],[-40,-125],[-112,-70]]},
+ {id:'black',name:'Black Descent',level:'Steep, drops',color:'#15151a',w:1.5,jump:'drop',par:[74,90,115],p:[[442,-400],[486,-305],[430,-225],[470,-120],[372,-65],[350,55],[262,120],[232,250],[250,330]]},
+ {id:'lake',name:'Lake Loop',level:'Cross-country',color:'#5fd08a',w:1.6,jump:'xc',par:[95,115,145],loop:1,p:[[270,420],[300,520],[215,620],[95,635],[-15,560],[-35,440],[40,335],[160,318]]},
+ {id:'road',name:'Mountain Road',level:'',color:'#d8c8a0',w:3.2,road:1,p:[[-112,146],[-20,170],[80,95],[175,15],[250,-60],[370,-140],[500,-190],[566,-290],[545,-400],[480,-470],[415,-418]]},
+ {id:'link',name:'Lake Link',level:'',color:'#d8c8a0',w:2.6,road:1,p:[[-112,314],[-80,330],[-42,420]]}];
 const cat=(a,b,c,d,t)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);
 const GRID=new Map(),GS=8;
 for(const [ti,t] of TRAILS.entries()){const P=t.p,n=P.length,raw=[];for(let i=0;i<(t.loop?n:n-1);i++){const g=k=>t.loop?P[(k+n)%n]:P[cl(k,0,n-1)],[a,b,c,d]=[g(i-1),g(i),g(i+1),g(i+2)];for(let k=0;k<60;k++)raw.push([cat(a[0],b[0],c[0],d[0],k/60),cat(a[1],b[1],c[1],d[1],k/60)])}
@@ -82,8 +82,8 @@ for(const b of BL)if(b.kind==='build'){const s=b.i*7+b.j*13,sw=4.2,X0=b.x0+sw,X1
 /* ---- buildings you can walk into ---- */
 export const Y0=CITY.h+.14;
 {const row=BL.find(b=>b.i===3&&b.j===4),z0=row.z0+4.2;for(let i=BUILD.length-1;i>=0;i--){const b=BUILD[i];if(b.x0>row.x0&&b.x1<row.x1&&b.z0<z0+1&&b.z1>z0)BUILD.splice(i,1)}
-  let x=row.x0+4.2;for(const[w,type,name,fl,st,c]of[[15,'clothes','סטייל, בגדים',3,1,.6],[12,'cafe','קפה הגשר',2,0,.5],[21,'tower','מגדל העיר',11,2,.7],[15,'bikes','אופני ההר',3,3,.6]]){BUILD.push({x0:x,x1:x+w-.02,z0,z1:z0+24,h:4+fl*3.2,fl,st,c,f:-1,open:type,name,main:1});x+=w}
-  const kinds=[['cafe','קפה פינתי'],['grocery','מכולת השכונה'],['books','ספרים וסיפורים'],['house','בית דירות'],['clothes','אופנה'],['house','בית דירות'],['bikes','גלגלים']];let k=0;
+  let x=row.x0+4.2;for(const[w,type,name,fl,st,c]of[[15,'clothes','STYLE CLOTHES',3,1,.6],[12,'cafe','BRIDGE CAFE',2,0,.5],[21,'tower','City Tower',11,2,.7],[15,'bikes','MAYA BIKES',3,3,.6]]){BUILD.push({x0:x,x1:x+w-.02,z0,z1:z0+24,h:4+fl*3.2,fl,st,c,f:-1,open:type,name,main:1});x+=w}
+  const kinds=[['cafe','CORNER CAFE'],['grocery','CORNER MARKET'],['books','BOOKS & STORIES'],['house','APARTMENTS'],['clothes','FASHION'],['house','APARTMENTS'],['bikes','WHEELS']];let k=0;
   for(const q of BL){if(q.kind!=='build'||q===row)continue;const L=BUILD.filter(b=>!b.open&&b.x0>q.x0&&b.x1<q.x1&&b.z0>q.z0&&b.z1<q.z1&&b.x1-b.x0>11.9&&b.x1-b.x0<21.1);const b=L[Math.floor(h1(q.i*5+q.j*3.1)*L.length)];if(!b)continue;const[t,n]=kinds[k++%kinds.length];b.open=t;b.name=n;if(t==='house'){b.fl=Math.min(b.fl,5);b.h=4+b.fl*3.2;if(b.st===2)b.st=0}}}
 // local frame: u along the front, v inwards from the front wall
 export const loc=(b,u,v)=>[b.x0+u,(b.f>0?b.z1:b.z0)-b.f*v];
