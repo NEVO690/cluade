@@ -106,3 +106,8 @@ export const buildingsNear=(x,z)=>BG.get(Math.floor(x/20)*4096+Math.floor(z/20))
 // push a circle out of the buildings: returns null or [x,z,nx,nz]
 export function wall(x,z,r,y=0){for(const b of buildingsNear(x,z)){if(y>CITY.h+b.h-.1&&!b.open)continue;if(b.open){if(x<b.x0-r||x>b.x1+r||z<b.z0-r||z>b.z1+r)continue;for(const s of b.solid){if(y+.35>s.y1||y+1.5<s.y0||s.off)continue;const cx=cl(x,s.x0,s.x1),cz=cl(z,s.z0,s.z1);let dx=x-cx,dz=z-cz,d=Math.hypot(dx,dz);if(d>=r)continue;if(d<1e-4){const e=[x-s.x0,s.x1-x,z-s.z0,s.z1-z],i=e.indexOf(Math.min(...e));dx=i===0?-1:i===1?1:0;dz=i===2?-1:i===3?1:0;return[x+dx*(e[i]+r),z+dz*(e[i]+r),dx,dz]}dx/=d;dz/=d;return[cx+dx*r,cz+dz*r,dx,dz]}continue}
   const cx=cl(x,b.x0,b.x1),cz=cl(z,b.z0,b.z1);let dx=x-cx,dz=z-cz,d=Math.hypot(dx,dz);if(d>=r)continue;if(d<1e-4){const e=[x-b.x0,b.x1-x,z-b.z0,b.z1-z],i=e.indexOf(Math.min(...e));dx=i===0?-1:i===1?1:0;dz=i===2?-1:i===3?1:0;return[x+dx*(e[i]+r),z+dz*(e[i]+r),dx,dz]}dx/=d;dz/=d;return[cx+dx*r,cz+dz*r,dx,dz]}return null}
+
+/* ---- street furniture and posts: round posts {x,z,r,h} and boxes {x,z,w,d,h} (axis aligned) ---- */
+const OG=new Map();
+export function addOb(o){o.y0??=H(o.x,o.z);const R=Math.max(o.r||0,o.w||0,o.d||0)+1;for(let a=Math.floor((o.x-R)/10);a<=Math.floor((o.x+R)/10);a++)for(let c=Math.floor((o.z-R)/10);c<=Math.floor((o.z+R)/10);c++){const k=a*4096+c;(OG.get(k)||OG.set(k,[]).get(k)).push(o)}}
+export const obNear=(x,z)=>OG.get(Math.floor(x/10)*4096+Math.floor(z/10))||[];

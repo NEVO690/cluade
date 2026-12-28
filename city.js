@@ -1,6 +1,6 @@
 // Streets, buildings, furniture and cars. Facades are painted on canvases with matching relief.
 import * as T from 'three';import{mergeGeometries}from'three/addons/utils/BufferGeometryUtils.js';
-import{atDoor,CITY,BL,BUILD,SKATE,PLAZA,cityY,h1,cl}from'./world.js';
+import{addOb,atDoor,CITY,BL,BUILD,SKATE,PLAZA,cityY,h1,cl}from'./world.js';
 const cvs=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
 function relief(hc,k){const w=hc.width,h=hc.height,s=hc.getContext('2d').getImageData(0,0,w,h).data,[o,x]=cvs(w,h),d=x.createImageData(w,h),g=(i,j)=>s[(((j+h)%h)*w+((i+w)%w))*4];for(let j=0;j<h;j++)for(let i=0;i<w;i++){const a=(g(i-1,j)-g(i+1,j))/255*k,b=(g(i,j+1)-g(i,j-1))/255*k,l=Math.hypot(a,b,1),q=(j*w+i)*4;d.data[q]=(a/l*.5+.5)*255;d.data[q+1]=(-b/l*.5+.5)*255;d.data[q+2]=(1/l*.5+.5)*255;d.data[q+3]=255}x.putImageData(d,0,0);return o}
 const tx=(c,srgb,an)=>{const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=an||4;if(srgb)t.colorSpace=T.SRGBColorSpace;return t};
@@ -66,10 +66,10 @@ export function buildCity(S,A,ground){
   const rg=new T.PlaneGeometry(CITY.x1-CITY.x0+12.4,CITY.z1-CITY.z0+12.4,1,1).rotateX(-Math.PI/2).translate((CITY.x0+CITY.x1)/2,Y,(CITY.z0+CITY.z1)/2);{const u=rg.attributes.uv,p=rg.attributes.position;for(let i=0;i<4;i++)u.setXY(i,p.getX(i)*.5,p.getZ(i)*.5)}const rd=new T.Mesh(rg,rm);rd.receiveShadow=true;S.add(rd);
   // street lamps
   const mt=new T.MeshStandardMaterial({color:'#23272a',roughness:.5,metalness:.6}),lg=mergeGeometries([new T.CylinderGeometry(.06,.1,5.4,8).translate(0,2.7,0),new T.CylinderGeometry(.14,.17,.7,10).translate(0,.35,0),new T.CylinderGeometry(.035,.045,1.5,6).rotateX(Math.PI/2-.25).translate(0,5.5,.68),new T.BoxGeometry(.24,.1,.6).translate(0,5.66,1.45)]);
-  const li=new T.InstancedMesh(lg,mt,spots.lamps.length),M=new T.Matrix4(),Q=new T.Quaternion();spots.lamps.forEach(([x,z,a],i)=>li.setMatrixAt(i,M.compose(new T.Vector3(x,Y+.14,z),Q.setFromAxisAngle(new T.Vector3(0,1,0),a),new T.Vector3(1,1,1))));li.castShadow=true;li.frustumCulled=false;S.add(li);
+  const li=new T.InstancedMesh(lg,mt,spots.lamps.length),M=new T.Matrix4(),Q=new T.Quaternion();spots.lamps.forEach(([x,z,a],i)=>addOb({x,z,r:.16,h:5.4,n:'עמוד!'})||li.setMatrixAt(i,M.compose(new T.Vector3(x,Y+.14,z),Q.setFromAxisAngle(new T.Vector3(0,1,0),a),new T.Vector3(1,1,1))));li.castShadow=true;li.frustumCulled=false;S.add(li);
   // benches in the plaza and the park
   const wood=new T.MeshStandardMaterial({map:A.bark_birch_color,color:'#a5764a',roughness:.8}),bg=mergeGeometries([0,1,2].map(i=>new T.BoxGeometry(1.7,.04,.12).translate(0,.45,-.14+i*.14)).concat([0,1].map(i=>new T.BoxGeometry(1.7,.12,.035).translate(0,.66+i*.17,-.27)),[-.7,.7].map(x=>new T.BoxGeometry(.06,.45,.42).translate(x,.225,-.02))));
-  const bs=[];for(const b of BL)if(b.kind!=='build')for(let i=0;i<5;i++)bs.push([b.x0+8+i*13.5,b.z0+2.6,Math.PI],[b.x0+8+i*13.5,b.z1-2.6,0]);const bi=new T.InstancedMesh(bg,wood,bs.length);bs.forEach(([x,z,a],i)=>bi.setMatrixAt(i,M.compose(new T.Vector3(x,Y+.14,z),Q.setFromAxisAngle(new T.Vector3(0,1,0),a+Math.PI),new T.Vector3(1,1,1))));bi.castShadow=bi.receiveShadow=true;bi.frustumCulled=false;S.add(bi)}
+  const bs=[];for(const b of BL)if(b.kind!=='build')for(let i=0;i<5;i++)bs.push([b.x0+8+i*13.5,b.z0+2.6,Math.PI],[b.x0+8+i*13.5,b.z1-2.6,0]);const bi=new T.InstancedMesh(bg,wood,bs.length);bs.forEach(([x,z,a],i)=>addOb({x,z:z+(Math.cos(a+Math.PI)>0?-.1:.1),w:.87,d:.27,h:.86,n:'ספסל!'})||bi.setMatrixAt(i,M.compose(new T.Vector3(x,Y+.14,z),Q.setFromAxisAngle(new T.Vector3(0,1,0),a+Math.PI),new T.Vector3(1,1,1))));bi.castShadow=bi.receiveShadow=true;bi.frustumCulled=false;S.add(bi)}
 /* ---- cars: one shape, many colours ---- */
 export function buildCars(S,n){
   const ex=(pts,d,b,sg=3)=>{const s=new T.Shape();s.moveTo(...pts[0]);for(let i=1;i<pts.length;i++){const p=pts[i];p.length>2?s.quadraticCurveTo(p[2],p[3],p[0],p[1]):s.lineTo(p[0],p[1])}s.closePath();return new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelThickness:b,bevelSize:b*.7,bevelSegments:sg,curveSegments:6}).translate(0,0,-d/2).rotateY(Math.PI/2)};
