@@ -13,7 +13,7 @@ export function base(x,z){
   const e=Math.max(Math.abs(x),Math.abs(z));y+=sm(640,800,e)*46*(1+.5*vn(x*.01,z*.01));
   y=9.4+1.6*Math.log1p(Math.exp(Math.min(40,(y-9.4)/1.6)));
   const l=Math.hypot(x-LAKE.x,z-LAKE.z)*(1+.13*vn(x*.017,z*.017)),k=sm(LAKE.r*1.45,LAKE.r*.8,l);y=mix(y,LAKE.y+.9-7*sm(LAKE.r*1.02,LAKE.r*.45,l),k);
-  return mix(CITY.h,y,sm(4,55,cityD(x,z)))}
+  return mix(CITY.h,y,sm(7.5,58,cityD(x,z)))}
 /* ---- trails: smooth curves with jumps carved along them ---- */
 export const TRAILS=[
  {id:'fire',name:'קו האש',level:'קפיצות גדולות',color:'#ff4a33',w:1.8,jump:'big',par:[78,95,120],p:[[396,-396],[340,-330],[318,-240],[225,-205],[178,-120],[80,-112],[20,-30],[-70,-18],[-108,-6]]},
@@ -70,16 +70,39 @@ export function cityY(x,z){const b=block(x,z);if(!b)return CITY.h;const d=Math.m
 export function H(x,z){const cd=cityD(x,z);if(cd<0)return cityY(x,z);
   let y=base(x,z);const o=cd>300&&!GRID.size?0:1;if(o)for(const[t,s,u,d]of scan(x,z)){const w=t.w,wt=1-sm(w,w+7.5,d);if(wt<=0)continue;const i=s|0,f=s-i;let ty=mix(t.y[i],t.y[i+1],f);if(!t.road)ty+=featAt(t,s)*(1-sm(w+.6,w+2.4,d));
     const c=mix(t.k[i],t.k[i+1],f);if(u*c<0&&!t.road)ty+=Math.min(1.05,Math.abs(c)*17)*sm(.7,w+1,d)*(1-sm(w+1.8,w+5,d)); // berms
-    ty+=vn(x*1.4,z*1.4)*(t.road?.02:.035);y=mix(y,ty,wt*sm(0,5,cd))}
+    ty+=vn(x*1.4,z*1.4)*(t.road?.02:.035);y=mix(y,ty,wt*sm(6.5,12,cd))}
   return y}
-export function masks(x,z){let tr=0,rd=0;if(cityD(x,z)>-1)for(const[t,,,d]of scan(x,z)){const m=1-sm(t.w*.68,t.w*1.35,d+vn(x*.9,z*.9)*.35);if(t.road)rd=Math.max(rd,m);else tr=Math.max(tr,m)}
+export function masks(x,z){let tr=0,rd=0;if(cityD(x,z)>5)for(const[t,,,d]of scan(x,z)){const m=(1-sm(t.w*.68,t.w*1.35,d+vn(x*.9,z*.9)*.35));if(t.road)rd=Math.max(rd,m);else tr=Math.max(tr,m)}
   const l=Math.hypot(x-LAKE.x,z-LAKE.z),y=l<LAKE.r*1.7?base(x,z):99;const sand=1-sm(LAKE.y+.35,LAKE.y+1.3,y);return[Math.max(tr,rd),rd,sand]}
 export const forest=(x,z)=>{const c=cityD(x,z);if(c<10)return 0;const l=Math.hypot(x-LAKE.x,z-LAKE.z);return sm(10,70,c)*sm(LAKE.r*1.12,LAKE.r*1.5,l)*cl(.62+vn(x*.011+40,z*.011)*.85+.25*Math.exp(-(((x-PEAK.x)**2+(z-PEAK.z)**2)/160000)),.04,1)*(1-.75*sm(26,8,Math.hypot(x-PEAK.x,z-PEAK.z)))};
 /* ---- buildings: footprints used for drawing, collisions and the map ---- */
 export const BUILD=[];
 for(const b of BL)if(b.kind==='build'){const s=b.i*7+b.j*13,sw=4.2,X0=b.x0+sw,X1=b.x1-sw,Z0=b.z0+sw,Z1=b.z1-sw,core=1-Math.hypot(b.i-3,b.j-2.5)/4.4;let q=s*3.3;const r=()=>h1(q+=1.37);
   const rows=2,mid=(Z0+Z1)/2;for(let k=0;k<rows;k++){let x=X0;while(x<X1-9){let w=12+Math.floor(r()*4)*3;if(X1-x-w<11)w=X1-x;const gapy=r()<.13;if(!gapy){const dep=r()<.5?24:27,fl=Math.max(2,Math.round(2+r()*4+Math.max(0,core)*r()*14)),z0=k?Z1-dep:Z0,z1=k?Z1:Z0+dep;BUILD.push({x0:x,x1:x+w-.02,z0,z1,h:4+fl*3.2,fl,st:fl>9?(r()<.75?2:1):r()<.5?0:r()<.6?1:3,c:r(),f:k?1:-1})}x+=w+(r()<.25?3:0)}}}
+/* ---- buildings you can walk into ---- */
+export const Y0=CITY.h+.14;
+{const row=BL.find(b=>b.i===3&&b.j===4),z0=row.z0+4.2;for(let i=BUILD.length-1;i>=0;i--){const b=BUILD[i];if(b.x0>row.x0&&b.x1<row.x1&&b.z0<z0+1&&b.z1>z0)BUILD.splice(i,1)}
+  let x=row.x0+4.2;for(const[w,type,name,fl,st,c]of[[15,'clothes','סטייל, בגדים',3,1,.6],[12,'cafe','קפה הגשר',2,0,.5],[21,'tower','מגדל העיר',11,2,.7],[15,'bikes','אופני ההר',3,3,.6]]){BUILD.push({x0:x,x1:x+w-.02,z0,z1:z0+24,h:4+fl*3.2,fl,st,c,f:-1,open:type,name,main:1});x+=w}
+  const kinds=[['cafe','קפה פינתי'],['grocery','מכולת השכונה'],['books','ספרים וסיפורים'],['house','בית דירות'],['clothes','אופנה'],['house','בית דירות'],['bikes','גלגלים']];let k=0;
+  for(const q of BL){if(q.kind!=='build'||q===row)continue;const L=BUILD.filter(b=>!b.open&&b.x0>q.x0&&b.x1<q.x1&&b.z0>q.z0&&b.z1<q.z1&&b.x1-b.x0>11.9&&b.x1-b.x0<21.1);const b=L[Math.floor(h1(q.i*5+q.j*3.1)*L.length)];if(!b)continue;const[t,n]=kinds[k++%kinds.length];b.open=t;b.name=n;if(t==='house'){b.fl=Math.min(b.fl,5);b.h=4+b.fl*3.2;if(b.st===2)b.st=0}}}
+// local frame: u along the front, v inwards from the front wall
+export const loc=(b,u,v)=>[b.x0+u,(b.f>0?b.z1:b.z0)-b.f*v];
+export const levelY=(b,n)=>n===0?Y0:n>b.fl?Y0+b.h+.02:Y0+4+(n-1)*3.2+.02;
+for(const b of BUILD){b.w=b.x1-b.x0;b.d=b.z1-b.z0;if(!b.open)continue;b.solid=[];b.spots=[];const lift=b.open==='tower'||b.open==='house';b.depth=lift?b.d-.3:12;b.levels=lift?(b.open==='tower'?[0,2,5,8,b.fl+1]:[0,...Array.from({length:Math.min(3,b.fl)},(_,i)=>i+1),b.fl+1]):[0];
+  if(lift){const u=b.w/2;b.lift={u0:u-1.45,u1:u+1.45,v0:11,v1:14,y:Y0,at:0,to:0,door:0,want:0}}
+  b.add=(u0,v0,u1,v1,y0,y1,tag)=>{const[a,c]=loc(b,u0,v0),[d,e]=loc(b,u1,v1),o={x0:Math.min(a,d),x1:Math.max(a,d),z0:Math.min(c,e),z1:Math.max(c,e),y0,y1,tag};b.solid.push(o);return o};
+  const top=Y0+b.h,D=b.w/2;b.add(0,0,.25,b.d,Y0-1,top);b.add(b.w-.25,0,b.w,b.d,Y0-1,top);b.add(0,b.depth,b.w,b.d,Y0-1,top);b.add(0,0,D-1.25,.25,Y0-1,Y0+3);b.add(D+1.25,0,b.w,.25,Y0-1,Y0+3);b.add(0,0,b.w,.25,Y0+3,top);
+  if(lift){const l=b.lift;b.add(l.u0,l.v0,l.u0+.15,l.v1,Y0-1,top+2.6);b.add(l.u1-.15,l.v0,l.u1,l.v1,Y0-1,top+2.6);b.add(l.u0,l.v1-.15,l.u1,l.v1,Y0-1,top+2.6);b.add(l.u0,l.v0,l.u0+.6,l.v0+.12,Y0-1,top+2.6);b.add(l.u1-.6,l.v0,l.u1,l.v0+.12,Y0-1,top+2.6);b.levels.forEach((n,i)=>{const y=levelY(b,n);l['d'+i]=b.add(l.u0+.6,l.v0,l.u1-.6,l.v0+.12,y-.1,y+2.5,'door')});
+    const t=.22,h=1.02;b.add(0,0,D-1.6,t,top,top+h);b.add(D+1.6,0,b.w,t,top,top+h);b.add(0,b.d-t,b.w,b.d,top,top+h);b.add(0,0,t,b.d,top,top+h);b.add(b.w-t,0,b.w,b.d,top,top+h)}}
+export const inside=(x,z)=>{for(const b of buildingsNear(x,z))if(b.open&&x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1)return b;return null};
+// the floor under a point at height y: street, storey, lift platform or roof
+export function F(x,z,y=-99){let g=H(x,z);if(y<g-3||cityD(x,z)>0)return g;for(const b of buildingsNear(x,z)){if(x<b.x0||x>b.x1||z<b.z0||z>b.z1)continue;const top=Y0+b.h;if(y>top-.7){let t=top+.02;if(b.open==='tower'){const v=b.f>0?b.z1-z:z-b.z0,u=Math.abs(x-(b.x0+b.x1)/2);if(u<1.3&&v<5.2)t+=1.35*Math.pow(cl((5.2-v)/5.2,0,1),1.6)}if(!(b.lift&&inLift(b,x,z)))return t}
+    if(!b.open)continue;if(b.lift&&inLift(b,x,z))return y>b.lift.y-1.2?b.lift.y:g;for(const n of b.levels){const l=levelY(b,n);if(l<=y+.7)g=Math.max(g,l)}}return g}
+export const atDoor=(x,z)=>BUILD.some(b=>{if(!b.open)return false;const v=b.f>0?b.z1-z:z-b.z0;return v<0&&v>-10&&Math.abs(x-(b.x0+b.x1)/2)<4});
+export const inLift=(b,x,z)=>{const l=b.lift,u=x-b.x0,v=b.f>0?b.z1-z:z-b.z0;return u>l.u0&&u<l.u1&&v>l.v0&&v<l.v1};
+export const ceil=(x,z,y)=>{const b=inside(x,z);if(!b||y>Y0+b.h-.5)return 1e9;let c=1e9;for(const n of b.levels){const l=levelY(b,n);if(l<=y+.7)c=l+(n===0?3.6:2.95)}if(b.lift&&inLift(b,x,z))c=b.lift.y+2.4;return c};
 const BG=new Map();for(const b of BUILD)for(let x=Math.floor((b.x0-2)/20);x<=Math.floor((b.x1+2)/20);x++)for(let z=Math.floor((b.z0-2)/20);z<=Math.floor((b.z1+2)/20);z++){const k=x*4096+z;(BG.get(k)||BG.set(k,[]).get(k)).push(b)}
 export const buildingsNear=(x,z)=>BG.get(Math.floor(x/20)*4096+Math.floor(z/20))||[];
 // push a circle out of the buildings: returns null or [x,z,nx,nz]
-export function wall(x,z,r,y=0){for(const b of buildingsNear(x,z)){if(y>CITY.h+b.h)continue;const cx=cl(x,b.x0,b.x1),cz=cl(z,b.z0,b.z1);let dx=x-cx,dz=z-cz,d=Math.hypot(dx,dz);if(d>=r)continue;if(d<1e-4){const e=[x-b.x0,b.x1-x,z-b.z0,b.z1-z],i=e.indexOf(Math.min(...e));dx=i===0?-1:i===1?1:0;dz=i===2?-1:i===3?1:0;return[x+dx*(e[i]+r),z+dz*(e[i]+r),dx,dz]}dx/=d;dz/=d;return[cx+dx*r,cz+dz*r,dx,dz]}return null}
+export function wall(x,z,r,y=0){for(const b of buildingsNear(x,z)){if(y>CITY.h+b.h-.1&&!b.open)continue;if(b.open){if(x<b.x0-r||x>b.x1+r||z<b.z0-r||z>b.z1+r)continue;for(const s of b.solid){if(y+.35>s.y1||y+1.5<s.y0||s.off)continue;const cx=cl(x,s.x0,s.x1),cz=cl(z,s.z0,s.z1);let dx=x-cx,dz=z-cz,d=Math.hypot(dx,dz);if(d>=r)continue;if(d<1e-4){const e=[x-s.x0,s.x1-x,z-s.z0,s.z1-z],i=e.indexOf(Math.min(...e));dx=i===0?-1:i===1?1:0;dz=i===2?-1:i===3?1:0;return[x+dx*(e[i]+r),z+dz*(e[i]+r),dx,dz]}dx/=d;dz/=d;return[cx+dx*r,cz+dz*r,dx,dz]}continue}
+  const cx=cl(x,b.x0,b.x1),cz=cl(z,b.z0,b.z1);let dx=x-cx,dz=z-cz,d=Math.hypot(dx,dz);if(d>=r)continue;if(d<1e-4){const e=[x-b.x0,b.x1-x,z-b.z0,b.z1-z],i=e.indexOf(Math.min(...e));dx=i===0?-1:i===1?1:0;dz=i===2?-1:i===3?1:0;return[x+dx*(e[i]+r),z+dz*(e[i]+r),dx,dz]}dx/=d;dz/=d;return[cx+dx*r,cz+dz*r,dx,dz]}return null}
